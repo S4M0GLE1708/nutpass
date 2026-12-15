@@ -205,6 +205,8 @@ const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth
 let tt;function toast(t){const el=$('toast');el.textContent=t;el.style.display='block';clearTimeout(tt);tt=setTimeout(()=>el.style.display='none',3200)}
 
 // ================= country content =================
+const TAXI={th:['th','กรุณาพาฉันไปโรงพยาบาลนี้ ด่วนค่ะ/ครับ'],vn:['vi','Xin đưa tôi đến bệnh viện này, gấp.'],id:['id','Tolong antar saya ke rumah sakit ini, segera.'],my:['ms','Tolong bawa saya ke hospital ini, segera.']};
+const DEMO_HOSP={th:['Riverside International Hospital (sample)','โรงพยาบาลริเวอร์ไซด์ อินเตอร์เนชั่นแนล 123 ถนนสุขุมวิท กรุงเทพฯ','123 Sukhumvit Road, Bangkok'],vn:['Saigon City Hospital (sample)','Bệnh viện Thành phố Sài Gòn, 45 Đường Lê Lợi, Quận 1, TP. Hồ Chí Minh','45 Le Loi Street, District 1, Ho Chi Minh City'],id:['Bali Central Hospital (sample)','Rumah Sakit Pusat Bali, Jl. Sunset Road No. 10, Kuta, Bali','10 Sunset Road, Kuta, Bali'],my:['KL City Medical Centre (sample)','Pusat Perubatan Bandar KL, 20 Jalan Bukit Bintang, Kuala Lumpur','20 Jalan Bukit Bintang, Kuala Lumpur']};
 const COUNTRIES={
  th:{name:'Thailand',lang:'ภาษาไทย',font:true,
   card:['แพ้อาหารรุนแรง · FOOD ALLERGY','ฉันแพ้ถั่วลิสง ถั่วทุกชนิด และมะพร้าวอย่างรุนแรง อาจถึงแก่ชีวิตได้','กรุณาอย่าใส่ถั่ว น้ำมันถั่ว กะทิ หรือมะพร้าวในอาหารของฉัน','กรุณาใช้กระทะ น้ำมัน และอุปกรณ์ที่สะอาด ไม่ปนกับอาหารที่มีถั่ว','ถ้าไม่แน่ใจ กรุณาบอกฉัน ขอบคุณมากครับ'],
@@ -465,6 +467,7 @@ async function startScan(center){
     setStep(3,'ok','done');st.lastScan=g.list.map(p=>p.id);
   }
   st.phase='done';render();if(snap<1)setSnap(1);
+  try{const v=VIBES.find(x=>x.k===st.vibe);ls.set('saved',{vibe:v.n,when:new Date().toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}),top:st.top.map(p=>({name:p.name,label:p.primaryLabel,price:p.price,s:p.s,risk:p.risk,why:reasonFor(p),url:p.gmaps||''}))})}catch{}
 }
 function rankTop(){
   const v=VIBES.find(x=>x.k===st.vibe);const ids=new Set(st.lastScan);
@@ -531,8 +534,18 @@ const LABELS=[
  {fill:C.avoid,level:'CONTAINS NUTS',head:'Do not eat',prod:'Chilli paste in oil (น้ำพริกเผา)',r:['Label lists ถั่วลิสง (peanut) as the 4th ingredient.','Also lists น้ำมันถั่วลิสง (peanut oil).'],next:'Many chilli pastes in Thailand contain peanut. Avoid this one.'},
  {fill:C.ask,level:'MAY CONTAIN',head:'Ask before eating',prod:'Rice crackers (ข้าวเกรียบ)',r:['No nuts in the ingredients list.','"อาจมีถั่วลิสง" means "may contain peanut": made on shared equipment.'],next:'With anaphylaxis, treat "may contain" as a no unless you are sure.'},
  {fill:C.low,level:'NO NUTS FOUND ON LABEL',head:'Label looks clear',prod:'Plain rice noodles (เส้นหมี่)',r:['Ingredients: rice flour, water, salt.','No peanut, tree nut or coconut words, and no "may contain" warning.'],next:'This only covers the label. Cooking can still add nuts, so show your card.'}];
+function menuView(){const co=COUNTRIES[st.country];
+  return `<div class="err" style="border-color:#FFC857"><strong>Translation aid only.</strong> This reads the menu and flags dishes that usually contain nuts or coconut. It can be wrong, and kitchens change recipes. Always ask staff and show your card.</div>
+<div class="sum">Example menu, ${esc(co.name)}: ${co.dishes.length} dishes read. <strong>${co.dishes.filter(d=>d[2]==='avoid').length}</strong> usually contain nuts or coconut.</div>
+${co.dishes.slice().sort((a,b)=>({avoid:0,ask:1,low:2}[a[2]])-({avoid:0,ask:1,low:2}[b[2]])).map(d=>`<div class="dish"><div class="row"><span><strong style="font-size:16px;display:block">${esc(d[0])}</strong>${d[1]!==d[0]?`<span class="loc">${esc(d[1])}</span>`:''}</span><span class="risk" style="background:${C[d[2]]}">${d[2]==='avoid'?'Avoid':d[2]==='ask'?'Ask first':'Lower risk, still ask'}</span></div><span style="font-size:14px">${esc(d[3])}</span></div>`).join('')}
+<div class="btns"><button class="ghost" id="rescan">Scan again</button><button class="ghost" data-tab="card">Show my card</button></div>
+<span class="small">Example result. Live menu reading comes after the trial, and will never say a dish is safe.</span>`}
 function scanLabelView(){
-  if(!st.scanned)return `<div class="viewer"><i style="left:40px;top:40px;border-right:0;border-bottom:0;border-radius:6px 0 0 0"></i><i style="right:40px;top:40px;border-left:0;border-bottom:0;border-radius:0 6px 0 0"></i><i style="left:40px;bottom:40px;border-right:0;border-top:0;border-radius:0 0 0 6px"></i><i style="right:40px;bottom:40px;border-left:0;border-top:0;border-radius:0 0 6px 0"></i>Point at the ingredients or the menu</div>
+  const seg=`<div class="lang"><button data-smode="label" class="${st.smode!=='menu'?'on':''}">Label</button><button data-smode="menu" class="${st.smode==='menu'?'on':''}">Menu</button></div>`;
+  if(st.scanned&&st.smode==='menu')return seg+menuView();
+  return seg+scanLabelInner()}
+function scanLabelInner(){
+  if(!st.scanned)return `<div class="viewer"><i style="left:40px;top:40px;border-right:0;border-bottom:0;border-radius:6px 0 0 0"></i><i style="right:40px;top:40px;border-left:0;border-bottom:0;border-radius:0 6px 0 0"></i><i style="left:40px;bottom:40px;border-right:0;border-top:0;border-radius:0 0 0 6px"></i><i style="right:40px;bottom:40px;border-left:0;border-top:0;border-radius:0 0 6px 0"></i>${st.smode==='menu'?'Point at the menu':'Point at the ingredients list'}</div>
 <label class="big" style="cursor:pointer">Take photo<input type="file" accept="image/*" capture="environment" id="photo" hidden></label>
 <button class="ghost" id="example" style="flex:none">See an example result</button>
 <div class="warn"><strong>Trial note:</strong> reading your own photos switches on after the trial, when we add our server. For now, photos show an example result.</div>`;
@@ -547,18 +560,48 @@ function guideView(){const co=COUNTRIES[st.country];
 <div class="card" style="gap:4px"><span class="lbl">Words to look for</span><span style="font-family:'Noto Sans Thai','Hanken Grotesk',sans-serif;font-size:14.5px">${esc(co.words)}</span></div>
 ${co.dishes.map(d=>`<div class="dish"><div class="row"><strong style="font-size:17px">${esc(d[0])}</strong><span class="risk" style="background:${C[d[2]]}">${RL[d[2]]}</span></div>${d[1]!==d[0]?`<span class="loc">${esc(d[1])}</span>`:''}<span style="font-size:14px">${esc(d[3])}</span></div>`).join('')}
 <span class="hand">Recipes vary. Always ask, and show your card.</span>`}
+function hospView(){const h=ls.get('hosp_'+st.country,null);const t=TAXI[st.country];
+  if(st.hospBusy)return `<div class="card"><strong style="font-size:18px">Nearest hospital</strong><span class="small">Finding the closest hospital…</span></div>`;
+  if(!h)return `<div class="card"><strong style="font-size:18px">Nearest hospital</strong><span class="small">Finds the closest hospital and shows its address in the local language, ready for a taxi driver. It's saved so it still works with no signal.</span><button class="big" id="hosp">Find nearest hospital</button></div>`;
+  return `<div class="card"><div class="row"><strong style="font-size:18px">Nearest hospital</strong><button class="lnk" id="hosp" style="border:0;background:none">Refresh</button></div>
+<strong style="font-size:17px">${esc(h.name)}</strong><span class="small">${h.d?walk(h.d)+' away · ':''}saved ${esc(h.when)}${h.sample?' · sample':''}</span>
+<div class="intro"><span style="font-size:12px;font-weight:800;color:#8FD3C8">SHOW THIS TO THE TAXI DRIVER</span><strong style="font-family:'Noto Sans Thai',sans-serif;font-weight:600;line-height:1.45">${esc(t[1])}</strong><strong style="font-family:'Noto Sans Thai',sans-serif;font-size:20px;line-height:1.4;color:#FFC857">${esc(h.local||h.addr)}</strong><span>${esc(h.addr)}</span></div>
+<div class="btns">${h.url?`<a class="big" style="flex:1;min-height:46px;font-size:15px;background:#8FD3C8" href="${esc(h.url)}" target="_blank" rel="noopener">Directions</a>`:''}${h.phone?`<a class="big" style="flex:1;min-height:46px;font-size:15px" href="tel:${esc(h.phone.replace(/\s/g,''))}">Call hospital</a>`:''}</div>
+<span class="small">Check it has an emergency department. If it's serious, call ${COUNTRIES[st.country].sos.num} instead of taking a taxi.</span></div>`}
+async function findHospital(){
+  const stamp=new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+  if(DEMO()){const x=DEMO_HOSP[st.country];ls.set('hosp_'+st.country,{name:x[0],local:x[1],addr:x[2],d:1800,when:stamp,sample:true});render();toast('Sample hospital. With your Google key this finds the real nearest one.');return}
+  if(!PlaceLib){toast('Still loading. Try again in a moment.');return}
+  st.hospBusy=true;render();
+  const where=await new Promise(res=>navigator.geolocation?navigator.geolocation.getCurrentPosition(p=>res({lat:p.coords.latitude,lng:p.coords.longitude}),()=>res(st.me),{enableHighAccuracy:true,timeout:10000}):res(st.me));
+  if(!where){st.hospBusy=false;render();toast('Could not get your location. Allow location for this site.');return}
+  try{const {Place,SearchNearbyRankPreference:R}=PlaceLib;
+    const base={fields:['id','displayName','formattedAddress','location','googleMapsURI','internationalPhoneNumber'],locationRestriction:{center:where,radius:15000},includedPrimaryTypes:['hospital'],maxResultCount:3,rankPreference:R.DISTANCE};
+    const [en,lo]=await Promise.all([Place.searchNearby({...base,language:'en'}),Place.searchNearby({...base,language:TAXI[st.country][0]}).catch(()=>({places:[]}))]);
+    const h=en.places?.[0];if(!h)throw new Error('none');const l=(lo.places||[]).find(x=>x.id===h.id);
+    ls.set('hosp_'+st.country,{name:h.displayName,addr:h.formattedAddress,local:l?((l.displayName&&l.displayName!==h.displayName?l.displayName+', ':'')+l.formattedAddress):'',url:h.googleMapsURI,phone:h.internationalPhoneNumber||'',d:Math.round(hav(where,{lat:h.location.lat(),lng:h.location.lng()})),when:stamp});
+  }catch(e){toast('Could not find a hospital nearby. Call '+COUNTRIES[st.country].sos.num+'.')}
+  st.hospBusy=false;render();
+}
+function savedView(){const sv=ls.get('saved',null);const list=Object.values(notes);
+  return `<div class="statrow"><div><strong>${navigator.onLine?'Online':'Offline'}</strong><span>right now</span></div><div><strong>${sv?sv.top.length:0}</strong><span>top picks saved</span></div><div><strong>${list.length}</strong><span>your notes</span></div></div>
+${sv?`<span class="lbl">Your last top picks · ${esc(sv.vibe)} · ${esc(sv.when)}</span>${sv.top.map((p,k)=>`<div class="top"><span class="rank">${k+1}</span><span><span class="nm">${esc(p.name)}</span><span class="mt">${esc(p.label)}${p.price?' · '+esc(p.price):''}</span><span class="why">${esc(p.why)}</span>${p.url?`<a class="lnk" href="${esc(p.url)}" target="_blank" rel="noopener">Directions</a>`:''}</span><span class="score" style="background:${C[p.risk]}">${p.s}<small>${RL[p.risk]}</small></span></div>`).join('')}`:`<div class="warn">No top picks saved yet. Every scan saves your top 3 here so you can see them with no signal.</div>`}
+${list.length?`<span class="lbl">Places you've noted</span>`+list.map(n=>`<div class="top"><span style="flex:none;width:14px;height:14px;border-radius:50%;border:1.5px solid #0B2A33;background:${n.v==='ok'?C.low:n.v==='bad'?C.avoid:C.none}"></span><span><span class="nm">${esc(n.name)}</span><span class="mt">${esc(n.d)} · ${n.v==='ok'?'Ate here, fine':n.v==='bad'?'Had a reaction':'Note'}</span></span></div>`).join(''):''}
+<span class="small">Card, Guide, Emergency and your saved hospital also work with no signal once you've opened the app here.</span>`}
 function sosView(){const s=COUNTRIES[st.country].sos;
   return `<a class="sos" href="tel:${s.num}"><span><span style="font-size:14px;font-weight:800">${esc(s.label)}</span><big>${s.num}</big><span style="font-size:13px;font-weight:700">${esc(s.extra)}</span></span><span style="width:64px;height:64px;border-radius:50%;background:#0B2A33;display:grid;place-items:center"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></span></a>
+${hospView()}
 <div class="card"><strong style="font-size:18px">Using your adrenaline pen</strong>
 ${['Use the pen at the first sign of a serious reaction. Do not wait.','Remove the safety cap and press firmly into the outer thigh, through clothes if needed.','Hold for the time shown on your pen, then remove.','Call '+s.num+'. Lie down with legs raised, or sit up if breathing is hard.','No better after 5 minutes? Use your second pen.'].map((t,i)=>`<div class="step"><b>${i+1}</b><span>${esc(t)}</span></div>`).join('')}
 <span class="small">Follow the instructions on your own pen and your doctor's plan.</span></div>
 <div class="intro"><span style="font-size:12px;font-weight:800;color:#8FD3C8">SHOW THIS TO SOMEONE NEARBY</span><strong style="font-family:'Noto Sans Thai',sans-serif;font-weight:600;line-height:1.45">${esc(s.phrase)}</strong><span>${esc(s.en)}</span></div>
 <span class="small">Numbers to be double-checked against official sources before launch.</span>`}
 function homeView(){const co=COUNTRIES[st.country];
-  const T=[['card','My allergy card','Hand it to staff, in '+co.lang,'#FF5A4E'],['scan','Scan a label','Checks packaging for nuts','#FFC857'],['guide','Food guide','What to avoid in '+co.name,'#8FD3C8'],['sos','Emergency','Ambulance '+co.sos.num+' and pen steps','#FFFFFF']];
+  const T=[['card','My allergy card','Hand it to staff, in '+co.lang,'#FF5A4E'],['scan','Scan a label or menu','Flags nuts and coconut','#FFC857'],['guide','Food guide','What to avoid in '+co.name,'#8FD3C8'],['sos','Emergency','Ambulance '+co.sos.num+', nearest hospital','#FFFFFF']];
   return `<button class="hero" data-tab="map"><svg width="150" height="150" viewBox="0 0 44 50" style="position:absolute;right:-20px;top:-14px;opacity:.9" aria-hidden="true"><path d="M22 48s-16-14-16-27a16 16 0 0 1 32 0c0 13-16 27-16 27z" fill="#8FD3C8"/><circle cx="22" cy="21" r="7" fill="#0F4C5C"/></svg><strong>Find food near me</strong><span>Scan the area and get your top 3, checked for nuts and coconut.</span><span class="go">Open the map</span></button>
 ${DEMO()?`<button class="warn" data-go="setup" style="text-align:left">Showing <strong>sample places</strong> until you add your Google key. <strong style="color:#0F4C5C">Set it up</strong></button>`:''}
 <div class="tiles">${T.map(t=>`<button class="tile" data-tab="${t[0]}" style="background:${t[3]}"><strong>${t[1]}</strong><span>${esc(t[2])}</span></button>`).join('')}</div>
+<button class="top" data-tab="saved"><span class="rank" style="background:#0F4C5C"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFC857" stroke-width="2.4"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></svg></span><span><span class="nm">Trip pack</span><span class="mt">${st.offline?'Ready offline: card, guide, emergency and saved places':'Saving for offline use…'}</span></span></button>
 <span class="hand">A guide, not a guarantee. Carry your pens.</span>`}
 function notesView(){const list=Object.entries(notes).sort((a,b)=>(b[1].d||'').localeCompare(a[1].d||''));
   return `<div class="statrow"><div><strong>${list.length}</strong><span>places noted</span></div><div><strong>${list.filter(x=>x[1].v==='ok').length}</strong><span>ate fine</span></div><div><strong>${list.filter(x=>x[1].v==='bad').length}</strong><span>reactions</span></div></div>
@@ -576,7 +619,7 @@ ${g?'<span class="small">Live places are on.</span>':`<ol><li>Go to <a class="ln
 
 // ================= render =================
 const TABS=[['home','Home','M4 11l8-7 8 7v9h-5v-6H9v6H4z'],['card','Card','M3 6h18v12H3zM7 10h6M7 14h10'],['scan','Scan','M4 8V5h3M17 5h3v3M20 16v3h-3M7 19H4v-3M8 12h8'],['guide','Guide','M4 5h7a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H4zM20 5h-5a2 2 0 0 0-2 2'],['sos','SOS','M12 4v16M4 12h16']];
-const TITLES={home:'Where to eat?',map:'Eat near me',card:'My allergy card',scan:'Scan a label',guide:'Food guide',sos:'Emergency',more:'Setup and notes'};
+const TITLES={saved:'Trip pack',home:'Where to eat?',map:'Eat near me',card:'My allergy card',scan:'Scan a label',guide:'Food guide',sos:'Emergency',more:'Setup and notes'};
 function renderSheet(){
   let h;const p=st.sel&&st.places.find(x=>x.id===st.sel);
   if(p)h=placeView(p);else if(st.mode==='browse')h=browseView();else if(st.phase==='done')h=doneView();else if(st.phase==='scanning')h=scanView();else h=idleView();
@@ -590,7 +633,7 @@ function render(){
   $('seg').hidden=!seg;if(seg)$('seg').innerHTML=seg.map(([k,l])=>`<button data-page="${k}" class="${st.page===k?'on':''}">${l}</button>`).join('');
   $('page').hidden=onMap;$('sheet').hidden=!onMap;$('mtop').hidden=!onMap;
   if(!onMap){$('banner').hidden=true;$('chips').hidden=true;$('scanHere').hidden=true;
-    $('page').innerHTML=st.tab==='home'?homeView():st.tab==='card'?cardView():st.tab==='scan'?scanLabelView():st.tab==='guide'?guideView():st.tab==='sos'?sosView():st.page==='notes'?notesView():setupView();$('page').scrollTop=0;return}
+    $('page').innerHTML=st.tab==='saved'?savedView():st.tab==='home'?homeView():st.tab==='card'?cardView():st.tab==='scan'?scanLabelView():st.tab==='guide'?guideView():st.tab==='sos'?sosView():st.page==='notes'?notesView():setupView();$('page').scrollTop=0;return}
   $('mseg').innerHTML=[['find','Top picks'],['browse','All places']].map(([k,l])=>`<button data-mode="${k}" class="${st.mode===k?'on':''}">${l}</button>`).join('');
   const demo=DEMO();const y=66;
   $('banner').hidden=!demo;$('banner').style.top=`calc(${y}px + env(safe-area-inset-top))`;
@@ -619,6 +662,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button,[da
   if(d.verdict){saveNote(d.verdict);return}
   if(d.toast){toast(d.toast);return}
   if(d.lang){st.cardLang=d.lang;render();return}
+  if(d.smode){st.smode=d.smode;st.scanned=false;render();return}
   switch(b.id){
     case 'go':startScan();break;
     case 'back':st.sel=null;render();break;
@@ -628,6 +672,8 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button,[da
     case 'closeMap':st.tab='home';st.sel=null;render();break;
     case 'scanHere':$('scanHere').hidden=true;startScan(MAP.center());break;
     case 'example':st.scanned=true;render();break;
+    case 'hosp':findHospital();break;
+    case 'saved':st.tab='saved';render();break;
     case 'nextEx':st.demo++;render();break;
     case 'rescan':st.scanned=false;render();break;
     case 'save':{const had=cfg.gkey;cfg.gkey=$('gkey').value.trim();cfg.limit=Math.max(1,Math.min(200,+$('limit').value||25));ls.set('cfg',cfg);
@@ -658,6 +704,8 @@ async function boot(){
   MAP.initDemo();render();
 }
 render();boot();
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{st.offline=true;if(st.tab==='home')render()}).catch(()=>{})}
+addEventListener('offline',()=>{if(st.tab==='map'&&!DEMO())toast('No signal. Your last top picks are in Trip pack on the Home screen.')});
 }
 </script>
 </body>
