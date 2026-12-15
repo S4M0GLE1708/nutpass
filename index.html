@@ -14,33 +14,41 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="robots" content="noindex,nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700;800&family=Caveat:wght@600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700;800&family=Caveat:wght@600&family=Noto+Sans+Thai:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
-:root{--teal:#0F4C5C;--deep:#0A3540;--coral:#FF5A4E;--mango:#FFC857;--mint:#8FD3C8;--cream:#FFF4EC;--ink:#0B2A33;--muted:#4C6770;--line:#E6DCD3;--grey:#C9D3D6;color-scheme:light}
+:root{--teal:#0F4C5C;--deep:#0A3540;--coral:#FF5A4E;--mango:#FFC857;--mint:#8FD3C8;--cream:#FFF4EC;--ink:#0B2A33;--muted:#4C6770;--line:#E6DCD3;color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;background:var(--teal)}
 body{color:var(--ink);font:16px/1.5 'Hanken Grotesk',system-ui,sans-serif;overflow:hidden}
-button,input{font-family:inherit;color:inherit}
+button,input,select{font-family:inherit;color:inherit}
 button{cursor:pointer}
-button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--mango);outline-offset:2px}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--mango);outline-offset:2px}
 .app{height:100dvh;max-width:560px;margin:0 auto;display:flex;flex-direction:column;background:var(--cream);position:relative;overflow:hidden}
-.hd{background:var(--teal);color:#fff;padding:calc(12px + env(safe-area-inset-top)) 16px 10px;display:flex;flex-direction:column;gap:9px}
+.hd{background:var(--teal);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;display:flex;flex-direction:column;gap:8px}
 .row{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.logo{display:flex;align-items:center;gap:8px;font-size:21px;font-weight:800}
-.trial{font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;background:var(--mango);color:var(--ink)}
+.logo{display:flex;align-items:center;gap:7px;font-size:20px;font-weight:800}
+.trial{font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px;background:var(--mango);color:var(--ink)}
+.hdr-r{display:flex;gap:6px;align-items:center}
+.country{appearance:none;-webkit-appearance:none;border:0;border-radius:999px;background:var(--deep);color:var(--mint);font-size:14px;font-weight:800;padding:0 28px 0 12px;min-height:36px;background-image:linear-gradient(45deg,transparent 50%,#8FD3C8 50%),linear-gradient(135deg,#8FD3C8 50%,transparent 50%);background-position:calc(100% - 15px) 15px,calc(100% - 10px) 15px;background-size:5px 5px;background-repeat:no-repeat}
+.gear{width:36px;height:36px;border-radius:50%;border:0;background:var(--deep);display:grid;place-items:center}
+.ttl{font-size:24px;font-weight:800;line-height:1.1}
 .alg{font-size:12px;font-weight:800;padding:4px 10px;border-radius:999px;background:var(--coral);color:var(--ink);white-space:nowrap}
-.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:4px;background:var(--deep);border-radius:12px}
-.seg button{min-height:40px;border:0;border-radius:9px;background:transparent;color:#fff;font-size:14px;font-weight:800}
+.seg{display:flex;gap:4px;padding:4px;background:var(--deep);border-radius:12px}
+.seg button{flex:1;min-height:38px;border:0;border-radius:9px;background:transparent;color:#fff;font-size:14px;font-weight:800}
 .seg button.on{background:var(--mango);color:var(--ink)}
 .body{flex:1;position:relative;overflow:hidden}
 #map{position:absolute;inset:0;background:#E4EFEC}
-.panel{position:absolute;inset:0;overflow-y:auto;background:var(--cream);padding:16px 16px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px;z-index:20}
-.chips{position:absolute;top:10px;left:0;right:0;z-index:5;display:flex;gap:6px;overflow-x:auto;padding:0 12px;scrollbar-width:none}
+.leaflet-container{font-family:inherit;background:#E4EFEC}
+.page{position:absolute;inset:0;overflow-y:auto;background:var(--cream);padding:16px 16px 24px;display:flex;flex-direction:column;gap:12px;z-index:20}
+.banner{position:absolute;top:8px;left:10px;right:10px;z-index:600;background:var(--ink);color:#fff;border-radius:12px;padding:8px 12px;font-size:13px;line-height:1.35;display:flex;gap:10px;align-items:center}
+.banner button{flex:none;border:0;border-radius:8px;background:var(--mango);color:var(--ink);font-weight:800;font-size:13px;min-height:34px;padding:0 10px}
+.chips{position:absolute;left:0;right:0;z-index:600;display:flex;gap:6px;overflow-x:auto;padding:0 12px;scrollbar-width:none}
 .chips button,.pick button{flex:none;min-height:38px;padding:0 13px;border-radius:999px;border:2px solid var(--teal);background:#fff;font-size:13.5px;font-weight:800}
 .chips button.on,.pick button.on{background:var(--teal);color:#fff}
-.fab{position:absolute;z-index:5;border:0;border-radius:999px;background:#fff;box-shadow:0 6px 16px rgba(11,42,51,.22);min-height:44px;min-width:44px;display:flex;align-items:center;justify-content:center;gap:6px;font-weight:800;font-size:14px;padding:0 12px}
-#scanHere{left:50%;transform:translateX(-50%);top:58px;background:var(--mango)}
-#meBtn{right:10px;top:58px}
+.fab{position:absolute;z-index:600;border:0;border-radius:999px;background:#fff;box-shadow:0 6px 16px rgba(11,42,51,.22);min-height:44px;min-width:44px;display:flex;align-items:center;justify-content:center;gap:6px;font-weight:800;font-size:14px;padding:0 12px}
+#scanHere{left:50%;transform:translateX(-50%);background:var(--mango)}
+#meBtn{right:10px}
 .pin{position:relative;width:40px;height:46px;cursor:pointer;transform-origin:50% 100%;transition:transform .15s}
 .pin svg{position:absolute;inset:0}
 .pin b{position:absolute;top:9px;left:0;width:40px;text-align:center;font-size:13px;font-weight:800;color:var(--ink);font-family:'Hanken Grotesk',sans-serif}
@@ -48,36 +56,42 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 .pin.dim{opacity:.3}
 .pin i{position:absolute;top:-8px;right:-8px;width:20px;height:20px;border-radius:50%;background:var(--ink);color:#fff;font-style:normal;font-size:11px;font-weight:800;display:grid;place-items:center;font-family:'Hanken Grotesk',sans-serif}
 .me{width:22px;height:22px;border-radius:50%;background:#2563EB;border:4px solid #fff;box-shadow:0 0 0 9px rgba(37,99,235,.18)}
-.sheet{position:absolute;left:0;right:0;bottom:0;z-index:10;background:var(--cream);border-radius:22px 22px 0 0;box-shadow:0 -10px 30px rgba(11,42,51,.18);max-height:62%;display:flex;flex-direction:column}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:700;background:var(--cream);border-radius:22px 22px 0 0;box-shadow:0 -10px 30px rgba(11,42,51,.18);max-height:62%;display:flex;flex-direction:column}
 .sheet.small .sc{max-height:0;overflow:hidden;padding-top:0;padding-bottom:0}
 .handle{border:0;background:transparent;padding:9px 0 4px;display:flex;justify-content:center}
 .handle span{width:40px;height:5px;border-radius:3px;background:var(--line)}
-.sc{overflow-y:auto;padding:4px 16px calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:11px}
+.sc{overflow-y:auto;padding:4px 16px 16px;display:flex;flex-direction:column;gap:11px}
 .lbl{font-size:13px;font-weight:800;color:var(--muted)}
 .pick{display:flex;flex-wrap:wrap;gap:6px}
-.big{min-height:54px;border-radius:12px;border:0;background:var(--mango);color:var(--ink);font-size:17px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 14px}
-.big:disabled{opacity:.5}
+.vibes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.vibe{border:2px solid transparent;background:#fff;border-radius:14px;padding:10px 12px;text-align:left;display:flex;flex-direction:column;gap:2px;min-height:64px;box-shadow:0 3px 10px rgba(11,42,51,.06)}
+.vibe strong{font-size:14.5px;line-height:1.2;display:flex;gap:7px;align-items:center}
+.vibe span{font-size:12px;color:var(--muted);line-height:1.3}
+.vibe.on{border-color:var(--teal);background:#E7F4F2}
+.vibe .ic{flex:none;width:22px;height:22px;border-radius:7px;display:grid;place-items:center}
+.big{min-height:54px;border-radius:12px;border:0;background:var(--mango);color:var(--ink);font-size:17px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 14px;text-decoration:none}
 .ghost{min-height:46px;border-radius:10px;border:2px solid var(--teal);background:transparent;color:var(--teal);font-size:14px;font-weight:800;flex:1;padding:0 10px}
 .btns{display:flex;gap:8px;flex-wrap:wrap}
 .hand{font-family:Caveat,cursive;font-size:22px;line-height:1.05;color:var(--teal)}
 .prog{display:flex;align-items:center;gap:10px;background:#fff;border-radius:12px;padding:9px 12px;font-size:14px}
 .prog b{margin-left:auto;font-size:13px;text-align:right}
 .tick{width:22px;height:22px;border-radius:50%;flex:none;display:grid;place-items:center;background:var(--line);font-size:13px;font-weight:800}
-.tick.ok{background:var(--mint)}.tick.go{background:var(--mango);animation:pulse .8s infinite}.tick.bad{background:var(--coral)}
+.tick.ok{background:var(--mint)}.tick.go{background:var(--mango);animation:pulse .8s infinite}.tick.bad{background:#E6DCD3}
 @keyframes pulse{50%{opacity:.4}}
 @media(prefers-reduced-motion:reduce){.tick.go{animation:none}.pin{transition:none}}
 .tag{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:7px;font-size:12px;font-weight:800;color:#fff;flex:none}
-.tg{background:#2F6FDE}.tt{background:#1E9C6B}.ty{background:#C9861A}.ti{background:#4C6770}
+.tG{background:#2F6FDE}.tT{background:#1E9C6B}.tM{background:#0F4C5C}.tA{background:#C7362B}.tC{background:#7A4FB5}.tY{background:#C9861A}.ti{background:#4C6770}
 .sum{background:var(--teal);color:#fff;border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.45}
 .sum strong{color:var(--mango)}
 .top{display:flex;gap:12px;align-items:center;background:#fff;border-radius:16px;padding:12px;border:0;text-align:left;min-height:64px;box-shadow:0 4px 14px rgba(11,42,51,.08);width:100%}
 .rank{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:16px;font-weight:800;background:var(--ink);color:#fff}
 .top .nm{font-size:16px;font-weight:800;display:block;line-height:1.25}
 .top .mt{font-size:12.5px;color:var(--muted);display:block}
+.top .why{font-size:12.5px;color:var(--teal);font-weight:700;display:block;margin-top:2px}
 .score{margin-left:auto;flex:none;text-align:center;border-radius:12px;padding:5px 8px;font-weight:800;font-size:18px;line-height:1;min-width:58px}
 .score small{display:block;font-size:10px;font-weight:700;margin-top:2px}
 .warn{background:#fff;border:2px dashed var(--mango);border-radius:12px;padding:10px 12px;font-size:13.5px;line-height:1.45}
-.err{background:#fff;border:2px solid var(--coral);border-radius:12px;padding:10px 12px;font-size:13.5px;line-height:1.45}
+.err{background:#fff;border:2px solid var(--coral);border-radius:12px;padding:10px 12px;font-size:13.5px}
 .pc{background:#fff;border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:11px;box-shadow:0 8px 24px rgba(11,42,51,.10)}
 .pc h3{margin:0;font-size:19px;line-height:1.2}
 .risk{font-size:12px;font-weight:800;padding:4px 10px;border-radius:999px;white-space:nowrap;flex:none}
@@ -97,38 +111,68 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 .num{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--mango);font-size:15px}
 .num.ok{background:var(--mint)}
 .card ol{margin:0;padding-left:20px;font-size:14.5px;line-height:1.5}
-.card ol li{margin-bottom:3px}
-.card input{width:100%;min-height:46px;border-radius:10px;border:2px solid var(--line);padding:0 12px;font-size:16px;background:var(--cream)}
+.card input,.note-in{width:100%;min-height:46px;border-radius:10px;border:2px solid var(--line);padding:0 12px;font-size:16px;background:var(--cream)}
 .small{font-size:13px;color:var(--muted)}
 .statrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .statrow div{background:var(--teal);color:#fff;border-radius:14px;padding:10px 12px}
 .statrow strong{display:block;font-size:22px;color:var(--mango);line-height:1.1}
 .statrow span{font-size:12px;color:#D7ECEA}
-.toast{position:absolute;left:16px;right:16px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:50;background:var(--ink);color:#fff;border-radius:12px;padding:10px 14px;font-size:14px;display:none}
+.toast{position:absolute;left:16px;right:16px;bottom:16px;z-index:900;background:var(--ink);color:#fff;border-radius:12px;padding:10px 14px;font-size:14px;display:none}
 .verdict{display:flex;gap:6px;flex-wrap:wrap}
 .verdict button{flex:1;min-height:42px;border-radius:10px;border:2px solid var(--line);background:#fff;font-size:13px;font-weight:800}
 .verdict button.on{border-color:var(--ink)}
+.tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:6px 8px calc(8px + env(safe-area-inset-bottom));background:#fff;box-shadow:0 -1px 0 var(--line);position:relative;z-index:800}
+.tabs button{border:0;background:transparent;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;font-weight:800;color:var(--muted)}
+.tabs button span{width:40px;height:28px;border-radius:999px;display:grid;place-items:center}
+.tabs button.on{color:var(--teal)}.tabs button.on span{background:var(--mint)}
+/* card, scan, guide, sos */
+.lang{display:flex;gap:6px;padding:4px;background:#fff;border-radius:12px}
+.lang button{flex:1;min-height:44px;border-radius:9px;border:0;font-size:15px;font-weight:800;background:transparent;color:var(--teal)}
+.lang button.on{background:var(--teal);color:#fff}
+.acard{background:#fff;border-radius:22px;overflow:hidden;box-shadow:0 12px 30px rgba(11,42,51,.12)}
+.acard .h{background:var(--coral);padding:14px 20px;display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:15px}
+.acard .b{padding:20px;display:flex;flex-direction:column;gap:14px;font-family:'Noto Sans Thai','Hanken Grotesk',sans-serif}
+.acard .m{font-size:23px;line-height:1.4;font-weight:600}
+.acard p{margin:0;font-size:16px;line-height:1.55}
+.draft{display:flex;gap:10px;align-items:center;padding:12px 14px;border-radius:12px;background:#fff;border:2px dashed var(--mango);font-size:13px;line-height:1.4}
+.viewer{height:300px;border-radius:22px;background:var(--deep);position:relative;display:flex;align-items:center;justify-content:center;color:#D7ECEA;font-weight:700;text-align:center;padding:0 60px}
+.viewer i{position:absolute;width:24px;height:24px;border:4px solid var(--mango)}
+.res{border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:4px}
+.res span{font-size:13px;font-weight:800}
+.res strong{font-size:28px;line-height:1.1}
+.dish{background:#fff;border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:5px}
+.dish .loc{font-size:14px;color:var(--muted);font-family:'Noto Sans Thai','Hanken Grotesk',sans-serif}
+.intro{background:var(--deep);color:#fff;border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:6px}
+.intro strong{font-size:18px}.intro span{font-size:14px;color:#D7ECEA}
+.sos{text-decoration:none;border-radius:22px;background:var(--coral);color:var(--ink);padding:20px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.sos big{display:block;font-size:44px;font-weight:800;line-height:1}
+.step{display:flex;gap:12px;align-items:flex-start;font-size:14px}
+.step b{flex:none;width:28px;height:28px;border-radius:8px;background:var(--mango);display:grid;place-items:center}
 </style>
 </head>
 <body>
 <div class="app">
   <div class="hd">
     <div class="row">
-      <div class="logo"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><path d="M6 4h20a4 4 0 0 1 4 4v12a4 4 0 0 1-4 4H14l-7 6v-6H6a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4z" fill="#FF5A4E"/><path d="M16 19.5s-5.5-3.3-5.5-7a3 3 0 0 1 5.5-1.7 3 3 0 0 1 5.5 1.7c0 3.7-5.5 7-5.5 7z" fill="#fff"/></svg>NutPass <span class="trial">Trial</span></div>
-      <span class="alg">Peanut · Tree nut · Coconut</span>
+      <div class="logo"><svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><path d="M6 4h20a4 4 0 0 1 4 4v12a4 4 0 0 1-4 4H14l-7 6v-6H6a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4z" fill="#FF5A4E"/><path d="M16 19.5s-5.5-3.3-5.5-7a3 3 0 0 1 5.5-1.7 3 3 0 0 1 5.5 1.7c0 3.7-5.5 7-5.5 7z" fill="#fff"/></svg>NutPass <span class="trial">Trial</span></div>
+      <div class="hdr-r"><select class="country" id="country" aria-label="Country"></select><button class="gear" id="gear" aria-label="Setup and my notes"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8FD3C8" stroke-width="2.4"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></button></div>
     </div>
-    <div class="seg"><button data-v="scan" class="on">Scan</button><button data-v="map">Map</button><button data-v="notes">My notes</button><button data-v="setup">Setup</button></div>
+    <div class="row"><span class="ttl" id="ttl">Eat near me</span><span class="alg">Peanut · Tree nut · Coconut</span></div>
+    <div class="seg" id="seg"></div>
   </div>
   <div class="body">
     <div id="map"></div>
+    <div class="banner" id="banner" hidden><span>Sample places on a demo map. Add your Google key to see real places near you.</span><button data-go="setup">Setup</button></div>
     <div class="chips" id="chips" hidden></div>
     <button class="fab" id="scanHere" hidden>Scan here</button>
     <button class="fab" id="meBtn" aria-label="My location"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0F4C5C" stroke-width="2.4"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
     <div class="sheet" id="sheet"><button class="handle" id="handle" aria-label="Show or hide panel"><span></span></button><div class="sc" id="sc"></div></div>
-    <div class="panel" id="panel" hidden></div>
+    <div class="page" id="page" hidden></div>
     <div class="toast" id="toast"></div>
   </div>
+  <div class="tabs" id="tabs"></div>
 </div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 {
 const C={low:'#8FD3C8',ask:'#FFC857',avoid:'#FF5A4E',none:'#C9D3D6'};
@@ -137,301 +181,440 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const ls={get(k,d){try{const v=localStorage.getItem('np_'+k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem('np_'+k,JSON.stringify(v))}catch{}}};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+let tt;function toast(t){const el=$('toast');el.textContent=t;el.style.display='block';clearTimeout(tt);tt=setTimeout(()=>el.style.display='none',3200)}
 
-// ---------- settings and state ----------
-const TA_ON=false; // Tripadvisor Terra API needs a server; switched on at launch
-const cfg=ls.get('cfg',{gkey:'',tkey:'',limit:25});
+// ================= country content =================
+const COUNTRIES={
+ th:{name:'Thailand',lang:'ภาษาไทย',font:true,
+  card:['แพ้อาหารรุนแรง · FOOD ALLERGY','ฉันแพ้ถั่วลิสง ถั่วทุกชนิด และมะพร้าวอย่างรุนแรง อาจถึงแก่ชีวิตได้','กรุณาอย่าใส่ถั่ว น้ำมันถั่ว กะทิ หรือมะพร้าวในอาหารของฉัน','กรุณาใช้กระทะ น้ำมัน และอุปกรณ์ที่สะอาด ไม่ปนกับอาหารที่มีถั่ว','ถ้าไม่แน่ใจ กรุณาบอกฉัน ขอบคุณมากครับ'],
+  sos:{num:'1669',label:'Ambulance, Thailand',extra:'Tourist police 1155',phrase:'ฉันมีอาการแพ้รุนแรง กรุณาโทร 1669 เรียกรถพยาบาล',en:'I am having a severe allergic reaction. Please call 1669 for an ambulance.'},
+  intro:'Peanuts, peanut oil and coconut milk are everyday ingredients. Street stalls often share one wok.',
+  words:'ถั่ว (thua) nut · ถั่วลิสง peanut · กะทิ coconut milk · มะพร้าว coconut',
+  dishes:[['Pad thai','ผัดไทย','avoid','Crushed peanuts on top and often in the sauce. Shared wok.'],['Massaman and green curry','แกงมัสมั่น · แกงเขียวหวาน','avoid','Coconut milk base; massaman usually has peanuts too.'],['Satay','สะเต๊ะ','avoid','Peanut dipping sauce; the marinade may contain coconut.'],['Mango sticky rice','ข้าวเหนียวมะม่วง','avoid','Cooked and topped with coconut milk.'],['Som tam','ส้มตำ','ask','Usually has peanuts but can be made without. Ask for a clean mortar.'],['Khao pad (fried rice)','ข้าวผัด','ask','Simple, but the wok may have cooked peanut dishes. Ask for a clean wok.'],['Khao man gai','ข้าวมันไก่','low','Chicken and rice. Check the sauce and the cooking oil.']]},
+ vn:{name:'Vietnam',lang:'Tiếng Việt',
+  card:['DỊ ỨNG THỰC PHẨM NGHIÊM TRỌNG','Tôi bị dị ứng rất nặng với đậu phộng, tất cả các loại hạt và dừa. Có thể gây tử vong.','Xin đừng cho đậu phộng, các loại hạt, dầu đậu phộng, nước cốt dừa hoặc dừa vào món ăn của tôi.','Xin dùng chảo, dầu và dụng cụ sạch, chưa tiếp xúc với các loại hạt.','Nếu không chắc chắn, xin hãy cho tôi biết. Cảm ơn rất nhiều.'],
+  sos:{num:'115',label:'Ambulance, Vietnam',extra:'Police 113',phrase:'Tôi đang bị dị ứng nặng. Xin hãy gọi xe cấp cứu 115.',en:'I am having a severe allergic reaction. Please call 115 for an ambulance.'},
+  intro:'Crushed peanuts top many salads and noodle dishes, and peanut dipping sauces are common. Coconut appears in the south and in desserts.',
+  words:'đậu phộng / lạc peanut · hạt nut · dừa coconut · nước cốt dừa coconut milk',
+  dishes:[['Bún bò Nam Bộ','Bún bò Nam Bộ','avoid','Noodle salad topped with roasted peanuts.'],['Gỏi (salads)','Gỏi','avoid','Usually finished with crushed peanuts.'],['Chè (sweet soups)','Chè','avoid','Often coconut milk and peanuts.'],['Gỏi cuốn (fresh rolls)','Gỏi cuốn','ask','Rolls are usually fine; the dipping sauce is often peanut. Skip it.'],['Bún chả','Bún chả','ask','Grilled pork and noodles; check the dipping sauce and toppings.'],['Bánh mì','Bánh mì','ask','Ask about the pâté, sauces and any peanut topping.'],['Phở','Phở','low','Beef or chicken noodle soup. Ask for no peanuts on the side.']]},
+ id:{name:'Indonesia',lang:'Bahasa Indonesia',
+  card:['ALERGI MAKANAN BERAT','Saya punya alergi berat terhadap kacang tanah, semua jenis kacang-kacangan, dan kelapa. Ini bisa membahayakan nyawa saya.','Tolong jangan masukkan kacang, minyak kacang, santan, atau kelapa ke dalam makanan saya.','Tolong gunakan wajan, minyak, dan peralatan yang bersih, yang belum menyentuh kacang.','Kalau tidak yakin, tolong beri tahu saya. Terima kasih banyak.'],
+  sos:{num:'112',label:'Emergency, Indonesia',extra:'Ambulance 118 or 119 · Police 110',phrase:'Saya sedang mengalami reaksi alergi berat. Tolong panggil ambulans.',en:'I am having a severe allergic reaction. Please call an ambulance.'},
+  intro:'Peanut sauce (bumbu kacang) and coconut milk (santan) are at the heart of the cuisine. Candlenut (kemiri) thickens many curries.',
+  words:'kacang nut · kacang tanah peanut · kemiri candlenut · santan coconut milk · kelapa coconut',
+  dishes:[['Gado-gado','Gado-gado','avoid','Vegetables in peanut sauce.'],['Sate','Sate','avoid','Served with peanut sauce.'],['Rendang','Rendang','avoid','Slow-cooked in coconut milk.'],['Nasi uduk','Nasi uduk','avoid','Rice cooked in coconut milk.'],['Nasi goreng','Nasi goreng','ask','Shared wok, sometimes peanut crackers on the side.'],['Soto ayam','Soto ayam','ask','Some versions use coconut milk or candlenut. Ask.'],['Bakso','Bakso','low','Meatball soup. Check the sauces and toppings.']]},
+ my:{name:'Malaysia',lang:'Bahasa Melayu',
+  card:['ALAHAN MAKANAN YANG TERUK','Saya mempunyai alahan yang teruk terhadap kacang tanah, semua jenis kekacang dan kelapa. Ia boleh membawa maut.','Tolong jangan masukkan kacang, minyak kacang, santan atau kelapa dalam makanan saya.','Tolong gunakan kuali, minyak dan peralatan yang bersih, yang tidak bersentuhan dengan kacang.','Jika tidak pasti, sila beritahu saya. Terima kasih banyak.'],
+  sos:{num:'999',label:'Emergency, Malaysia',extra:'112 from any mobile',phrase:'Saya sedang mengalami reaksi alahan yang teruk. Tolong hubungi ambulans 999.',en:'I am having a severe allergic reaction. Please call 999 for an ambulance.'},
+  intro:'Coconut milk and peanuts are everywhere, from breakfast nasi lemak to curries and desserts. Hawker stalls share woks and oil.',
+  words:'kacang nut · kacang tanah peanut · santan coconut milk · kelapa coconut · kerisik toasted coconut',
+  dishes:[['Nasi lemak','Nasi lemak','avoid','Coconut rice served with peanuts.'],['Satay','Sate','avoid','Peanut sauce.'],['Curry laksa','Laksa kari','avoid','Coconut milk broth.'],['Cendol','Cendol','avoid','Coconut milk dessert.'],['Rojak','Rojak','avoid','Peanut sauce.'],['Char kway teow','Char kway teow','ask','Shared wok. Ask for a clean one.'],['Roti canai','Roti canai','ask','The bread is usually fine; dhal and curry dips may contain coconut.'],['Hainanese chicken rice','Nasi ayam','low','Chicken and rice. Check the chilli sauce.']]}
+};
+
+// ================= settings and state =================
+const cfg=ls.get('cfg',{gkey:'',limit:25});
 const usage=ls.get('usage',{day:'',scans:0,month:'',mscans:0});
 let notes=ls.get('notes',{});
-const st={view:'scan',phase:'idle',look:'any',rad:600,fil:'all',sel:null,from:null,top:[],steps:[],me:null,center:null,places:[],err:''};
+const st={tab:'map',mode:'find',phase:'idle',vibe:'safe',rad:600,fil:'all',sel:null,from:null,top:[],steps:[],me:null,center:null,places:[],lastScan:[],err:'',country:ls.get('country','th'),cardLang:'local',scanned:false,demo:0,page:'setup'};
+const DEMO=()=>!cfg.gkey||st.demoForced;
 
-const LOOK=[['any','Anything'],['restaurant','Restaurants'],['quick','Street & quick'],['cafe','Cafés'],['japanese','Japanese'],['western','Western'],['veg','Vegetarian']];
-const GROUPS={
-  any:[[['restaurant'],'POPULARITY'],[['restaurant'],'DISTANCE'],[['cafe','bakery','coffee_shop'],'POPULARITY'],[['food_court','meal_takeaway','fast_food_restaurant'],'POPULARITY']],
-  restaurant:[[['restaurant'],'POPULARITY'],[['restaurant'],'DISTANCE']],
-  quick:[[['food_court','meal_takeaway','fast_food_restaurant'],'POPULARITY'],[['food_court','meal_takeaway','fast_food_restaurant'],'DISTANCE']],
-  cafe:[[['cafe','bakery','coffee_shop'],'POPULARITY'],[['cafe','bakery','coffee_shop'],'DISTANCE']],
-  japanese:[[['japanese_restaurant','sushi_restaurant','ramen_restaurant'],'POPULARITY']],
-  western:[[['american_restaurant','italian_restaurant','pizza_restaurant','hamburger_restaurant','steak_house','mexican_restaurant','french_restaurant','mediterranean_restaurant'],'POPULARITY']],
-  veg:[[['vegan_restaurant','vegetarian_restaurant'],'POPULARITY']]
-};
+const VIBES=[
+ {k:'safe',n:'Play it safe',d:'Lower risk only. Places used to allergies.',c:'#8FD3C8',ic:'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z',
+  groups:[[['restaurant'],'POPULARITY'],[['restaurant'],'DISTANCE']],only:['low'],w:[1.6,.6,.6]},
+ {k:'local',n:'Local but careful',d:'Local food, from the more careful kitchens.',c:'#FFC857',ic:'M4 11h16M6 11a6 6 0 0 0 12 0M9 7c0-2 1-3 3-3s3 1 3 3',
+  groups:[[['restaurant'],'POPULARITY'],[['restaurant'],'DISTANCE']],test:p=>p.local&&!p.quick,w:[1.2,.6,.8]},
+ {k:'street',n:'Street food adventure',d:'Stalls and markets, least risky first.',c:'#FF5A4E',ic:'M4 10h16l-2-5H6zM5 10v9h14v-9M9 19v-5h6v5',
+  groups:[[['food_court','meal_takeaway','fast_food_restaurant'],'POPULARITY'],[['food_court','meal_takeaway','fast_food_restaurant'],'DISTANCE']],test:p=>p.quick,w:[1.2,.5,.8],warn:'Street food shares woks, oil and utensils. Show your card at every stall.'},
+ {k:'treat',n:'Treat myself',d:'The best-rated places, still checked for nuts.',c:'#C9A0F0',ic:'M12 3l2.6 5.6 6 .6-4.5 4 1.3 6L12 16.3 6.6 19.2l1.3-6-4.5-4 6-.6z',
+  groups:[[['restaurant'],'POPULARITY']],test:p=>!p.quick&&(p.price==='Pricey'||(p.q||0)>=4.6),w:[1,1.4,.2]},
+ {k:'quick',n:'Quick and cheap',d:'Close by and easy on the wallet.',c:'#8FD3C8',ic:'M13 3L4 14h7l-1 7 9-11h-7z',
+  groups:[[['restaurant'],'DISTANCE'],[['meal_takeaway','fast_food_restaurant','food_court'],'DISTANCE']],test:p=>p.price==='Cheap'||p.price==='',w:[1,.4,2]},
+ {k:'breakfast',n:'Breakfast and coffee',d:'Cafés and breakfast spots. Watch for nut milks.',c:'#FFC857',ic:'M5 8h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5zM16 9h2a2 2 0 0 1 0 4h-2M8 3v2M12 3v2',
+  groups:[[['cafe','bakery','coffee_shop','breakfast_restaurant','brunch_restaurant'],'POPULARITY']],test:p=>p.cafe,w:[1.3,.7,.6]}
+];
 const RAD=[[300,'300 m'],[600,'600 m'],[1000,'1 km'],[2000,'2 km']];
-const FIL=[['all','All'],['low','Lower risk only'],['open','Open now'],['noquick','Hide street & quick'],['top','Rated 4.5+']];
+const FIL=[['all','All'],['low','Lower risk only'],['open','Open now'],['noquick','Hide street food'],['top','Rated 4.5+']];
 
-// ---------- scoring rules ----------
-const CUISINE=[ // [type match, base score, plain-English reason]
+// ================= scoring rules (live data) =================
+const CUISINE=[
  [/thai|indonesian|malaysian|vietnamese|burmese|indian|sri_lankan|african/,30,'peanuts, cashews or coconut are common in this cuisine'],
  [/chinese|asian|korean|middle_eastern|lebanese|turkish|persian|dessert|ice_cream|bakery|confectionery|chocolate/,42,'nuts are often used in this cuisine'],
  [/cafe|coffee|brunch|vegan|vegetarian|health/,45,'nut milks, nut butters and granola are common'],
  [/japanese|sushi|ramen/,64,'nuts and coconut are rare in this cuisine, sesame is common'],
  [/italian|pizza/,60,'mostly nut-free, but pesto and desserts can contain nuts'],
- [/american|hamburger|steak|mexican|british|french|spanish|greek|seafood|barbecue|fast_food|breakfast|mediterranean/,60,'nuts are not a usual base ingredient'],
+ [/american|hamburger|steak|mexican|british|french|spanish|greek|seafood|barbecue|fast_food|breakfast|mediterranean|hotel/,60,'nuts are not a usual base ingredient'],
 ];
-const NUTS=['peanut','satay','sate ','cashew','almond','walnut','pecan','pistachio','hazelnut','macadamia','pine nut','pesto','praline','nutella','marzipan','massaman','coconut','gado gado','rendang','korma','pad thai','som tam','mole ','baklava','nut sauce','ถั่ว','กะทิ','มะพร้าว','đậu phộng','kacang','santan','kelapa'];
+const NUTS=['peanut','satay','sate ','cashew','almond','walnut','pecan','pistachio','hazelnut','macadamia','pine nut','pesto','praline','nutella','marzipan','massaman','coconut','gado gado','gado-gado','rendang','korma','pad thai','som tam','mole ','baklava','nut sauce','nasi lemak','laksa','ถั่ว','กะทิ','มะพร้าว','đậu phộng','kacang','santan','kelapa','kemiri'];
 const ALG=/allerg|anaphyla|epi ?pen|nut[- ]free|peanut[- ]free/i;
 const GOOD=/(careful|accommodat|knowledgeable|understood|took (it|my allergy) seriously|safe|no (problem|issue|reaction)|reassur|checked with the (chef|kitchen)|allergen (menu|list|chart)|great with|very helpful|made sure)/i;
 const BAD=/(reaction|hospital|ambulance|epi ?pen|ignored|didn'?t understand|did not understand|still (had|contained|came with)|cross[- ]contam|got sick)/i;
-
-function sentences(t){return String(t||'').split(/(?<=[.!?])\s+|\n+/).filter(Boolean)}
-function snippet(t,re){const s=sentences(t).find(x=>re.test(x))||'';return s.length>140?s.slice(0,137)+'…':s}
+const sentences=t=>String(t||'').split(/(?<=[.!?])\s+|\n+/).filter(Boolean);
+const clip=s=>s.length>140?s.slice(0,137)+'…':s;
 function scorePlace(p){
   const finds=[];const srcs=new Set();
-  const typeStr=(p.types||[]).join(' ')+' '+(p.primary||'')+' '+(p.ta?.cuisine||'').toLowerCase();
+  const typeStr=(p.types||[]).join(' ')+' '+(p.primary||'');
   let base=50,why='we could not tell the cuisine';
   for(const [re,b,w] of CUISINE)if(re.test(typeStr)){base=b;why=w;break}
   finds.push(['i','0',(p.primaryLabel||'This place')+': '+why]);
   let s=base,good=0,hard=false;
-  const quick=/food_court|meal_takeaway|fast_food/.test(typeStr)||/\b(stall|cart|market|street)\b/i.test(p.name);
-  if(quick){s-=10;finds.push(['i','-','Street and quick food often shares woks, fryers and oil'])}
-  const scan=(src,items,label)=>{
-    const nutHits=new Set();let pos=0,neg=0,posQ='',negQ='',n=0;
-    for(const r of items){const t=(r.text||'').toLowerCase();if(!t)continue;n++;
-      const old=r.time&&(Date.now()-r.time)>2*365*864e5;const w=old?.5:1;
-      for(const k of NUTS)if(t.includes(k))nutHits.add(k.trim());
-      for(const sen of sentences(r.text)){if(ALG.test(sen)){
-        if(BAD.test(sen)&&/nut|peanut|cashew|almond|coconut|ถั่ว/i.test(sen)){neg+=w;negQ=negQ||sen}
-        else if(GOOD.test(sen)){pos+=w;posQ=posQ||sen}}}}
-    if(!n)return;
-    srcs.add(src);
-    if(neg){hard=true;finds.push([src,'-',`A review reports a nut or coconut problem`,negQ])}
-    if(pos){good+=pos;s+=Math.min(25,pos*12);finds.push([src,'+',(pos>=1.5?`${Math.round(pos)} reviews say`:'A review says')+' allergies were handled well',posQ])}
-    if(nutHits.size){const list=[...nutHits].slice(0,4);s-=Math.min(24,nutHits.size*6);finds.push([src,'-',`Reviews mention ${list.join(', ')}`])}
-    if(!pos&&!neg&&!nutHits.size)finds.push([src,'0',`Read ${n} ${label} reviews: nothing about nuts or allergies`]);
-  };
-  scan('G',p.reviews||[],'Google');
+  if(p.quick){s-=10;finds.push(['i','-','Street and quick food often shares woks, fryers and oil'])}
+  const items=p.reviews||[];const nutHits=new Set();let pos=0,posQ='',negQ='',n=0;
+  for(const r of items){const t=(r.text||'').toLowerCase();if(!t)continue;n++;
+    const w=r.time&&(Date.now()-r.time)>2*365*864e5?.5:1;
+    for(const k of NUTS)if(t.includes(k))nutHits.add(k.trim());
+    for(const sen of sentences(r.text))if(ALG.test(sen)){
+      if(BAD.test(sen)&&/nut|peanut|cashew|almond|coconut|ถั่ว|kacang/i.test(sen)){hard=true;negQ=negQ||sen}
+      else if(GOOD.test(sen)){pos+=w;posQ=posQ||sen}}}
+  if(n){srcs.add('G');
+    if(negQ)finds.push(['G','-','A review reports a nut or coconut problem',clip(negQ)]);
+    if(pos){good+=pos;s+=Math.min(25,pos*12);finds.push(['G','+',(pos>=1.5?Math.round(pos)+' reviews say':'A review says')+' allergies were handled well',clip(posQ)])}
+    if(nutHits.size){s-=Math.min(24,nutHits.size*6);finds.push(['G','-','Reviews mention '+[...nutHits].slice(0,4).join(', ')])}
+    if(!pos&&!negQ&&!nutHits.size)finds.push(['G','0',`Read ${n} Google reviews: nothing about nuts or allergies`])}
   if(p.summary){const t=p.summary.toLowerCase();const h=NUTS.filter(k=>t.includes(k));if(h.length){s-=6*h.length;finds.push(['G','-','Google description mentions '+h.join(', ')])}}
-  if(p.ta)scan('T',p.ta.reviews||[],'Tripadvisor');
   const note=notes[p.id];
   if(note){srcs.add('Y');if(note.v==='bad'){hard=true;finds.push(['Y','-','You had a reaction here on '+note.d])}
     else if(note.v==='ok'){s+=15;good+=1;finds.push(['Y','+','You ate here with no problems on '+note.d])}
     else finds.push(['Y','0','Your note: '+(note.t||'saved')])}
-  if(p.gRating)finds.push(['G','0',`${p.gRating} stars from ${p.gCount?.toLocaleString?.()||0} Google ratings`]);
-  if(p.ta?.rating)finds.push(['T','0',`${p.ta.rating} from ${Number(p.ta.num||0).toLocaleString()} Tripadvisor reviews`]);
+  if(p.gRating)finds.push(['G','0',`${p.gRating} stars from ${(p.gCount||0).toLocaleString()} Google ratings`]);
   s=Math.max(1,Math.min(97,Math.round(s)));
   let risk=s>=75?'low':s>=50?'ask':'avoid';
-  // guardrails
   if(hard){risk='avoid';s=Math.min(s,10)}
   else if(risk==='low'&&((srcs.size<2&&good<2)||good<1)){risk='ask';s=Math.min(s,74);finds.push(['i','0','Needs 2 good allergy reports, or 2 sources, before we say Lower risk'])}
-  const totalReviews=(p.reviews||[]).length+((p.ta?.reviews)||[]).length;
-  if(!hard&&!note&&totalReviews<3&&risk!=='avoid'){risk='none'}
-  p.s=s;p.risk=risk;p.finds=finds;p.nsrc=srcs.size;p.quick=quick;
-  p.q=p.gRating&&p.ta?.rating?Math.round((p.gRating+Number(p.ta.rating))/2*10)/10:(p.gRating||Number(p.ta?.rating)||null);
-  p.ask=risk==='avoid'?'nothing here. Choose somewhere else.':'no nuts, no nut oil, no coconut or coconut milk, and a clean pan.';
+  if(!hard&&!note&&n<3&&risk!=='avoid')risk='none';
+  Object.assign(p,{s,risk,finds,nsrc:srcs.size,q:p.gRating||null,ask:risk==='avoid'?'nothing here. Choose somewhere else.':'no nuts, no nut oil, no coconut or coconut milk, and a clean pan.'});
 }
+// a saved note changes a demo place too
+function applyNote(p){if(!p.demo)return scorePlace(p);const n=notes[p.id];p.finds=p.baseFinds.filter(f=>f[0]!=='Y');p.s=p.baseS;p.risk=p.baseRisk;
+  if(n){if(n.v==='bad'){p.risk='avoid';p.s=Math.min(p.s,10);p.finds.push(['Y','-','You had a reaction here on '+n.d])}else if(n.v==='ok'){p.s=Math.min(97,p.s+15);p.finds.push(['Y','+','You ate here with no problems on '+n.d]);if(p.risk!=='avoid')p.risk=p.s>=75?'low':'ask'}else p.finds.push(['Y','0','Your note: '+(n.t||'saved')])}}
 
-// ---------- helpers ----------
-const dist=(a,b)=>{const R=6371e3,r=x=>x*Math.PI/180;const dl=r(b.lat-a.lat),dn=r(b.lng-a.lng);const h=Math.sin(dl/2)**2+Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
+// ================= sample data (demo mode) =================
+// x,y in metres on a 1600 x 1200 demo area of Bangkok; places are made up
+const ME_DEMO={lat:600,lng:800};
+const RAW=[
+['Sakura Table','Japanese','restaurant',900,520,'Mid',4.6,86,[['G','+','4 reviews say staff handled a nut allergy well'],['M','+','No peanut or coconut dishes on the menu'],['T','0','4.5 from 310 travellers'],['C','+','2 NutPass users ate here with no problems']],'sesame oil and chilli oil to be checked.'],
+['Riverside Hotel Kitchen','International','restaurant',1180,430,'Pricey',4.4,90,[['M','+','Allergen menu in English'],['G','+','Reviews mention trained staff and separate pans'],['A','+','Recommended on an allergy travel forum'],['T','0','4.4 from 820 travellers']],'a fresh pan and no nut oil.'],
+['Nonna\'s Wood Oven','Italian','restaurant',620,470,'Mid',4.5,80,[['M','+','Menu marks every dish with nuts'],['M','-','Pesto contains pine nuts'],['G','+','3 reviews praise allergy care']],'no pesto, and a clean board for your pizza.'],
+['Ramen Ichiban','Japanese','restaurant',1240,520,'Mid',4.5,84,[['G','+','Nuts and coconut are rare in this cuisine'],['C','+','2 NutPass users ate here with no problems'],['M','-','One ramen uses a sesame and peanut paste']],'no tantanmen, and the chilli oil checked.'],
+['Little Tokyo Sushi','Japanese','restaurant',1400,900,'Pricey',4.7,88,[['M','+','No nuts or coconut on the menu'],['G','+','Reviews mention clear allergy answers'],['T','0','4.7 from 240 travellers']],'no sesame dressing on the salad.'],
+['Smash Burger Co.','Burgers','restaurant',960,640,'Mid',4.4,78,[['M','+','Website says peanut-free fryer oil'],['G','+','2 reviews from people with nut allergy'],['G','-','Satay burger special some weeks']],'no satay sauce, and the fryer oil confirmed.'],
+['Taco Loco','Mexican','restaurant',360,560,'Mid',4.2,76,[['M','+','No nuts in the dishes listed'],['G','+','A review says they checked every sauce'],['T','0','Few English reviews']],'no mole sauce: it can contain nuts.'],
+['Corner Steak House','Western','restaurant',220,420,'Pricey',4.3,82,[['M','+','Allergen chart on request'],['G','+','Reviews mention careful staff']],'no nut crust or pesto sides.'],
+['Baan Suan Thai Kitchen','Thai','restaurant',1050,380,'Mid',4.5,68,[['M','+','Menu marks peanut and coconut dishes'],['G','+','A review says they cooked a nut-free green curry base separately'],['M','-','Most curries use coconut milk']],'stir-fries with a clean wok, and no curry.'],
+['Seoul Grill House','Korean','restaurant',1010,760,'Mid',4.3,68,[['M','-','Some sauces contain peanut'],['G','0','Lots of sesame, check each dish']],'grilled meat with no dipping sauces.'],
+['Pho Saigon Corner','Vietnamese','restaurant',540,700,'Cheap',4.4,58,[['M','-','Crushed peanuts on several dishes'],['G','+','Will leave peanuts off when asked']],'pho with no peanuts and no peanut sauce.'],
+['Khun Noi noodle shop','Thai','restaurant',700,640,'Cheap',4.3,55,[['G','-','Peanuts on every table'],['M','-','Some broths use peanut'],['C','+','1 NutPass user ate here, fine']],'clear soup, no peanuts, no peanut oil, a clean bowl.'],
+['Spice Route Tandoor','Indian','restaurant',1300,640,'Mid',4.2,38,[['M','-','Cashew and almond in the curry bases'],['M','-','Coconut in kormas']],'nothing here. Choose somewhere else.'],
+['Dim Sum Palace','Chinese','restaurant',480,880,'Mid',4.0,46,[['G','-','Review mentions peanut oil in the kitchen'],['M','-','Peanut dumplings on the menu']],'nothing here. Choose somewhere else.'],
+['Jok rice porridge cart','Thai','street',640,560,'Cheap',4.5,66,[['G','+','Plain rice porridge, short ingredient list'],['G','-','Fried garlic oil may share a pan']],'plain jok, no fried toppings.'],
+['Khao man gai stall','Thai','street',1140,820,'Cheap',4.6,70,[['G','+','Chicken and rice, a simple dish'],['G','-','Dipping sauce varies']],'no sauce until you have checked it.'],
+['Mango fruit cart','Fruit','street',820,700,'Cheap',4.7,72,[['G','+','Plain cut fruit'],['G','-','Mango sticky rice uses coconut milk']],'plain cut fruit only, no sticky rice.'],
+['Satay and curry stall','Thai','street',760,760,'Cheap',4.0,12,[['M','-','Peanut sauce and coconut milk in almost every dish'],['A','-','Flagged on an allergy forum']],'nothing here. Choose somewhere else.'],
+['Pad thai cart','Thai','street',900,860,'Cheap',4.3,8,[['M','-','Crushed peanuts on every plate'],['G','-','One shared wok']],'nothing here. Choose somewhere else.'],
+['Soi 38 night market','Street food','street',430,380,'Cheap',4.4,20,[['G','-','Shared woks and oil'],['C','-','Reaction reported by a NutPass user, 4 months ago']],'nothing here. Plain fruit stalls are the lowest risk.'],
+['Crêpe cart','Dessert','street',560,300,'Cheap',4.1,25,[['G','-','Nut spread and peanut butter on the same hotplate']],'nothing here. Choose somewhere else.'],
+['Sunrise Eggs & Toast','Breakfast','cafe',700,420,'Mid',4.5,79,[['M','+','Allergen chart on the wall'],['G','+','A review says staff kept nut granola away from her order'],['T','0','4.5 from 130 travellers']],'oat or dairy milk, no granola, no nut butter.'],
+['Kopi Corner','Coffee','cafe',980,880,'Cheap',4.4,62,[['G','+','Simple coffee and toast'],['M','-','Kaya toast contains coconut']],'plain coffee and toast, no kaya.'],
+['Green Bowl Café','Healthy','cafe',880,420,'Mid',4.6,44,[['M','-','Nut butters, almond milk and granola everywhere']],'nothing here. Choose somewhere else.'],
+['Bake & Brew','Bakery','cafe',1080,560,'Mid',4.1,30,[['M','-','Almond croissants and shared trays']],'nothing here. Choose somewhere else.'],
+['Terminal food court','Mixed','court',300,760,'Cheap',3.9,40,[['G','-','Many stalls share oil']],'nothing here. Choose somewhere else.'],
+['New noodle bar','Thai','restaurant',1000,320,'Cheap',4.2,null,[['G','0','Opened last month, 6 reviews, none about allergies']],'everything: we know too little yet.']
+];
+const TYL={restaurant:'Restaurant',street:'Street food',cafe:'Café',court:'Food court'};
+function demoPlaces(){return RAW.map((a,i)=>{const [name,cui,type,x,y,price,q,s,finds,ask]=a;const risk=s==null?'none':s>=75?'low':s>=50?'ask':'avoid';
+  const p={demo:true,id:'demo'+i,name,primaryLabel:cui+' '+TYL[type].toLowerCase(),lat:1200-y,lng:x,price,q,s:s??0,baseS:s??0,risk,baseRisk:risk,finds:finds.slice(),baseFinds:finds,ask,
+    nsrc:new Set(finds.map(f=>f[0])).size,quick:type==='street'||type==='court',cafe:type==='cafe',local:/Thai|Vietnamese|Street/.test(cui),open:i%9!==4};applyNote(p);return p})}
+
+// ================= helpers =================
+const hav=(a,b)=>{const R=6371e3,r=x=>x*Math.PI/180;const dl=r(b.lat-a.lat),dn=r(b.lng-a.lng);const h=Math.sin(dl/2)**2+Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
+const dist=(a,b)=>DEMO()?Math.hypot(a.lat-b.lat,a.lng-b.lng):hav(a,b);
 const walk=d=>d<1000?Math.round(d/10)*10+' m':(d/1000).toFixed(1)+' km';
 const mins=d=>Math.max(1,Math.round(d/80))+' min walk';
-const PRICE={FREE:'Free',INEXPENSIVE:'Cheap',MODERATE:'Mid',EXPENSIVE:'Pricey',VERY_EXPENSIVE:'Pricey'};
-const norm=s=>String(s||'').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g,'').replace(/\b(the|restaurant|cafe|bar|and|&)\b/g,'').replace(/[^\p{L}\p{N}]/gu,'');
-function sim(a,b){a=norm(a);b=norm(b);if(!a||!b)return 0;if(a===b)return 1;if(a.includes(b)||b.includes(a))return .9;const bg=s=>{const m=new Map();for(let i=0;i<s.length-1;i++){const k=s.slice(i,i+2);m.set(k,(m.get(k)||0)+1)}return m};const A=bg(a),B=bg(b);let x=0;for(const [k,v] of A)x+=Math.min(v,B.get(k)||0);return 2*x/(a.length+b.length-2||1)}
-let tt;function toast(t){const el=$('toast');el.textContent=t;el.style.display='block';clearTimeout(tt);tt=setTimeout(()=>el.style.display='none',3200)}
+const PRICE={FREE:'Cheap',INEXPENSIVE:'Cheap',MODERATE:'Mid',EXPENSIVE:'Pricey',VERY_EXPENSIVE:'Pricey'};
 
-// ---------- Google Maps ----------
-let gmap=null,meMarker=null,circle=null,Adv=null,PlaceLib=null,markers=[];
-function loadGoogle(){
-  if(!cfg.gkey||window.google?.maps)return Promise.resolve(!!window.google?.maps);
-  return new Promise(res=>{window.__gmReady=()=>res(true);window.gm_authFailure=()=>{st.err='Google did not accept your key. Check it in Setup, and that the website address is allowed.';render()};
-    const s=document.createElement('script');s.src='https://maps.googleapis.com/maps/api/js?key='+encodeURIComponent(cfg.gkey)+'&v=weekly&loading=async&callback=__gmReady';s.onerror=()=>res(false);document.head.appendChild(s)});
-}
-async function initMap(){
-  const ok=await loadGoogle();if(!ok)return;
-  const {Map,Circle}=await google.maps.importLibrary('maps');
-  ({AdvancedMarkerElement:Adv}=await google.maps.importLibrary('marker'));
-  PlaceLib=await google.maps.importLibrary('places');
-  const start=st.me||ls.get('last',{lat:13.7307,lng:100.5698});
-  gmap=new Map($('map'),{center:start,zoom:16,mapId:'DEMO_MAP_ID',disableDefaultUI:true,clickableIcons:false,gestureHandling:'greedy'});
-  circle=new Circle({map:null,strokeColor:'#0F4C5C',strokeWeight:2,fillColor:'#8FD3C8',fillOpacity:.15,clickable:false});
-  gmap.addListener('dragend',()=>{if(st.view==='map')$('scanHere').hidden=false});
-  locate(true);render();
-}
-function locate(quiet){
-  if(!navigator.geolocation){if(!quiet)toast('Location is not available on this phone.');return}
+// ================= map: demo (Leaflet) or live (Google) =================
+let lmap=null,gmap=null,circleL=null,circleG=null,Adv=null,PlaceLib=null,markers=[],meMarker=null;
+function pinNode(p,rank,dim,sel){const el=document.createElement('div');el.className='pin'+(dim?' dim':'')+(sel?' sel':'');
+  el.innerHTML=`<svg width="40" height="46" viewBox="0 0 44 50"><path d="M22 48s-16-14-16-27a16 16 0 0 1 32 0c0 13-16 27-16 27z" fill="${C[p.risk]}" stroke="#0B2A33" stroke-width="2"/></svg><b>${p.risk==='none'?'?':p.s}</b>${rank?`<i>${rank}</i>`:''}`;
+  el.addEventListener('click',e=>{e.stopPropagation();openPlace(p.id)});return el}
+const MAP={
+  initDemo(){
+    if(lmap)return;
+    lmap=L.map('map',{crs:L.CRS.Simple,minZoom:-2.2,maxZoom:1.2,zoomSnap:.25,zoomControl:false,attributionControl:false,maxBounds:[[-300,-300],[1500,1900]]});
+    const svgNS='http://www.w3.org/2000/svg';const svg=document.createElementNS(svgNS,'svg');svg.setAttribute('viewBox','0 0 1600 1200');
+    let rng=7;const rnd=()=>(rng=(rng*16807)%2147483647)/2147483647;
+    const rv=[[180,0,1200],[450,470,1200],[800,470,1200],[1100,0,1200],[1350,470,1200],[620,0,470]],rh=[[250,0,1600],[760,0,1600],[930,450,1350]];
+    const near=(x,y,w,h)=>rv.some(r=>x+w>r[0]-14&&x<r[0]+14&&y+h>r[1]&&y<r[2])||rh.some(r=>y+h>r[0]-14&&y<r[0]+14&&x+w>r[1]&&x<r[2])||(y+h>440&&y<500)||y>980||(x>1240&&y<340)||(x<140&&y>820&&y<980);
+    let b='';for(let i=0;i<520;i++){const w=22+rnd()*46,h=18+rnd()*40,x=rnd()*1580,y=rnd()*1180;if(!near(x,y,w,h))b+=`<rect x="${x|0}" y="${y|0}" width="${w|0}" height="${h|0}" rx="4" fill="#D3E3DD"/>`}
+    const rd=(x1,y1,x2,y2,w)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#fff" stroke-width="${w}" stroke-linecap="round"/>`;
+    const lab=(x,y,t,r=0,s=15,c='#6F8A90')=>`<text x="${x}" y="${y}" transform="rotate(${r} ${x} ${y})" font-size="${s}" font-weight="700" fill="${c}" text-anchor="middle" font-family="Hanken Grotesk,sans-serif">${t}</text>`;
+    svg.innerHTML=`<rect width="1600" height="1200" fill="#E9F1EE"/><rect x="1250" y="40" width="330" height="290" rx="30" fill="#CFE7D6"/><ellipse cx="1420" cy="190" rx="90" ry="55" fill="#B9DCE3"/><rect x="20" y="830" width="120" height="140" rx="20" fill="#CFE7D6"/><path d="M-20 1040 C 300 990, 500 1120, 800 1060 S 1300 980, 1620 1030" stroke="#B9DCE3" stroke-width="46" fill="none"/>${b}${rv.map(r=>rd(r[0],r[1],r[0],r[2],16)).join('')}${rh.map(r=>rd(r[1],r[0],r[2],r[0],14)).join('')}<line x1="-20" y1="470" x2="1620" y2="470" stroke="#fff" stroke-width="34"/><line x1="-20" y1="470" x2="1620" y2="470" stroke="#0F4C5C" stroke-width="6" stroke-dasharray="22 10" opacity=".55"/>${[300,900,1450].map(x=>`<rect x="${x-26}" y="458" width="52" height="24" rx="8" fill="#0F4C5C"/>${lab(x,505,'Sky train',0,13,'#0F4C5C')}`).join('')}${lab(1030,462,'Main Road',0,16,'#4C6770')}${lab(800,1150,'Soi 24',-90)}${lab(450,1150,'Soi 22',-90)}${lab(1350,1150,'Soi 26',-90)}${lab(1415,120,'Park',0,17,'#4C8A6A')}${lab(250,1095,'Canal',0,16,'#5E8E97')}${lab(320,243,'Market Lane',0,14)}`;
+    L.svgOverlay(svg,[[0,0],[1200,1600]],{interactive:false}).addTo(lmap);
+    L.marker([ME_DEMO.lat,ME_DEMO.lng],{icon:L.divIcon({className:'',html:'<div class="me"></div>',iconSize:[22,22],iconAnchor:[11,11]}),interactive:false,zIndexOffset:2000}).addTo(lmap);
+    circleL=L.circle([ME_DEMO.lat,ME_DEMO.lng],{radius:600,color:'#0F4C5C',weight:2,dashArray:'6 6',fillColor:'#8FD3C8',fillOpacity:.14,interactive:false});
+    lmap.setView([ME_DEMO.lat,ME_DEMO.lng],-0.75);
+    lmap.on('dragend',()=>{if(st.tab==='map'&&st.mode==='browse')$('scanHere').hidden=false});
+    st.me=ME_DEMO;st.places=demoPlaces();
+  },
+  async initLive(){
+    const ok=await new Promise(res=>{if(window.google?.maps)return res(true);window.__gmReady=()=>res(true);window.gm_authFailure=()=>{st.err='Google did not accept your key. Check it in Setup, and that this website is allowed for the key.';st.demoForced=true;markers=[];gmap=null;const m=document.createElement('div');m.id='map';$('map').replaceWith(m);MAP.initDemo();render();toast(st.err)};
+      const s=document.createElement('script');s.src='https://maps.googleapis.com/maps/api/js?key='+encodeURIComponent(cfg.gkey)+'&v=weekly&loading=async&callback=__gmReady';s.onerror=()=>res(false);document.head.appendChild(s)});
+    if(!ok){st.err='Could not load Google Maps. Check your internet connection.';st.demoForced=true;return false}
+    const {Map,Circle}=await google.maps.importLibrary('maps');({AdvancedMarkerElement:Adv}=await google.maps.importLibrary('marker'));PlaceLib=await google.maps.importLibrary('places');
+    if(lmap){lmap.remove();lmap=null}
+    const start=ls.get('last',{lat:13.7307,lng:100.5698});
+    gmap=new Map($('map'),{center:start,zoom:16,mapId:'DEMO_MAP_ID',disableDefaultUI:true,clickableIcons:false,gestureHandling:'greedy'});
+    circleG=new Circle({map:null,strokeColor:'#0F4C5C',strokeWeight:2,fillColor:'#8FD3C8',fillOpacity:.15,clickable:false});
+    gmap.addListener('dragend',()=>{if(st.tab==='map'&&st.mode==='browse')$('scanHere').hidden=false});
+    st.places=[];locate(true);return true;
+  },
+  pins(){
+    markers.forEach(m=>lmap?m.remove():(m.map=null));markers=[];
+    const topIds=st.top.map(t=>t.id);
+    for(const p of st.places){if(!visible(p))continue;
+      const k=st.mode==='find'?topIds.indexOf(p.id)+1:0;
+      const dim=st.mode==='find'&&st.phase==='done'&&topIds.length&&!k;
+      const node=pinNode(p,k,dim,st.sel===p.id);const z=st.sel===p.id?999:(k?500:p.s);
+      if(lmap)markers.push(L.marker([p.lat,p.lng],{icon:L.divIcon({className:'',html:node,iconSize:[40,46],iconAnchor:[20,46]}),zIndexOffset:z}).addTo(lmap));
+      else if(gmap)markers.push(new Adv({map:gmap,position:{lat:p.lat,lng:p.lng},content:node,title:p.name,zIndex:z}))}
+  },
+  circle(on){const c=st.center||st.me;if(lmap){if(on&&c){circleL.setLatLng([c.lat,c.lng]);circleL.setRadius(st.rad);circleL.addTo(lmap)}else circleL.remove()}
+    if(gmap)circleG.setOptions({map:on&&c?gmap:null,center:c,radius:st.rad})},
+  fit(){const c=st.center||st.me;if(!c)return;const r=st.rad;
+    if(lmap)lmap.flyToBounds([[c.lat-r*1.9,c.lng-r],[c.lat+r,c.lng+r]],{duration:.5});
+    if(gmap){circleG.setOptions({center:c,radius:r});gmap.fitBounds(circleG.getBounds(),{bottom:280,top:10,left:10,right:10})}},
+  pan(p){if(lmap)lmap.panTo([p.lat-120,p.lng]);if(gmap){gmap.panTo(p);gmap.panBy(0,140)}},
+  center(){if(lmap){const c=lmap.getCenter();return{lat:c.lat,lng:c.lng}}const c=gmap.getCenter();return{lat:c.lat(),lng:c.lng()}},
+  home(){if(lmap)lmap.flyTo([ME_DEMO.lat,ME_DEMO.lng],-0.5,{duration:.5});else locate(false)},
+  resize(){if(lmap)setTimeout(()=>lmap.invalidateSize(),0)}
+};
+function locate(loud){
+  if(!navigator.geolocation){if(loud)toast('Location is not available on this phone.');return}
   navigator.geolocation.getCurrentPosition(pos=>{st.me={lat:pos.coords.latitude,lng:pos.coords.longitude};ls.set('last',st.me);
-    if(gmap){gmap.panTo(st.me);gmap.setZoom(16);
-      if(!meMarker){const el=document.createElement('div');el.className='me';meMarker=new Adv({map:gmap,position:st.me,content:el,zIndex:9999})}else meMarker.position=st.me}},
-   ()=>{if(!quiet)toast('Could not get your location. Allow location for this site, or drag the map and press Scan here.')},{enableHighAccuracy:true,timeout:10000,maximumAge:60000});
-}
-function pinEl(p){const el=document.createElement('div');el.className='pin';el.innerHTML=`<svg width="40" height="46" viewBox="0 0 44 50"><path d="M22 48s-16-14-16-27a16 16 0 0 1 32 0c0 13-16 27-16 27z" fill="${C[p.risk]}" stroke="#0B2A33" stroke-width="2"/></svg><b>${p.risk==='none'?'?':p.s}</b>`;el.addEventListener('click',e=>{e.stopPropagation();openPlace(p.id)});return el}
-function drawPins(){
-  markers.forEach(m=>m.map=null);markers=[];
-  if(!gmap)return;
-  const topIds=st.top.map(t=>t.id);
-  for(const p of st.places){if(!visible(p))continue;const el=pinEl(p);
-    if(st.view==='scan'&&st.phase==='done'&&topIds.length&&!topIds.includes(p.id))el.classList.add('dim');
-    const k=topIds.indexOf(p.id);if(k>=0&&st.view==='scan'){const i=document.createElement('i');i.textContent=k+1;el.appendChild(i)}
-    if(st.sel===p.id)el.classList.add('sel');
-    markers.push(new Adv({map:gmap,position:{lat:p.lat,lng:p.lng},content:el,title:p.name,zIndex:st.sel===p.id?999:(k>=0?500:p.s)}))}
+    if(gmap){gmap.panTo(st.me);gmap.setZoom(16);if(!meMarker){const el=document.createElement('div');el.className='me';meMarker=new Adv({map:gmap,position:st.me,content:el,zIndex:9999})}else meMarker.position=st.me}},
+   ()=>{if(loud)toast('Could not get your location. Allow location for this site, or drag the map and press Scan here.')},{enableHighAccuracy:true,timeout:10000,maximumAge:60000});
 }
 function visible(p){
-  if(st.view==='scan')return true;
+  if(st.tab==='map'&&st.mode==='find')return st.phase!=='done'||st.lastScan.includes(p.id)||!DEMO();
   const f=st.fil;return f==='all'||(f==='low'&&p.risk==='low')||(f==='open'&&p.open===true)||(f==='noquick'&&!p.quick)||(f==='top'&&p.q>=4.5);
 }
 
-// ---------- scan ----------
-async function googleSearch(center,radius,look){
+// ================= scanning =================
+async function googleSearch(center,radius,groups){
   const {Place,SearchNearbyRankPreference:R}=PlaceLib;const found=new Map();let errors=0;
   const fields=['id','displayName','location','types','primaryType','primaryTypeDisplayName','rating','userRatingCount','priceLevel','reviews','editorialSummary','websiteURI','googleMapsURI','regularOpeningHours','utcOffsetMinutes','businessStatus'];
-  for(const [types,rank] of GROUPS[look]){
+  for(const [types,rank] of groups){
     try{const {places}=await Place.searchNearby({fields,locationRestriction:{center,radius},includedTypes:types,maxResultCount:20,rankPreference:R[rank]});
       for(const g of places||[]){if(found.has(g.id)||g.businessStatus==='CLOSED_PERMANENTLY')continue;
-        const p={id:g.id,name:g.displayName||'Unnamed',lat:g.location.lat(),lng:g.location.lng(),types:g.types||[],primary:g.primaryType||'',primaryLabel:g.primaryTypeDisplayName||'',gRating:g.rating||null,gCount:g.userRatingCount||0,price:PRICE[g.priceLevel]||'',summary:g.editorialSummary||'',web:g.websiteURI||'',gmaps:g.googleMapsURI||'',
-          reviews:(g.reviews||[]).map(r=>({text:r.text||r.originalText||'',rating:r.rating,time:r.publishTime?+new Date(r.publishTime):0}))};
+        const ty=(g.types||[]).join(' ');
+        const p={id:g.id,name:g.displayName||'Unnamed',lat:g.location.lat(),lng:g.location.lng(),types:g.types||[],primary:g.primaryType||'',primaryLabel:g.primaryTypeDisplayName||'Food',gRating:g.rating||null,gCount:g.userRatingCount||0,price:PRICE[g.priceLevel]||'',summary:g.editorialSummary||'',web:g.websiteURI||'',gmaps:g.googleMapsURI||'',
+          quick:/food_court|meal_takeaway|fast_food/.test(ty)||/\b(stall|cart|market|street)\b/i.test(g.displayName||''),cafe:/cafe|coffee|bakery|breakfast|brunch/.test(ty),local:/thai|vietnamese|indonesian|malaysian|asian|noodle/.test(ty),
+          reviews:(g.reviews||[]).map(r=>({text:r.text||r.originalText||'',time:r.publishTime?+new Date(r.publishTime):0}))};
         try{p.open=await g.isOpen()}catch{p.open=undefined}
         found.set(g.id,p)}}
     catch(e){errors++;console.warn(e)}}
   return {list:[...found.values()],errors};
 }
-async function ta(path,params){const u=new URL('https://api.content.tripadvisor.com/api/v1/'+path);u.searchParams.set('key',cfg.tkey);u.searchParams.set('language','en');for(const k in params)u.searchParams.set(k,params[k]);const r=await fetch(u,{headers:{accept:'application/json'}});if(!r.ok)throw new Error('Tripadvisor '+r.status);return r.json()}
-async function tripadvisor(center,radius,places){
-  const near=await ta('location/nearby_search',{latLong:center.lat+','+center.lng,category:'restaurants',radius:Math.min(radius,10000),radiusUnit:'m'});
-  let matched=0;
-  for(const loc of (near.data||[])){
-    let best=null,bs=0;for(const p of places){const v=sim(p.name,loc.name);if(v>bs){bs=v;best=p}}
-    if(!best||bs<.55||best.ta)continue;
-    try{const [d,r]=await Promise.all([ta(`location/${loc.location_id}/details`,{}),ta(`location/${loc.location_id}/reviews`,{})]);
-      if(d.latitude&&dist(best,{lat:+d.latitude,lng:+d.longitude})>150)continue;
-      best.ta={id:loc.location_id,rating:d.rating,num:d.num_reviews,url:d.web_url,cuisine:(d.cuisine||[]).map(c=>c.name).join(' '),reviews:(r.data||[]).map(x=>({text:(x.title?x.title+'. ':'')+(x.text||''),rating:x.rating,time:x.published_date?+new Date(x.published_date):0}))};matched++}catch(e){console.warn(e)}}
-  return {listed:(near.data||[]).length,matched};
-}
-function setStep(i,state,text){st.steps[i]={state,text};if(st.view==='scan')renderSheet()}
+const STEPS_LIVE=[['G','Google Maps'],['T','Tripadvisor'],['Y','Your notes'],['i','Our safety rules']];
+const STEPS_DEMO=[['G','Google Maps'],['T','Tripadvisor'],['M','Menus and websites'],['A','Allergy sites'],['C','NutPass users'],['i','Our safety rules']];
+const wait=ms=>new Promise(r=>setTimeout(r,matchMedia('(prefers-reduced-motion: reduce)').matches?60:ms));
+function setStep(i,state,text){st.steps[i]={state,text};if(st.tab==='map'&&st.mode==='find')renderSheet()}
 async function startScan(center){
-  if(!PlaceLib){toast('Add your Google key in Setup first.');go('setup');return}
-  if(usage.day!==today()){usage.day=today();usage.scans=0}
-  const mo=today().slice(0,7);if(usage.month!==mo){usage.month=mo;usage.mscans=0}
-  if(usage.scans>=cfg.limit){toast(`Daily limit of ${cfg.limit} scans reached. You can raise it in Setup.`);return}
-  usage.scans++;usage.mscans++;ls.set('usage',usage);
-  st.center=center||st.me||{lat:gmap.getCenter().lat(),lng:gmap.getCenter().lng()};
-  st.view='scan';st.phase='scanning';st.sel=null;st.top=[];st.err='';st.steps=[{state:'go',text:'checking…'},{state:'',text:''},{state:'',text:''},{state:'',text:''}];
-  circle.setOptions({map:gmap,center:st.center,radius:st.rad});gmap.fitBounds(circle.getBounds(),{bottom:300,top:10,left:10,right:10});
-  render();
-  const g=await googleSearch(st.center,st.rad,st.look);
-  const rc=g.list.reduce((a,p)=>a+p.reviews.length,0);
-  setStep(0,g.list.length?'ok':'bad',g.list.length?`${g.list.length} places, ${rc} reviews read`:(g.errors?'could not reach Google':'no places found'));
-  if(TA_ON&&cfg.tkey){setStep(1,'go','checking…');try{const t=await tripadvisor(st.center,st.rad,g.list);setStep(1,'ok',`${t.listed} listings, ${t.matched} matched`)}catch(e){setStep(1,'bad','could not reach Tripadvisor')}}
-  else setStep(1,'bad','added at launch');
-  const mine=g.list.filter(p=>notes[p.id]).length;setStep(2,'ok',mine?`${mine} of your notes used`:'no notes here yet');
-  setStep(3,'go','applying…');
-  g.list.forEach(p=>{p.d=dist(st.center,p);scorePlace(p)});
-  const old=new Map(st.places.map(p=>[p.id,p]));g.list.forEach(p=>old.set(p.id,p));
-  st.places=[...old.values()];
-  setStep(3,'ok','done');
-  st.lastScan=g.list.map(p=>p.id);
+  const v=VIBES.find(x=>x.k===st.vibe);
+  st.tab='map';st.mode='find';st.phase='scanning';st.sel=null;st.top=[];st.err='';
+  st.center=center||st.me||MAP.center();
+  if(DEMO()){
+    st.steps=STEPS_DEMO.map(()=>({}));render();MAP.circle(true);MAP.fit();
+    const inR=st.places.filter(p=>dist(st.center,p)<=st.rad);inR.forEach(p=>p.d=dist(st.center,p));
+    const c=[inR.length+' places, '+inR.length*37+' reviews',Math.round(inR.length*.7)+' listings',Math.round(inR.length*.8)+' menus read',inR.filter(p=>p.finds.some(f=>f[0]==='A')).length+' mentions',inR.filter(p=>p.finds.some(f=>f[0]==='C')).length+' reports','done'];
+    for(let i=0;i<c.length;i++){setStep(i,'go','checking…');await wait(550);setStep(i,'ok',c[i])}
+    st.lastScan=inR.map(p=>p.id);
+  }else{
+    if(!PlaceLib){toast('Map still loading. Try again in a moment.');st.phase='idle';render();return}
+    if(usage.day!==today()){usage.day=today();usage.scans=0}
+    const mo=today().slice(0,7);if(usage.month!==mo){usage.month=mo;usage.mscans=0}
+    if(usage.scans>=cfg.limit){toast(`Daily limit of ${cfg.limit} scans reached. You can raise it in Setup.`);st.phase='idle';render();return}
+    usage.scans++;usage.mscans++;ls.set('usage',usage);
+    st.steps=STEPS_LIVE.map(()=>({}));st.steps[0]={state:'go',text:'checking…'};render();MAP.circle(true);MAP.fit();
+    const g=await googleSearch(st.center,st.rad,v.groups);
+    setStep(0,g.list.length?'ok':'bad',g.list.length?`${g.list.length} places, ${g.list.reduce((a,p)=>a+p.reviews.length,0)} reviews read`:(g.errors?'could not reach Google':'no places found'));
+    setStep(1,'bad','added after the trial');
+    const mine=g.list.filter(p=>notes[p.id]).length;setStep(2,'ok',mine?`${mine} of your notes used`:'none here yet');
+    g.list.forEach(p=>{p.d=dist(st.center,p);scorePlace(p)});
+    const all=new Map(st.places.map(p=>[p.id,p]));g.list.forEach(p=>all.set(p.id,p));st.places=[...all.values()];
+    setStep(3,'ok','done');st.lastScan=g.list.map(p=>p.id);
+  }
   st.phase='done';render();
 }
 function rankTop(){
-  const ids=new Set(st.lastScan||[]);const inR=st.places.filter(p=>ids.has(p.id));
-  const val=p=>p.s+((p.q||4)-4)*10-p.d/100+(p.open===false?-30:0);
-  let good=inR.filter(p=>p.risk==='low').sort((a,b)=>val(b)-val(a));let fallback=false;
-  if(good.length<3){const ask=inR.filter(p=>p.risk==='ask').sort((a,b)=>val(b)-val(a));if(!good.length)fallback=ask.length>0;good=good.concat(ask)}
-  return {list:good.slice(0,3),inR,fallback};
+  const v=VIBES.find(x=>x.k===st.vibe);const ids=new Set(st.lastScan);
+  const inR=st.places.filter(p=>ids.has(p.id));
+  const fit=inR.filter(p=>!v.test||v.test(p));
+  const [ws,wq,wd]=v.w;const val=p=>p.s*ws+((p.q||4)-4)*10*wq-(p.d||0)/100*wd*3+(p.open===false?-30:0);
+  let list=fit.filter(p=>p.risk==='low').sort((a,b)=>val(b)-val(a));let fallback=false;
+  if(list.length<3&&!v.only){const ask=fit.filter(p=>p.risk==='ask').sort((a,b)=>val(b)-val(a));if(!list.length)fallback=ask.length>0;list=list.concat(ask)}
+  return {list:list.slice(0,3),inR,fit,fallback,v};
 }
+function reasonFor(p){const f=p.finds.find(x=>x[1]==='+');return (f?f[2]:p.finds[0]?.[2]||'')}
 
-// ---------- views ----------
-const SRC={G:['tg','G'],T:['tt','T'],Y:['ty','You'],i:['ti','i']};
-const tag=k=>`<span class="tag ${SRC[k][0]}">${k==='Y'?'Y':k}</span>`;
+// ================= views: map tab =================
+const SRCN={G:'G',T:'T',M:'M',A:'A',C:'C',Y:'Y',i:'i'};
+const tag=k=>`<span class="tag t${k}">${SRCN[k]||k}</span>`;
 function idleView(){return `${st.err?`<div class="err">${esc(st.err)}</div>`:''}
-<span class="lbl">What are you after?</span><div class="pick">${LOOK.map(([k,l])=>`<button data-look="${k}" class="${st.look===k?'on':''}">${l}</button>`).join('')}</div>
+<span class="lbl">What's the vibe?</span>
+<div class="vibes">${VIBES.map(v=>`<button class="vibe ${st.vibe===v.k?'on':''}" data-vibe="${v.k}"><strong><span class="ic" style="background:${v.c}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0B2A33" stroke-width="2.4" stroke-linejoin="round"><path d="${v.ic}"/></svg></span>${v.n}</strong><span>${v.d}</span></button>`).join('')}</div>
 <span class="lbl">How far will you walk?</span><div class="pick">${RAD.map(([k,l])=>`<button data-rad="${k}" class="${st.rad===k?'on':''}">${l} · ${Math.round(k/80)} min</button>`).join('')}</div>
-<button class="big" id="go" ${PlaceLib?'':'disabled'}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0B2A33" stroke-width="2.4"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 12l6-6"/></svg>Scan this area</button>
-${PlaceLib?'':`<div class="warn"><strong>One step first:</strong> add your Google key in <button class="lnk" style="border:0;background:none;padding:0" data-go="setup">Setup</button>.</div>`}
+<button class="big" id="go"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0B2A33" stroke-width="2.4"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 12l6-6"/></svg>Scan this area</button>
 <span class="hand">A guide, not a guarantee. Always show your card and carry your pens.</span>`}
-const STEPS=[['G','Google Maps'],['T','Tripadvisor'],['Y','Your notes'],['i','Our safety rules']];
-function scanView(){return `<span class="lbl">Scanning ${esc(RAD.find(r=>r[0]===st.rad)[1])} around you…</span>${STEPS.map((s,i)=>{const x=st.steps[i]||{};return `<div class="prog"><span class="tick ${x.state||''}">${x.state==='ok'?'✓':x.state==='bad'?'!':''}</span>${tag(s[0])}<span>${s[1]}</span><b>${esc(x.text||'')}</b></div>`}).join('')}`}
+function scanView(){const S=DEMO()?STEPS_DEMO:STEPS_LIVE;return `<span class="lbl">Scanning ${esc(RAD.find(r=>r[0]===st.rad)[1])} around you…</span>${S.map((s,i)=>{const x=st.steps[i]||{};return `<div class="prog"><span class="tick ${x.state||''}">${x.state==='ok'?'✓':x.state==='bad'?'–':''}</span>${tag(s[0])}<span>${s[1]}</span><b>${esc(x.text||'')}</b></div>`}).join('')}`}
+function topRow(p,k){return `<button class="top" data-open="${esc(p.id)}"><span class="rank">${k+1}</span><span><span class="nm">${esc(p.name)}</span><span class="mt">${esc(p.primaryLabel)}${p.price?' · '+esc(p.price):''}${p.q?' · ★ '+p.q:''} · ${mins(p.d||0)}${p.open===false?' · Closed now':''}</span><span class="why">${esc(reasonFor(p))}</span></span><span class="score" style="background:${C[p.risk]}">${p.s}<small>${RL[p.risk]}</small></span></button>`}
 function doneView(){
-  const {list,inR,fallback}=rankTop();st.top=list;
+  const {list,inR,fit,fallback,v}=rankTop();st.top=list;
   const out=inR.filter(p=>p.risk==='avoid').length,unk=inR.filter(p=>p.risk==='none').length;
-  const lookL=LOOK.find(l=>l[0]===st.look)[1].toLowerCase();
   let h=`<div class="sum">Checked <strong>${inR.length} places</strong>. <strong>${out}</strong> ruled out as Avoid${unk?`, <strong>${unk}</strong> with not enough info`:''}.</div>`;
-  h+=`<div class="prog" style="padding:6px 10px;gap:6px;font-size:12.5px">${STEPS.map((s,i)=>`${tag(s[0])}<span style="color:var(--muted)">${esc(st.steps[i]?.text||'')}</span>`).slice(0,2).join(' ')}</div>`;
-  if(!inR.length)h+=`<div class="warn"><strong>No food places found.</strong> Try a wider scan or another food type.</div>`;
-  else if(!list.length)h+=`<div class="warn"><strong>Nothing we'd recommend</strong> for ${esc(lookL)} here. Try a wider scan or another food type.</div>`;
-  else{if(fallback)h+=`<div class="warn"><strong>No lower-risk places here yet.</strong> These are the least risky. Ask first and show your card.</div>`;
-    h+=`<span class="lbl">Your top ${list.length}</span>`+list.map((p,k)=>`<button class="top" data-open="${esc(p.id)}"><span class="rank">${k+1}</span><span><span class="nm">${esc(p.name)}</span><span class="mt">${esc(p.primaryLabel||'Food')}${p.price?' · '+esc(p.price):''}${p.q?' · ★ '+p.q:''} · ${mins(p.d)}${p.open===false?' · Closed now':''}</span></span><span class="score" style="background:${C[p.risk]}">${p.s}<small>${RL[p.risk]}</small></span></button>`).join('')}
-  h+=`<div class="btns"><button class="ghost" data-go="map">See all ${inR.length} on map</button><button class="ghost" id="again">Change scan</button></div>`;
+  if(v.warn)h+=`<div class="warn">${esc(v.warn)}</div>`;
+  if(!inR.length)h+=`<div class="warn"><strong>No food places found.</strong> Try a wider scan.</div>`;
+  else if(!list.length)h+=`<div class="warn"><strong>Nothing we'd recommend for "${esc(v.n)}" here.</strong> ${v.only?'Play it safe only shows Lower risk places. ':''}Try a wider scan or another vibe.</div>`;
+  else{if(fallback)h+=`<div class="warn"><strong>No Lower risk places for this vibe.</strong> These are the least risky. Ask first and show your card.</div>`;
+    h+=`<span class="lbl">Your top ${list.length} · ${esc(v.n)}</span>`+list.map(topRow).join('')}
+  h+=`<div class="btns"><button class="ghost" data-mode="browse">See all ${inR.length} on map</button><button class="ghost" id="again">Change vibe</button></div>`;
   return h}
 function placeView(p){const mc=C[p.risk];const n=notes[p.id]||{};
   return `<button class="back" id="back">← ${st.from==='done'?'Back to top 3':'Close'}</button>
-<div class="pc"><div class="row" style="align-items:flex-start"><div><h3>${esc(p.name)}</h3><span class="small">${esc(p.primaryLabel||'Food')} · ${walk(p.d||0)} · ${p.open===true?'Open now':p.open===false?'Closed now':'Hours unknown'}</span></div><span class="risk" style="background:${mc}">${RL[p.risk]}</span></div>
+<div class="pc"><div class="row" style="align-items:flex-start"><div><h3>${esc(p.name)}</h3><span class="small">${esc(p.primaryLabel)} · ${walk(p.d??dist(st.me||p,p))} · ${p.open===true?'Open now':p.open===false?'Closed now':'Hours unknown'}</span></div><span class="risk" style="background:${mc}">${RL[p.risk]}</span></div>
 <div class="stats"><div><strong>${p.risk==='none'?'?':p.s+'%'}</strong><span>Safety est.</span></div><div><strong>${p.q?'★ '+p.q:'–'}</strong><span>Quality</span></div><div><strong>${esc(p.price||'–')}</strong><span>Price</span></div><div><strong>${p.nsrc}</strong><span>Sources</span></div></div>
-<div class="meter" aria-hidden="true"><div style="width:${p.s}%;background:${mc}"></div></div>
+<div class="meter" aria-hidden="true"><div style="width:${p.risk==='none'?4:p.s}%;background:${mc}"></div></div>
 <span class="lbl">What we found</span>
-${p.finds.map(f=>`<div class="find">${tag(f[0])}<span class="s" style="color:${f[1]==='+'?'#1E9C6B':f[1]==='-'?'#C7362B':'#4C6770'}">${f[1]==='+'?'+':f[1]==='-'?'−':'•'}</span><span>${esc(f[2])}${f[3]?`<q>${esc(snippet(f[3],/./))}</q>`:''}</span></div>`).join('')}
+${p.finds.map(f=>`<div class="find">${tag(f[0])}<span class="s" style="color:${f[1]==='+'?'#1E9C6B':f[1]==='-'?'#C7362B':'#4C6770'}">${f[1]==='+'?'+':f[1]==='-'?'−':'•'}</span><span>${esc(f[2])}${f[3]?`<q>${esc(f[3])}</q>`:''}</span></div>`).join('')}
 <div class="ask"><strong>Ask for: </strong>${esc(p.ask)}</div>
-<div class="btns">${p.gmaps?`<a class="big" style="flex:1;min-height:46px;font-size:15px;text-decoration:none" href="${esc(p.gmaps)}" target="_blank" rel="noopener">Directions</a>`:''}${p.web?`<a class="big" style="flex:1;min-height:46px;font-size:15px;background:#8FD3C8;text-decoration:none" href="${esc(p.web)}" target="_blank" rel="noopener">Website / menu</a>`:''}</div>
-${p.ta?.url?`<a class="lnk" href="${esc(p.ta.url)}" target="_blank" rel="noopener">Read it on Tripadvisor</a>`:''}
-<span class="lbl">Been here? Your note helps the score</span>
+<div class="btns"><button class="big" style="flex:1;min-height:46px;font-size:15px" data-tab="card">Show my card</button>${p.gmaps?`<a class="big" style="flex:1;min-height:46px;font-size:15px;background:#8FD3C8" href="${esc(p.gmaps)}" target="_blank" rel="noopener">Directions</a>`:`<button class="big" style="flex:1;min-height:46px;font-size:15px;background:#8FD3C8" data-toast="With your Google key this opens walking directions.">Directions</button>`}</div>
+${p.web?`<a class="lnk" href="${esc(p.web)}" target="_blank" rel="noopener">Website and menu</a>`:''}
+<span class="lbl">Been here? Your note changes the score</span>
 <div class="verdict"><button data-verdict="ok" class="${n.v==='ok'?'on':''}" style="background:#8FD3C8">Ate here, fine</button><button data-verdict="bad" class="${n.v==='bad'?'on':''}" style="background:#FF5A4E">Had a reaction</button><button data-verdict="note" class="${n.v==='note'?'on':''}">Just a note</button></div>
-<input id="noteText" placeholder="Optional note, e.g. chef checked the oil" value="${esc(n.t||'')}" style="min-height:44px;border-radius:10px;border:2px solid var(--line);padding:0 12px;font-size:16px">
+<input class="note-in" id="noteText" placeholder="Optional note, e.g. chef checked the oil" value="${esc(n.t||'')}">
 </div>`}
-function mapListView(){const v=st.places.filter(visible);const c={low:0,ask:0,avoid:0,none:0};v.forEach(p=>c[p.risk]++);
-  if(!st.places.length)return `<div class="warn"><strong>No places yet.</strong> Drag the map to where you want to eat and press <strong>Scan here</strong>, or use the Scan tab.</div>`;
+function browseView(){const v=st.places.filter(visible);const c={low:0,ask:0,avoid:0,none:0};v.forEach(p=>c[p.risk]++);
+  if(!st.places.length)return `<div class="warn"><strong>No places yet.</strong> Drag the map to where you want to eat and press <strong>Scan here</strong>.</div>`;
+  const me=st.center||st.me;v.forEach(p=>{if(me)p.d=dist(me,p)});
   return `<span class="lbl">${v.length} food places · tap any pin</span>
 <div class="stats">${['low','ask','avoid','none'].map(k=>`<div style="background:${C[k]}"><strong>${c[k]}</strong><span style="color:#0B2A33">${RL[k]}</span></div>`).join('')}</div>
-${v.slice().sort((a,b)=>(a.risk==='none')-(b.risk==='none')||b.s-a.s).map(p=>`<button class="top" data-open="${esc(p.id)}"><span class="dot" style="flex:none;width:14px;height:14px;border-radius:50%;border:1.5px solid #0B2A33;background:${C[p.risk]}"></span><span><span class="nm">${esc(p.name)}</span><span class="mt">${esc(p.primaryLabel||'Food')}${p.price?' · '+esc(p.price):''}${p.q?' · ★ '+p.q:''} · ${walk(p.d||0)}</span></span><span class="score" style="background:${C[p.risk]};font-size:15px">${p.risk==='none'?'?':p.s}<small>${RL[p.risk]}</small></span></button>`).join('')}`}
+${v.slice().sort((a,b)=>(a.risk==='none')-(b.risk==='none')||b.s-a.s).map(p=>`<button class="top" data-open="${esc(p.id)}"><span style="flex:none;width:14px;height:14px;border-radius:50%;border:1.5px solid #0B2A33;background:${C[p.risk]}"></span><span><span class="nm">${esc(p.name)}</span><span class="mt">${esc(p.primaryLabel)}${p.price?' · '+esc(p.price):''}${p.q?' · ★ '+p.q:''} · ${walk(p.d||0)}</span></span><span class="score" style="background:${C[p.risk]};font-size:15px">${p.risk==='none'?'?':p.s}<small>${RL[p.risk]}</small></span></button>`).join('')}`}
+
+// ================= views: other tabs =================
+function cardView(){const co=COUNTRIES[st.country];const loc=st.cardLang==='local';const c=loc?co.card:['SEVERE FOOD ALLERGY','I have a severe allergy to peanuts, all nuts and coconut. It can kill me.','Please do not put any nuts, nut oil, coconut milk or coconut in my food.','Please use a clean wok, fresh oil and clean utensils that have not touched nuts.','If you are not sure, please tell me. Thank you very much.'];
+  return `<div class="lang"><button data-lang="local" class="${loc?'on':''}">${esc(co.lang)}</button><button data-lang="en" class="${loc?'':'on'}">English</button></div>
+<div class="acard"><div class="h"><span>${esc(c[0])}</span><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0B2A33" stroke-width="2.2"><path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17h.01"/></svg></div><div class="b"><span class="m">${esc(c[1])}</span><p>${esc(c[2])}</p><p>${esc(c[3])}</p><p style="font-weight:600">${esc(c[4])}</p></div></div>
+<div class="draft"><span><strong>Draft translation.</strong> Native speakers check every card before launch, and checked cards get a badge.</span></div>
+<span class="hand">Turn your brightness up and hand the phone over.</span>`}
+const LABELS=[
+ {fill:C.avoid,level:'CONTAINS NUTS',head:'Do not eat',prod:'Chilli paste in oil (น้ำพริกเผา)',r:['Label lists ถั่วลิสง (peanut) as the 4th ingredient.','Also lists น้ำมันถั่วลิสง (peanut oil).'],next:'Many chilli pastes in Thailand contain peanut. Avoid this one.'},
+ {fill:C.ask,level:'MAY CONTAIN',head:'Ask before eating',prod:'Rice crackers (ข้าวเกรียบ)',r:['No nuts in the ingredients list.','"อาจมีถั่วลิสง" means "may contain peanut": made on shared equipment.'],next:'With anaphylaxis, treat "may contain" as a no unless you are sure.'},
+ {fill:C.low,level:'NO NUTS FOUND ON LABEL',head:'Label looks clear',prod:'Plain rice noodles (เส้นหมี่)',r:['Ingredients: rice flour, water, salt.','No peanut, tree nut or coconut words, and no "may contain" warning.'],next:'This only covers the label. Cooking can still add nuts, so show your card.'}];
+function scanLabelView(){
+  if(!st.scanned)return `<div class="viewer"><i style="left:40px;top:40px;border-right:0;border-bottom:0;border-radius:6px 0 0 0"></i><i style="right:40px;top:40px;border-left:0;border-bottom:0;border-radius:0 6px 0 0"></i><i style="left:40px;bottom:40px;border-right:0;border-top:0;border-radius:0 0 0 6px"></i><i style="right:40px;bottom:40px;border-left:0;border-top:0;border-radius:0 0 6px 0"></i>Point at the ingredients or the menu</div>
+<label class="big" style="cursor:pointer">Take photo<input type="file" accept="image/*" capture="environment" id="photo" hidden></label>
+<button class="ghost" id="example" style="flex:none">See an example result</button>
+<div class="warn"><strong>Trial note:</strong> reading your own photos switches on after the trial, when we add our server. For now, photos show an example result.</div>`;
+  const r=LABELS[st.demo%LABELS.length];
+  return `<div class="res" style="background:${r.fill}"><span>${r.level}</span><strong>${r.head}</strong></div>
+<div class="card"><strong>${esc(r.prod)}</strong>${r.r.map(x=>`<div class="step"><span style="flex:none;width:8px;height:8px;margin-top:8px;border-radius:50%;background:#0F4C5C"></span><span>${esc(x)}</span></div>`).join('')}</div>
+<div class="sum">${esc(r.next)}</div>
+<div class="btns"><button class="ghost" id="nextEx">Another example</button><button class="ghost" id="rescan">Scan again</button></div>
+<span class="small">Example result. Live photo reading comes after the trial.</span>`}
+function guideView(){const co=COUNTRIES[st.country];
+  return `<div class="intro"><strong>${esc(co.name)} at a glance</strong><span>${esc(co.intro)}</span></div>
+<div class="card" style="gap:4px"><span class="lbl">Words to look for</span><span style="font-family:'Noto Sans Thai','Hanken Grotesk',sans-serif;font-size:14.5px">${esc(co.words)}</span></div>
+${co.dishes.map(d=>`<div class="dish"><div class="row"><strong style="font-size:17px">${esc(d[0])}</strong><span class="risk" style="background:${C[d[2]]}">${RL[d[2]]}</span></div>${d[1]!==d[0]?`<span class="loc">${esc(d[1])}</span>`:''}<span style="font-size:14px">${esc(d[3])}</span></div>`).join('')}
+<span class="hand">Recipes vary. Always ask, and show your card.</span>`}
+function sosView(){const s=COUNTRIES[st.country].sos;
+  return `<a class="sos" href="tel:${s.num}"><span><span style="font-size:14px;font-weight:800">${esc(s.label)}</span><big>${s.num}</big><span style="font-size:13px;font-weight:700">${esc(s.extra)}</span></span><span style="width:64px;height:64px;border-radius:50%;background:#0B2A33;display:grid;place-items:center"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></span></a>
+<div class="card"><strong style="font-size:18px">Using your adrenaline pen</strong>
+${['Use the pen at the first sign of a serious reaction. Do not wait.','Remove the safety cap and press firmly into the outer thigh, through clothes if needed.','Hold for the time shown on your pen, then remove.','Call '+s.num+'. Lie down with legs raised, or sit up if breathing is hard.','No better after 5 minutes? Use your second pen.'].map((t,i)=>`<div class="step"><b>${i+1}</b><span>${esc(t)}</span></div>`).join('')}
+<span class="small">Follow the instructions on your own pen and your doctor's plan.</span></div>
+<div class="intro"><span style="font-size:12px;font-weight:800;color:#8FD3C8">SHOW THIS TO SOMEONE NEARBY</span><strong style="font-family:'Noto Sans Thai',sans-serif;font-weight:600;line-height:1.45">${esc(s.phrase)}</strong><span>${esc(s.en)}</span></div>
+<span class="small">Numbers to be double-checked against official sources before launch.</span>`}
 function notesView(){const list=Object.entries(notes).sort((a,b)=>(b[1].d||'').localeCompare(a[1].d||''));
   return `<div class="statrow"><div><strong>${list.length}</strong><span>places noted</span></div><div><strong>${list.filter(x=>x[1].v==='ok').length}</strong><span>ate fine</span></div><div><strong>${list.filter(x=>x[1].v==='bad').length}</strong><span>reactions</span></div></div>
-${list.length?list.map(([id,n])=>`<div class="top" style="cursor:default"><span class="dot" style="flex:none;width:14px;height:14px;border-radius:50%;border:1.5px solid #0B2A33;background:${n.v==='ok'?C.low:n.v==='bad'?C.avoid:C.none}"></span><span><span class="nm">${esc(n.name)}</span><span class="mt">${esc(n.d)} · ${n.v==='ok'?'Ate here, fine':n.v==='bad'?'Had a reaction':'Note'}${n.t?' · '+esc(n.t):''}</span></span></div>`).join(''):`<div class="warn">No notes yet. After you eat somewhere, open it on the map and tap <strong>Ate here, fine</strong>. Your notes raise or lower that place's score next time.</div>`}
-<div class="card"><h2>Send me your trial notes</h2><span class="small">Copies everything as text so you can paste it into our chat. That's how your trial improves the scoring.</span><button class="big" id="copyNotes">Copy my notes</button></div>
-<span class="hand">Notes stay on this phone only.</span>`}
-function setupView(){const g=!!cfg.gkey,t=!!cfg.tkey;
-  return `<div class="statrow"><div><strong>${usage.day===today()?usage.scans:0}/${cfg.limit}</strong><span>scans today</span></div><div><strong>${usage.month===today().slice(0,7)?usage.mscans:0}</strong><span>scans this month</span></div><div><strong>~£${(Math.max(0,(usage.month===today().slice(0,7)?usage.mscans:0)-250)*0.12).toFixed(2)}</strong><span>est. cost this month</span></div></div>
-<div class="card"><h2><span class="num ${g?'ok':''}">${g?'✓':'1'}</span>Google key</h2>
-${g?'':`<ol><li>On a computer, go to <a class="lnk" href="https://console.cloud.google.com/google/maps-apis/start" target="_blank" rel="noopener">Google Maps Platform</a> and sign in.</li><li>Create a project called NutPass and add a card.</li><li>Turn on <strong>Maps JavaScript API</strong> and <strong>Places API (New)</strong>.</li><li>Create an API key. Under "Website restrictions" add <strong>${esc(location.host||'this site')}/*</strong>.</li><li>Paste the key below.</li></ol>`}
+${list.length?list.map(([id,n])=>`<div class="top"><span style="flex:none;width:14px;height:14px;border-radius:50%;border:1.5px solid #0B2A33;background:${n.v==='ok'?C.low:n.v==='bad'?C.avoid:C.none}"></span><span><span class="nm">${esc(n.name)}</span><span class="mt">${esc(n.d)} · ${n.v==='ok'?'Ate here, fine':n.v==='bad'?'Had a reaction':'Note'}${n.t?' · '+esc(n.t):''}</span></span></div>`).join(''):`<div class="warn">No notes yet. After you eat somewhere, open it on the map and tap <strong>Ate here, fine</strong>. Your notes change that place's score next time.</div>`}
+<div class="card"><strong>Send me your trial notes</strong><span class="small">Copies everything as text to paste into our chat. That's how your trial improves the scoring.</span><button class="big" id="copyNotes">Copy my notes</button></div>`}
+function setupView(){const g=!!cfg.gkey;const m=usage.month===today().slice(0,7)?usage.mscans:0;
+  return `<div class="statrow"><div><strong>${usage.day===today()?usage.scans:0}/${cfg.limit}</strong><span>scans today</span></div><div><strong>${m}</strong><span>scans this month</span></div><div><strong>£${(Math.max(0,m-250)*0.12).toFixed(2)}</strong><span>est. cost this month</span></div></div>
+<div class="card"><h2><span class="num ${g?'ok':''}">${g?'✓':'1'}</span>Google key${g?'':' · about 10 min'}</h2>
+${g?'<span class="small">Live places are on.</span>':`<ol><li>Go to <a class="lnk" href="https://console.cloud.google.com/google/maps-apis/start" target="_blank" rel="noopener">Google Maps Platform</a> and sign in with your own Google account.</li><li>Create a project called NutPass and add a card.</li><li>Turn on <strong>Maps JavaScript API</strong> and <strong>Places API (New)</strong>.</li><li>Create an API key. Under "Website restrictions" add <strong>${esc(location.host||'this site')}/*</strong>.</li><li>Paste the key below and tap Save.</li></ol>`}
 <input id="gkey" placeholder="Paste Google key" value="${esc(cfg.gkey)}" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
-<div class="card"><h2><span class="num">2</span>Tripadvisor</h2><span class="small">Not in the trial. Tripadvisor replaced its free API in 2026, and the new one has to run through our own server. We add it at launch if the trial shows it's worth the cost.</span></div>
-<div class="card"><h2><span class="num">3</span>Put it on your home screen</h2><ol><li><strong>iPhone:</strong> in Safari, tap Share, then "Add to Home Screen".</li><li><strong>Android:</strong> in Chrome, tap ⋮, then "Add to Home screen".</li><li>Allow location when asked.</li></ol></div>
-<div class="card"><h2><span class="num">£</span>Spending guard</h2><span class="small">Stops scans after this many a day. Google gives about 250 free scans a month; after that each scan costs about 12p. In Google Cloud, also set a budget alert of £20.</span>
-<input id="limit" type="number" min="1" max="200" inputmode="numeric" value="${cfg.limit}"></div>
+<div class="card"><h2><span class="num">2</span>Put it on your home screen</h2><ol><li><strong>iPhone:</strong> in Safari, tap Share, then "Add to Home Screen".</li><li><strong>Android:</strong> in Chrome, tap ⋮, then "Add to Home screen".</li><li>Allow location when asked.</li></ol></div>
+<div class="card"><h2><span class="num">£</span>Spending guard</h2><span class="small">Stops scans after this many a day. About 250 scans a month are free, then about 12p each. In Google Cloud, also set a budget alert of £20.</span><input id="limit" type="number" min="1" max="200" inputmode="numeric" value="${cfg.limit}"></div>
 <button class="big" id="save">Save</button>
-<span class="small">Keys are saved on this phone only, never in the app's code.</span>`}
+<span class="small">Your key stays on this phone only, never in the app's code. Tripadvisor is added after the trial if it's worth it.</span>`}
 
+// ================= render =================
+const TABS=[['map','Map','M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5'],['card','Card','M3 6h18v12H3zM7 10h6M7 14h10'],['scan','Scan','M4 8V5h3M17 5h3v3M20 16v3h-3M7 19H4v-3M8 12h8'],['guide','Guide','M4 5h7a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H4zM20 5h-5a2 2 0 0 0-2 2'],['sos','SOS','M12 4v16M4 12h16']];
+const TITLES={map:'Eat near me',card:'My allergy card',scan:'Scan a label',guide:'Food guide',sos:'Emergency',more:'Setup and notes'};
 function renderSheet(){
   let h;const p=st.sel&&st.places.find(x=>x.id===st.sel);
-  if(p)h=placeView(p);else if(st.view==='map')h=mapListView();else if(st.phase==='done')h=doneView();else if(st.phase==='scanning')h=scanView();else h=idleView();
+  if(p)h=placeView(p);else if(st.mode==='browse')h=browseView();else if(st.phase==='done')h=doneView();else if(st.phase==='scanning')h=scanView();else h=idleView();
   $('sc').innerHTML=h;
 }
 function render(){
-  document.querySelectorAll('.seg button').forEach(b=>b.classList.toggle('on',b.dataset.v===st.view));
-  const panel=st.view==='notes'||st.view==='setup';
-  $('panel').hidden=!panel;$('sheet').hidden=panel;
-  if(panel){$('panel').innerHTML=st.view==='notes'?notesView():setupView();return}
-  $('chips').hidden=st.view!=='map';
+  $('tabs').innerHTML=TABS.map(([k,l,ic])=>`<button class="${st.tab===k?'on':''}" data-tab="${k}"><span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="${ic}"/></svg></span>${l}</button>`).join('');
+  $('ttl').textContent=TITLES[st.tab]+(['guide','sos'].includes(st.tab)?', '+COUNTRIES[st.country].name:'');
+  const seg=st.tab==='map'?[['find','Find food'],['browse','Browse map']]:st.tab==='more'?[['setup','Setup'],['notes','My notes']]:null;
+  $('seg').hidden=!seg;if(seg)$('seg').innerHTML=seg.map(([k,l])=>`<button data-${st.tab==='map'?'mode':'page'}="${k}" class="${(st.tab==='map'?st.mode:st.page)===k?'on':''}">${l}</button>`).join('');
+  const onMap=st.tab==='map';
+  $('page').hidden=onMap;$('sheet').hidden=!onMap;
+  if(!onMap){$('banner').hidden=true;$('chips').hidden=true;$('scanHere').hidden=true;$('meBtn').hidden=true;
+    $('page').innerHTML=st.tab==='card'?cardView():st.tab==='scan'?scanLabelView():st.tab==='guide'?guideView():st.tab==='sos'?sosView():st.page==='notes'?notesView():setupView();return}
+  const demo=DEMO();$('banner').hidden=!demo;$('meBtn').hidden=false;
+  const top=demo?60:10;
+  $('chips').hidden=st.mode!=='browse';$('chips').style.top=top+'px';
   $('chips').innerHTML=FIL.map(([k,l])=>`<button data-fil="${k}" class="${st.fil===k?'on':''}">${l}</button>`).join('');
-  $('scanHere').hidden=st.view!=='map'||!gmap;
-  $('meBtn').style.top=st.view==='map'?'58px':'10px';
-  if(circle)circle.setMap(st.view==='scan'&&st.phase!=='idle'?gmap:null);
-  renderSheet();drawPins();
+  $('scanHere').style.top=(top+50)+'px';$('meBtn').style.top=(st.mode==='browse'?top+50:top)+'px';
+  if(st.mode!=='browse')$('scanHere').hidden=true;
+  MAP.circle(st.mode==='find'&&st.phase!=='idle');
+  renderSheet();MAP.pins();MAP.resize();
 }
-function go(v){st.view=v;st.sel=null;$('sheet').classList.remove('small');render()}
-function openPlace(id){st.from=st.view==='scan'&&st.phase==='done'?'done':'list';st.sel=id;$('sheet').classList.remove('small');render();const p=st.places.find(x=>x.id===id);if(gmap&&p){gmap.panTo(p);gmap.panBy(0,140)}}
+function openPlace(id){st.from=st.mode==='find'&&st.phase==='done'?'done':'list';st.sel=id;$('sheet').classList.remove('small');render();const p=st.places.find(x=>x.id===id);if(p)MAP.pan(p)}
 function saveNote(v){const p=st.places.find(x=>x.id===st.sel);if(!p)return;const t=($('noteText')?.value||'').trim();
-  notes[p.id]={name:p.name,lat:p.lat,lng:p.lng,v,t,d:today()};ls.set('notes',notes);scorePlace(p);render();toast(v==='bad'?'Saved. This place now shows as Avoid for you.':'Saved to My notes.')}
+  notes[p.id]={name:p.name,lat:p.lat,lng:p.lng,v,t,d:today()};ls.set('notes',notes);applyNote(p);render();toast(v==='bad'?'Saved. This place now shows as Avoid for you.':'Saved to My notes.')}
 
-// ---------- events ----------
-document.querySelector('.seg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.v)});
-$('sc').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.look){st.look=b.dataset.look;renderSheet()}
-  else if(b.dataset.rad){st.rad=+b.dataset.rad;renderSheet()}
-  else if(b.id==='go')startScan();
-  else if(b.dataset.open)openPlace(b.dataset.open);
-  else if(b.dataset.go)go(b.dataset.go);
-  else if(b.id==='back'){st.sel=null;render()}
-  else if(b.id==='again'){st.phase='idle';st.top=[];render()}
-  else if(b.dataset.verdict)saveNote(b.dataset.verdict)});
-$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.fil=b.dataset.fil;st.sel=null;render()});
-$('panel').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
-  if(b.id==='save'){const had=cfg.gkey;cfg.gkey=$('gkey').value.trim();cfg.limit=Math.max(1,Math.min(200,+$('limit').value||25));ls.set('cfg',cfg);
-    if(cfg.gkey&&cfg.gkey!==had){if(had){location.reload();return}toast('Saved. Loading the map…');await initMap();go('scan')}else{toast('Saved.');render()}}
-  else if(b.id==='copyNotes'){const txt='NutPass trial notes\n'+Object.values(notes).map(n=>`${n.d} | ${n.name} | ${n.v==='ok'?'ate fine':n.v==='bad'?'REACTION':'note'} | ${n.t||''} | ${n.lat.toFixed(5)},${n.lng.toFixed(5)}`).join('\n');
-    try{await navigator.clipboard.writeText(txt);toast('Copied. Paste it into our chat.')}catch{toast('Could not copy on this phone.')}}});
-$('handle').onclick=()=>$('sheet').classList.toggle('small');
-$('meBtn').onclick=()=>locate(false);
-$('scanHere').onclick=()=>{if(!gmap)return;const c=gmap.getCenter();st.view='scan';startScan({lat:c.lat(),lng:c.lng()})};
+// ================= events =================
+document.addEventListener('click',async e=>{const b=e.target.closest('button,[data-tab]');if(!b)return;const d=b.dataset;
+  if(d.tab){st.tab=d.tab;st.sel=null;render();return}
+  if(d.go==='setup'){st.tab='more';st.page='setup';render();return}
+  if(d.mode){st.mode=d.mode;st.sel=null;if(d.mode==='browse'&&DEMO()&&!st.center)st.center=st.me;render();return}
+  if(d.page){st.page=d.page;render();return}
+  if(d.vibe){st.vibe=d.vibe;renderSheet();return}
+  if(d.rad){st.rad=+d.rad;renderSheet();return}
+  if(d.open){openPlace(d.open);return}
+  if(d.fil){st.fil=d.fil;st.sel=null;render();return}
+  if(d.verdict){saveNote(d.verdict);return}
+  if(d.toast){toast(d.toast);return}
+  if(d.lang){st.cardLang=d.lang;render();return}
+  switch(b.id){
+    case 'go':startScan();break;
+    case 'back':st.sel=null;render();break;
+    case 'again':st.phase='idle';st.top=[];render();break;
+    case 'handle':$('sheet').classList.toggle('small');break;
+    case 'meBtn':MAP.home();break;
+    case 'gear':st.tab='more';render();break;
+    case 'scanHere':$('scanHere').hidden=true;startScan(MAP.center());break;
+    case 'example':st.scanned=true;render();break;
+    case 'nextEx':st.demo++;render();break;
+    case 'rescan':st.scanned=false;render();break;
+    case 'save':{const had=cfg.gkey;cfg.gkey=$('gkey').value.trim();cfg.limit=Math.max(1,Math.min(200,+$('limit').value||25));ls.set('cfg',cfg);
+      if(cfg.gkey!==had){toast('Saved. Loading…');setTimeout(()=>location.reload(),600)}else{toast('Saved.');render()}break}
+    case 'copyNotes':{const txt='NutPass trial notes\n'+Object.values(notes).map(n=>`${n.d} | ${n.name} | ${n.v==='ok'?'ate fine':n.v==='bad'?'REACTION':'note'} | ${n.t||''} | ${(+n.lat).toFixed(5)},${(+n.lng).toFixed(5)}`).join('\n');
+      try{await navigator.clipboard.writeText(txt);toast('Copied. Paste it into our chat.')}catch{toast('Could not copy on this phone.')}break}
+  }
+});
+document.addEventListener('change',e=>{if(e.target.id==='photo'){st.scanned=true;st.demo++;render();toast('Example result: live photo reading comes after the trial.')}});
+const sel=$('country');sel.innerHTML=Object.entries(COUNTRIES).map(([k,c])=>`<option value="${k}">${c.name}</option>`).join('');sel.value=st.country;
+sel.addEventListener('change',()=>{st.country=sel.value;ls.set('country',st.country);st.cardLang='local';render()});
 
-render();
-if(cfg.gkey)initMap();else{st.view='setup';render()}
+async function boot(){
+  if(cfg.gkey&&!st.demoForced){const ok=await MAP.initLive();if(ok){render();return}}
+  MAP.initDemo();render();
+}
+render();boot();
 }
 </script>
 </body>
