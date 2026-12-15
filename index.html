@@ -213,28 +213,28 @@ const TAXI={th:['th','กรุณาพาฉันไปโรงพยาบ�
 const DEMO_HOSP={th:['Riverside International Hospital (sample)','โรงพยาบาลริเวอร์ไซด์ อินเตอร์เนชั่นแนล 123 ถนนสุขุมวิท กรุงเทพฯ','123 Sukhumvit Road, Bangkok'],vn:['Saigon City Hospital (sample)','Bệnh viện Thành phố Sài Gòn, 45 Đường Lê Lợi, Quận 1, TP. Hồ Chí Minh','45 Le Loi Street, District 1, Ho Chi Minh City'],id:['Bali Central Hospital (sample)','Rumah Sakit Pusat Bali, Jl. Sunset Road No. 10, Kuta, Bali','10 Sunset Road, Kuta, Bali'],my:['KL City Medical Centre (sample)','Pusat Perubatan Bandar KL, 20 Jalan Bukit Bintang, Kuala Lumpur','20 Jalan Bukit Bintang, Kuala Lumpur']};
 const COUNTRIES={
  th:{name:'Thailand',lang:'ภาษาไทย',font:true,
-  card:['แพ้อาหารรุนแรง · FOOD ALLERGY','ฉันแพ้ถั่วลิสง ถั่วทุกชนิด และมะพร้าวอย่างรุนแรง อาจถึงแก่ชีวิตได้','กรุณาอย่าใส่ถั่ว น้ำมันถั่ว กะทิ หรือมะพร้าวในอาหารของฉัน','กรุณาใช้กระทะ น้ำมัน และอุปกรณ์ที่สะอาด ไม่ปนกับอาหารที่มีถั่ว','ถ้าไม่แน่ใจ กรุณาบอกฉัน ขอบคุณมากครับ'],
+  card:["แพ้อาหารรุนแรง", "ฉันแพ้ถั่วลิสง ถั่วเปลือกแข็งทุกชนิด (เช่น เม็ดมะม่วงหิมพานต์ อัลมอนด์) และมะพร้าวอย่างรุนแรง แม้เพียงเล็กน้อยก็อาจถึงแก่ชีวิตได้", "กรุณาอย่าใส่สิ่งเหล่านี้ในอาหารของฉัน รวมถึงซอส น้ำจิ้ม เครื่องแกง น้ำมัน ของโรยหน้า และขนม เช่น ถั่วลิสงคั่ว น้ำจิ้มถั่ว กะทิ มะพร้าวขูด น้ำมันมะพร้าว", "กรุณาทำอาหารใหม่ ใช้กระทะ น้ำมัน และอุปกรณ์ที่สะอาด การเขี่ยถั่วออกจากจานที่ทำเสร็จแล้วไม่เพียงพอ", "ถ้าไม่แน่ใจ กรุณาบอกฉัน ฉันจะเลือกเมนูอื่น ขอบคุณมาก{ครับ|ค่ะ}"],
   sos:{num:'1669',label:'Ambulance, Thailand',extra:'Tourist police 1155',phrase:'ฉันมีอาการแพ้รุนแรง กรุณาโทร 1669 เรียกรถพยาบาล',en:'I am having a severe allergic reaction. Please call 1669 for an ambulance.'},
   intro:'Peanuts, peanut oil and coconut milk are everyday ingredients. Street stalls often share one wok.',
-  words:'ถั่ว (thua) nut · ถั่วลิสง peanut · กะทิ coconut milk · มะพร้าว coconut',
+  words:"ถั่วลิสง peanut · ถั่วเปลือกแข็ง tree nuts · เม็ดมะม่วงหิมพานต์ cashew · กะทิ coconut milk · มะพร้าว coconut · น้ำมันมะพร้าว coconut oil · น้ำจิ้มถั่ว peanut sauce. Note: ถั่ว (thua) alone also means beans.",
   dishes:[['Pad thai','ผัดไทย','avoid','Crushed peanuts on top and often in the sauce. Shared wok.'],['Massaman and green curry','แกงมัสมั่น · แกงเขียวหวาน','avoid','Coconut milk base; massaman usually has peanuts too.'],['Satay','สะเต๊ะ','avoid','Peanut dipping sauce; the marinade may contain coconut.'],['Mango sticky rice','ข้าวเหนียวมะม่วง','avoid','Cooked and topped with coconut milk.'],['Som tam','ส้มตำ','ask','Usually has peanuts but can be made without. Ask for a clean mortar.'],['Khao pad (fried rice)','ข้าวผัด','ask','Simple, but the wok may have cooked peanut dishes. Ask for a clean wok.'],['Khao man gai','ข้าวมันไก่','low','Chicken and rice. Check the sauce and the cooking oil.']]},
  vn:{name:'Vietnam',lang:'Tiếng Việt',
-  card:['DỊ ỨNG THỰC PHẨM NGHIÊM TRỌNG','Tôi bị dị ứng rất nặng với đậu phộng, tất cả các loại hạt và dừa. Có thể gây tử vong.','Xin đừng cho đậu phộng, các loại hạt, dầu đậu phộng, nước cốt dừa hoặc dừa vào món ăn của tôi.','Xin dùng chảo, dầu và dụng cụ sạch, chưa tiếp xúc với các loại hạt.','Nếu không chắc chắn, xin hãy cho tôi biết. Cảm ơn rất nhiều.'],
+  card:["DỊ ỨNG THỰC PHẨM NGHIÊM TRỌNG", "Tôi bị dị ứng rất nặng với đậu phộng (lạc), các loại hạt như hạt điều, hạnh nhân, óc chó, và dừa. Chỉ một chút cũng có thể gây tử vong.", "Xin đừng cho những thứ này vào món ăn của tôi, kể cả nước chấm, nước sốt, dầu, đồ rắc lên trên và món tráng miệng, ví dụ: đậu phộng rang, tương đậu phộng, nước cốt dừa, nước dừa, dầu dừa.", "Xin nấu món mới bằng chảo sạch, dầu mới và dụng cụ sạch. Chỉ gạt bỏ đậu phộng ra khỏi món đã nấu là không đủ.", "Nếu không chắc chắn, xin hãy cho tôi biết, tôi sẽ chọn món khác. Cảm ơn rất nhiều."],
   sos:{num:'115',label:'Ambulance, Vietnam',extra:'Police 113',phrase:'Tôi đang bị dị ứng nặng. Xin hãy gọi xe cấp cứu 115.',en:'I am having a severe allergic reaction. Please call 115 for an ambulance.'},
   intro:'Crushed peanuts top many salads and noodle dishes, and peanut dipping sauces are common. Coconut appears in the south and in desserts.',
-  words:'đậu phộng / lạc peanut · hạt nut · dừa coconut · nước cốt dừa coconut milk',
+  words:"đậu phộng (south) / lạc (north) peanut · hạt điều cashew · hạnh nhân almond · dừa coconut · nước cốt dừa coconut milk · nước dừa coconut water (in southern braises) · tương đậu phộng peanut dipping sauce · dầu dừa coconut oil",
   dishes:[['Bún bò Nam Bộ','Bún bò Nam Bộ','avoid','Noodle salad topped with roasted peanuts.'],['Gỏi (salads)','Gỏi','avoid','Usually finished with crushed peanuts.'],['Chè (sweet soups)','Chè','avoid','Often coconut milk and peanuts.'],['Gỏi cuốn (fresh rolls)','Gỏi cuốn','ask','Rolls are usually fine; the dipping sauce is often peanut. Skip it.'],['Bún chả','Bún chả','ask','Grilled pork and noodles; check the dipping sauce and toppings.'],['Bánh mì','Bánh mì','ask','Ask about the pâté, sauces and any peanut topping.'],['Phở','Phở','low','Beef or chicken noodle soup. Ask for no peanuts on the side.']]},
  id:{name:'Indonesia',lang:'Bahasa Indonesia',
-  card:['ALERGI MAKANAN BERAT','Saya punya alergi berat terhadap kacang tanah, semua jenis kacang-kacangan, dan kelapa. Ini bisa membahayakan nyawa saya.','Tolong jangan masukkan kacang, minyak kacang, santan, atau kelapa ke dalam makanan saya.','Tolong gunakan wajan, minyak, dan peralatan yang bersih, yang belum menyentuh kacang.','Kalau tidak yakin, tolong beri tahu saya. Terima kasih banyak.'],
+  card:["ALERGI MAKANAN BERAT", "Saya alergi berat terhadap kacang tanah, kacang pohon (seperti kacang mete, almon, kenari) dan kelapa. Sedikit saja bisa berakibat fatal.", "Tolong jangan pakai bahan-bahan ini di makanan saya, termasuk saus, sambal, bumbu, minyak, taburan dan makanan penutup, misalnya bumbu kacang, santan, kelapa parut, serundeng, minyak kelapa.", "Tolong masak makanan baru dengan wajan bersih, minyak baru dan alat masak yang bersih. Menyingkirkan kacang dari makanan yang sudah jadi tidak cukup.", "Kalau tidak yakin, tolong beri tahu saya, saya akan pilih menu lain. Terima kasih banyak."],
   sos:{num:'112',label:'Emergency, Indonesia',extra:'Ambulance 118 or 119 · Police 110',phrase:'Saya sedang mengalami reaksi alergi berat. Tolong panggil ambulans.',en:'I am having a severe allergic reaction. Please call an ambulance.'},
   intro:'Peanut sauce (bumbu kacang) and coconut milk (santan) are at the heart of the cuisine. Candlenut (kemiri) thickens many curries.',
-  words:'kacang nut · kacang tanah peanut · kemiri candlenut · santan coconut milk · kelapa coconut',
+  words:"kacang tanah peanut · kacang mete cashew · kenari · kemiri candlenut · santan coconut milk · kelapa parut grated coconut · serundeng fried coconut flakes · bumbu kacang peanut sauce · minyak kelapa coconut oil",
   dishes:[['Gado-gado','Gado-gado','avoid','Vegetables in peanut sauce.'],['Sate','Sate','avoid','Served with peanut sauce.'],['Rendang','Rendang','avoid','Slow-cooked in coconut milk.'],['Nasi uduk','Nasi uduk','avoid','Rice cooked in coconut milk.'],['Nasi goreng','Nasi goreng','ask','Shared wok, sometimes peanut crackers on the side.'],['Soto ayam','Soto ayam','ask','Some versions use coconut milk or candlenut. Ask.'],['Bakso','Bakso','low','Meatball soup. Check the sauces and toppings.']]},
  my:{name:'Malaysia',lang:'Bahasa Melayu',
-  card:['ALAHAN MAKANAN YANG TERUK','Saya mempunyai alahan yang teruk terhadap kacang tanah, semua jenis kekacang dan kelapa. Ia boleh membawa maut.','Tolong jangan masukkan kacang, minyak kacang, santan atau kelapa dalam makanan saya.','Tolong gunakan kuali, minyak dan peralatan yang bersih, yang tidak bersentuhan dengan kacang.','Jika tidak pasti, sila beritahu saya. Terima kasih banyak.'],
+  card:["ALAHAN MAKANAN YANG TERUK", "Saya alah teruk kepada kacang tanah, kacang pokok (seperti gajus, badam, walnut) dan kelapa. Sedikit sahaja boleh membawa maut.", "Sila jangan gunakan bahan-bahan ini dalam makanan saya, termasuk sos, sambal, kuah, minyak, taburan dan pencuci mulut, contohnya kuah kacang, kacang goreng, santan, kerisik, kelapa parut, minyak kelapa.", "Sila masak makanan yang baru dengan kuali bersih, minyak baru dan peralatan yang bersih. Membuang kacang daripada makanan yang sudah siap tidak mencukupi.", "Jika tidak pasti, sila beritahu saya, saya akan pilih menu lain. Terima kasih banyak."],
   sos:{num:'999',label:'Emergency, Malaysia',extra:'112 from any mobile',phrase:'Saya sedang mengalami reaksi alahan yang teruk. Tolong hubungi ambulans 999.',en:'I am having a severe allergic reaction. Please call 999 for an ambulance.'},
   intro:'Coconut milk and peanuts are everywhere, from breakfast nasi lemak to curries and desserts. Hawker stalls share woks and oil.',
-  words:'kacang nut · kacang tanah peanut · santan coconut milk · kelapa coconut · kerisik toasted coconut',
+  words:"kacang tanah peanut · gajus cashew · badam almond · santan coconut milk · kerisik toasted coconut paste · serunding · kelapa parut grated coconut · kuah kacang peanut sauce · minyak kelapa coconut oil",
   dishes:[['Nasi lemak','Nasi lemak','avoid','Coconut rice served with peanuts.'],['Satay','Sate','avoid','Peanut sauce.'],['Curry laksa','Laksa kari','avoid','Coconut milk broth.'],['Cendol','Cendol','avoid','Coconut milk dessert.'],['Rojak','Rojak','avoid','Peanut sauce.'],['Char kway teow','Char kway teow','ask','Shared wok. Ask for a clean one.'],['Roti canai','Roti canai','ask','The bread is usually fine; dhal and curry dips may contain coconut.'],['Hainanese chicken rice','Nasi ayam','low','Chicken and rice. Check the chilli sauce.']]}
 };
 
@@ -271,7 +271,7 @@ const CUISINE=[
  [/italian|pizza/,60,'mostly nut-free, but pesto and desserts can contain nuts'],
  [/american|hamburger|steak|mexican|british|french|spanish|greek|seafood|barbecue|fast_food|breakfast|mediterranean|hotel/,60,'nuts are not a usual base ingredient'],
 ];
-const NUTS=['peanut','satay','sate ','cashew','almond','walnut','pecan','pistachio','hazelnut','macadamia','pine nut','pesto','praline','nutella','marzipan','massaman','coconut','gado gado','gado-gado','rendang','korma','pad thai','som tam','mole ','baklava','nut sauce','nasi lemak','laksa','ถั่ว','กะทิ','มะพร้าว','đậu phộng','kacang','santan','kelapa','kemiri'];
+const NUTS=['peanut','satay','sate ','cashew','almond','walnut','pecan','pistachio','hazelnut','macadamia','pine nut','pesto','praline','nutella','marzipan','massaman','coconut','gado gado','gado-gado','rendang','korma','pad thai','som tam','mole ','baklava','nut sauce','nasi lemak','laksa','ถั่ว','กะทิ','มะพร้าว','đậu phộng','kacang','santan','kelapa','kemiri','kerisik','serunding','serundeng','gajus','badam','mete','hạt điều','lạc','dầu dừa','nước dừa','เม็ดมะม่วงหิมพานต์','น้ำมันมะพร้าว'];
 const ALG=/allerg|anaphyla|epi ?pen|nut[- ]free|peanut[- ]free/i;
 const GOOD=/(careful|accommodat|knowledgeable|understood|took (it|my allergy) seriously|safe|no (problem|issue|reaction)|reassur|checked with the (chef|kitchen)|allergen (menu|list|chart)|great with|very helpful|made sure)/i;
 const BAD=/(reaction|hospital|ambulance|epi ?pen|ignored|didn'?t understand|did not understand|still (had|contained|came with)|cross[- ]contam|got sick)/i;
@@ -532,8 +532,16 @@ ${v.slice().sort((a,b)=>(a.risk==='none')-(b.risk==='none')||b.s-a.s).map(p=>`<b
 // ================= views: other tabs =================
 // ---- speak it for me (free, built into the phone) ----
 const VOICE={th:'th-TH',vn:'vi-VN',id:'id-ID',my:'ms-MY'};
-function cardLines(){const co=COUNTRIES[st.country];return st.cardLang==='local'?co.card:EN_CARD}
-const EN_CARD=['SEVERE FOOD ALLERGY','I have a severe allergy to peanuts, all nuts and coconut. It can kill me.','Please do not put any nuts, nut oil, coconut milk or coconut in my food.','Please use a clean wok, fresh oil and clean utensils that have not touched nuts.','If you are not sure, please tell me. Thank you very much.'];
+function cardLines(){return cardFor(st.country,st.cardLang==='local'?'local':'en')}
+const EN_CARD=["SEVERE FOOD ALLERGY", "I have a severe allergy to peanuts, tree nuts (such as cashews and almonds) and coconut. Even a tiny amount can kill me.", "Please do not use any of these in my food, including sauces, pastes, oils, toppings and desserts.", "Please cook my food fresh, with a clean pan, fresh oil and clean utensils. Picking nuts off a finished dish is not enough.", "If you are not sure, please tell me and I will choose something else. Thank you very much."];
+// card text with the user's settings: Thai male/female words, optional candlenut in Indonesia
+function cardFor(k,lang){const co=COUNTRIES[k];const male=ls.get('thMale',true),kemiri=ls.get('kemiri',false);
+  if(lang==='en'){let c=EN_CARD.slice();if(k==='id'&&kemiri)c[1]=c[1].replace('and coconut','candlenut (kemiri) and coconut');return c}
+  let c=co.card.map(t=>t);
+  if(k==='th')c=c.map(t=>t.replace(/\{ครับ\|ค่ะ\}/g,male?'ครับ':'ค่ะ').replace(/ฉัน/g,male?'ผม':'ฉัน'));
+  if(k==='id'&&kemiri)c[1]=c[1].replace(') dan kelapa','), kemiri dan kelapa');
+  return c}
+const thWords=t=>{const m=ls.get('thMale',true);return t.replace(/ค่ะ\/ครับ|ครับ\/ค่ะ/g,'{p}').replace(/ค่ะ/g,'{p}').replace(/\{p\}/g,m?'ครับ':'ค่ะ').replace(/ฉัน/g,m?'ผม':'ฉัน')};
 function speak(lines,lang){
   const sy=window.speechSynthesis;if(!sy){toast('This phone cannot read text aloud. Show the card instead.');return}
   sy.cancel();
@@ -556,16 +564,18 @@ function buddyView(b){const co=COUNTRIES[b.c]||COUNTRIES.th;const s=co.sos;const
   return `<div class="intro" style="background:#FF5A4E;color:#0B2A33"><strong style="font-size:22px">${who} has a severe allergy</strong><span style="color:#0B2A33">Peanuts, all tree nuts and coconut. A reaction can kill. This page shows you how to help in ${esc(co.name)}.</span></div>
 <a class="sos" href="tel:${s.num}" style="background:#0B2A33;color:#fff"><span><span style="font-size:14px;font-weight:800">${esc(s.label)}</span><big style="color:#FFC857">${s.num}</big><span style="font-size:13px">${esc(s.extra)}</span></span></a>
 <div class="card"><strong style="font-size:18px">How to help</strong>${['Show their allergy card (below) when ordering food.','Watch for: hives, swelling of lips or tongue, coughing, trouble breathing, vomiting, feeling faint.','If it looks serious, help them use their adrenaline pen in the outer thigh. Do not wait.','Call '+s.num+' and say "severe allergic reaction".','Lie them down with legs raised, or sit them up if breathing is hard.','No better after 5 minutes? Use the second pen.','Stay with them, and go to hospital even if they feel better.'].map((t,i)=>`<div class="step"><b>${i+1}</b><span>${esc(t)}</span></div>`).join('')}</div>
-<div class="acard"><div class="h"><span>${esc(co.card[0])}</span></div><div class="b"><span class="m">${esc(co.card[1])}</span><p>${esc(co.card[2])}</p><p>${esc(co.card[3])}</p><p style="font-weight:600">${esc(co.card[4])}</p></div></div>
+${(()=>{const cc=cardFor(b.c in COUNTRIES?b.c:'th','local');return `<div class="acard"><div class="h"><span>${esc(cc[0])}</span></div><div class="b"><span class="m">${esc(cc[1])}</span><p>${esc(cc[2])}</p><p>${esc(cc[3])}</p><p style="font-weight:600">${esc(cc[4])}</p></div></div>`})()}
 <button class="big" id="buddySay">Play the card out loud</button>
 <div class="intro"><span style="font-size:12px;font-weight:800;color:#8FD3C8">SHOW THIS TO SOMEONE NEARBY</span><strong style="font-family:'Noto Sans Thai',sans-serif;font-weight:600;line-height:1.45">${esc(s.phrase)}</strong><span>${esc(s.en)}</span></div>
 <span class="small">Read-only page from NutPass. A guide, not medical advice: follow their doctor's plan and the instructions on their pen.</span>`}
-function cardView(){const co=COUNTRIES[st.country];const loc=st.cardLang==='local';const c=loc?co.card:['SEVERE FOOD ALLERGY','I have a severe allergy to peanuts, all nuts and coconut. It can kill me.','Please do not put any nuts, nut oil, coconut milk or coconut in my food.','Please use a clean wok, fresh oil and clean utensils that have not touched nuts.','If you are not sure, please tell me. Thank you very much.'];
+function cardView(){const co=COUNTRIES[st.country];const loc=st.cardLang==='local';const c=cardLines();
   return `<div class="lang"><button data-lang="local" class="${loc?'on':''}">${esc(co.lang)}</button><button data-lang="en" class="${loc?'':'on'}">English</button></div>
 <div class="acard"><div class="h"><span>${esc(c[0])}</span><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0B2A33" stroke-width="2.2"><path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17h.01"/></svg></div><div class="b">${c.slice(1).map((t,i)=>`<div class="pl">${i===0?`<span class="m" style="flex:1">${esc(t)}</span>`:`<p style="flex:1;${i===3?'font-weight:600':''}">${esc(t)}</p>`}<button class="say" data-say="${i+1}" aria-label="Play this line"><svg width="16" height="16" viewBox="0 0 24 24" fill="#fff"><path d="M7 4l13 8-13 8z"/></svg></button></div>`).join('')}</div></div>
 <button class="big" id="sayAll"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0B2A33" stroke-width="2.4"><path d="M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>Play out loud</button>
 ${buddyForm()}
-<div class="draft"><span><strong>Draft translation.</strong> Native speakers check every card before launch, and checked cards get a badge.</span></div>
+${st.country==='th'?`<div class="lang"><button data-thm="1" class="${ls.get('thMale',true)?'on':''}">I'm male (ผม, ครับ)</button><button data-thm="0" class="${ls.get('thMale',true)?'':'on'}">I'm female (ฉัน, ค่ะ)</button></div>`:''}
+${st.country==='id'?`<button class="ghost" data-kemiri="1" style="flex:none">${ls.get('kemiri',false)?'✓ Also avoiding candlenut (kemiri)':'Also avoid candlenut (kemiri)?'}</button><span class="small">Kemiri is in many Indonesian spice pastes. Add it if your doctor says to avoid it.</span>`:''}
+<div class="draft"><span><strong>Draft, not yet checked.</strong> Native speakers check every card before launch, and checked cards get a dated badge.</span></div>
 <span class="hand">Turn your brightness up and hand the phone over.</span>`}
 const LABELS=[
  {fill:C.avoid,level:'CONTAINS NUTS',head:'Do not eat',prod:'Chilli paste in oil (น้ำพริกเผา)',r:['Label lists ถั่วลิสง (peanut) as the 4th ingredient.','Also lists น้ำมันถั่วลิสง (peanut oil).'],next:'Many chilli pastes in Thailand contain peanut. Avoid this one.'},
@@ -602,7 +612,7 @@ function hospView(){const h=ls.get('hosp_'+st.country,null);const t=TAXI[st.coun
   if(!h)return `<div class="card"><strong style="font-size:18px">Nearest hospital</strong><span class="small">Finds the closest hospital and shows its address in the local language, ready for a taxi driver. It's saved so it still works with no signal.</span><button class="big" id="hosp">Find nearest hospital</button></div>`;
   return `<div class="card"><div class="row"><strong style="font-size:18px">Nearest hospital</strong><button class="lnk" id="hosp" style="border:0;background:none">Refresh</button></div>
 <strong style="font-size:17px">${esc(h.name)}</strong><span class="small">${h.d?walk(h.d)+' away · ':''}saved ${esc(h.when)}${h.sample?' · sample':''}</span>
-<div class="intro"><span style="font-size:12px;font-weight:800;color:#8FD3C8">SHOW THIS TO THE TAXI DRIVER</span><strong style="font-family:'Noto Sans Thai',sans-serif;font-weight:600;line-height:1.45">${esc(t[1])}</strong><strong style="font-family:'Noto Sans Thai',sans-serif;font-size:20px;line-height:1.4;color:#FFC857">${esc(h.local||h.addr)}</strong><span>${esc(h.addr)}</span></div>
+<div class="intro"><span style="font-size:12px;font-weight:800;color:#8FD3C8">SHOW THIS TO THE TAXI DRIVER</span><strong style="font-family:'Noto Sans Thai',sans-serif;font-weight:600;line-height:1.45">${esc(st.country==='th'?thWords(t[1]):t[1])}</strong><strong style="font-family:'Noto Sans Thai',sans-serif;font-size:20px;line-height:1.4;color:#FFC857">${esc(h.local||h.addr)}</strong><span>${esc(h.addr)}</span></div>
 <div class="btns">${h.url?`<a class="big" style="flex:1;min-height:46px;font-size:15px;background:#8FD3C8" href="${esc(h.url)}" target="_blank" rel="noopener">Directions</a>`:''}${h.phone?`<a class="big" style="flex:1;min-height:46px;font-size:15px" href="tel:${esc(h.phone.replace(/\s/g,''))}">Call hospital</a>`:''}</div>
 <span class="small">Check it has an emergency department. If it's serious, call ${COUNTRIES[st.country].sos.num} instead of taking a taxi.</span></div>`}
 async function findHospital(){
@@ -631,7 +641,7 @@ ${hospView()}
 <div class="card"><strong style="font-size:18px">Using your adrenaline pen</strong>
 ${['Use the pen at the first sign of a serious reaction. Do not wait.','Remove the safety cap and press firmly into the outer thigh, through clothes if needed.','Hold for the time shown on your pen, then remove.','Call '+s.num+'. Lie down with legs raised, or sit up if breathing is hard.','No better after 5 minutes? Use your second pen.'].map((t,i)=>`<div class="step"><b>${i+1}</b><span>${esc(t)}</span></div>`).join('')}
 <span class="small">Follow the instructions on your own pen and your doctor's plan.</span></div>
-<div class="intro"><span style="font-size:12px;font-weight:800;color:#8FD3C8">SHOW THIS TO SOMEONE NEARBY</span><strong style="font-family:'Noto Sans Thai',sans-serif;font-weight:600;line-height:1.45">${esc(s.phrase)}</strong><span>${esc(s.en)}</span><button class="big" id="saySos" style="margin-top:6px">Play out loud</button></div>
+<div class="intro"><span style="font-size:12px;font-weight:800;color:#8FD3C8">SHOW THIS TO SOMEONE NEARBY</span><strong style="font-family:'Noto Sans Thai',sans-serif;font-weight:600;line-height:1.45">${esc(st.country==='th'?thWords(s.phrase):s.phrase)}</strong><span>${esc(s.en)}</span><button class="big" id="saySos" style="margin-top:6px">Play out loud</button></div>
 ${buddyForm()}
 <span class="small">Numbers to be double-checked against official sources before launch.</span>`}
 function homeView(){const co=COUNTRIES[st.country];
@@ -700,6 +710,8 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button,[da
   if(d.verdict){saveNote(d.verdict);return}
   if(d.toast){toast(d.toast);return}
   if(d.lang){st.cardLang=d.lang;render();return}
+  if(d.thm){ls.set('thMale',d.thm==='1');render();return}
+  if(d.kemiri){ls.set('kemiri',!ls.get('kemiri',false));render();return}
   if(d.say){speak([cardLines()[+d.say]],cardLang());return}
   if(d.smode){st.smode=d.smode;st.scanned=false;render();return}
   switch(b.id){
@@ -713,8 +725,8 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button,[da
     case 'example':st.scanned=true;render();break;
     case 'hosp':findHospital();break;
     case 'sayAll':speak(cardLines().slice(1),cardLang());break;
-    case 'saySos':{const s=COUNTRIES[st.country].sos;speak([s.phrase],VOICE[st.country]);break}
-    case 'buddySay':{const c=COUNTRIES[st.buddy.c]||COUNTRIES.th;speak(c.card.slice(1),VOICE[st.buddy.c]||'th-TH');break}
+    case 'saySos':{const s=COUNTRIES[st.country].sos;speak([st.country==='th'?thWords(s.phrase):s.phrase],VOICE[st.country]);break}
+    case 'buddySay':{const k=st.buddy.c in COUNTRIES?st.buddy.c:'th';speak(cardFor(k,'local').slice(1),VOICE[k]);break}
     case 'shareBuddy':shareBuddy();break;
     case 'shareNotes':{const txt='My NutPass notes\n'+Object.values(notes).map(n=>`${n.d}: ${n.name}, ${n.v==='ok'?'ate here, fine':n.v==='bad'?'HAD A REACTION':'note'}${n.t?' ('+n.t+')':''}`).join('\n');
       try{if(navigator.share){await navigator.share({title:'My NutPass notes',text:txt});break}}catch(e){if(e.name==='AbortError')break}
