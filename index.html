@@ -15,10 +15,11 @@
 <meta name="robots" content="noindex,nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700;800&family=Caveat:wght@600&family=Noto+Sans+Thai:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="vendor/leaflet.css">
 <style>
 :root{--teal:#0F4C5C;--deep:#0A3540;--coral:#FF5A4E;--mango:#FFC857;--mint:#8FD3C8;--cream:#FFF4EC;--ink:#0B2A33;--muted:#4C6770;--line:#E6DCD3;color-scheme:light}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html,body{margin:0;height:100%;background:var(--teal)}
 body{color:var(--ink);font:16px/1.5 'Hanken Grotesk',system-ui,sans-serif;overflow:hidden}
 button,input,select{font-family:inherit;color:inherit}
@@ -40,9 +41,27 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .body{flex:1;position:relative;overflow:hidden}
 #map{position:absolute;inset:0;background:#E4EFEC}
 .leaflet-container{font-family:inherit;background:#E4EFEC}
-.page{position:absolute;inset:0;overflow-y:auto;background:var(--cream);padding:16px 16px 24px;display:flex;flex-direction:column;gap:12px;z-index:20}
-.banner{position:absolute;top:8px;left:10px;right:10px;z-index:600;background:var(--ink);color:#fff;border-radius:12px;padding:8px 12px;font-size:13px;line-height:1.35;display:flex;gap:10px;align-items:center}
-.banner button{flex:none;border:0;border-radius:8px;background:var(--mango);color:var(--ink);font-weight:800;font-size:13px;min-height:34px;padding:0 10px}
+.page{position:absolute;inset:0;overflow-y:auto;background:var(--cream);padding:16px 16px 24px;display:flex;flex-direction:column;gap:12px;z-index:1000}
+.app.full .hd,.app.full .tabs{display:none}
+.mtop{position:absolute;top:calc(10px + env(safe-area-inset-top));left:10px;right:10px;z-index:650;display:flex;gap:8px;align-items:center}
+.rbtn{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:#fff;box-shadow:0 6px 16px rgba(11,42,51,.22);display:grid;place-items:center}
+.mseg{flex:1;display:flex;gap:3px;padding:3px;background:var(--teal);border-radius:999px;box-shadow:0 6px 16px rgba(11,42,51,.22)}
+.mseg button{flex:1;min-height:38px;border:0;border-radius:999px;background:transparent;color:#fff;font-size:14px;font-weight:800}
+.mseg button.on{background:var(--mango);color:var(--ink)}
+.sample{position:absolute;left:50%;transform:translateX(-50%);z-index:640;border:0;border-radius:999px;background:var(--ink);color:#fff;font-size:12px;font-weight:700;padding:6px 12px;white-space:nowrap;box-shadow:0 4px 12px rgba(11,42,51,.25)}
+.sample b{color:var(--mango)}
+.vrow{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:2px 16px}
+.vchip{flex:none;display:flex;align-items:center;gap:7px;min-height:44px;padding:0 14px 0 8px;border-radius:999px;border:2px solid var(--line);background:#fff;font-size:14px;font-weight:800}
+.vchip.on{border-color:var(--teal);background:var(--teal);color:#fff}
+.vchip .ic{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center}
+.vdesc{font-size:13.5px;color:var(--muted);margin-top:-4px}
+.hero{border:0;text-align:left;background:var(--teal);color:#fff;border-radius:22px;padding:20px;display:flex;flex-direction:column;gap:6px;position:relative;overflow:hidden;min-height:170px;justify-content:flex-end}
+.hero strong{font-size:26px;line-height:1.1}
+.hero span{font-size:14.5px;color:#D7ECEA;max-width:22ch}
+.hero .go{align-self:flex-start;margin-top:8px;background:var(--mango);color:var(--ink);border-radius:999px;padding:10px 18px;font-weight:800;font-size:15px}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tile{border:0;text-align:left;border-radius:18px;padding:16px;min-height:104px;display:flex;flex-direction:column;justify-content:space-between;gap:8px}
+.tile strong{font-size:17px;line-height:1.2}.tile span{font-size:12.5px;line-height:1.3}
 .chips{position:absolute;left:0;right:0;z-index:600;display:flex;gap:6px;overflow-x:auto;padding:0 12px;scrollbar-width:none}
 .chips button,.pick button{flex:none;min-height:38px;padding:0 13px;border-radius:999px;border:2px solid var(--teal);background:#fff;font-size:13.5px;font-weight:800}
 .chips button.on,.pick button.on{background:var(--teal);color:#fff}
@@ -56,7 +75,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .pin.dim{opacity:.3}
 .pin i{position:absolute;top:-8px;right:-8px;width:20px;height:20px;border-radius:50%;background:var(--ink);color:#fff;font-style:normal;font-size:11px;font-weight:800;display:grid;place-items:center;font-family:'Hanken Grotesk',sans-serif}
 .me{width:22px;height:22px;border-radius:50%;background:#2563EB;border:4px solid #fff;box-shadow:0 0 0 9px rgba(37,99,235,.18)}
-.sheet{position:absolute;left:0;right:0;bottom:0;z-index:700;background:var(--cream);border-radius:22px 22px 0 0;box-shadow:0 -10px 30px rgba(11,42,51,.18);max-height:62%;display:flex;flex-direction:column}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:700;background:var(--cream);border-radius:22px 22px 0 0;box-shadow:0 -10px 30px rgba(11,42,51,.18);max-height:55%;padding-bottom:env(safe-area-inset-bottom);display:flex;flex-direction:column}
 .sheet.small .sc{max-height:0;overflow:hidden;padding-top:0;padding-bottom:0}
 .handle{border:0;background:transparent;padding:9px 0 4px;display:flex;justify-content:center}
 .handle span{width:40px;height:5px;border-radius:3px;background:var(--line)}
@@ -151,7 +170,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 </style>
 </head>
 <body>
-<div class="app">
+<div class="app" id="app">
   <div class="hd">
     <div class="row">
       <div class="logo"><svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><path d="M6 4h20a4 4 0 0 1 4 4v12a4 4 0 0 1-4 4H14l-7 6v-6H6a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4z" fill="#FF5A4E"/><path d="M16 19.5s-5.5-3.3-5.5-7a3 3 0 0 1 5.5-1.7 3 3 0 0 1 5.5 1.7c0 3.7-5.5 7-5.5 7z" fill="#fff"/></svg>NutPass <span class="trial">Trial</span></div>
@@ -162,17 +181,17 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   </div>
   <div class="body">
     <div id="map"></div>
-    <div class="banner" id="banner" hidden><span>Sample places on a demo map. Add your Google key to see real places near you.</span><button data-go="setup">Setup</button></div>
+    <div class="mtop" id="mtop" hidden><button class="rbtn" id="closeMap" aria-label="Close map"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0B2A33" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="mseg" id="mseg"></div><button class="rbtn" id="meBtn" aria-label="My location"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0F4C5C" stroke-width="2.4"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button></div>
+    <button class="sample" id="banner" data-go="setup" hidden>Sample places · <b>add your key</b></button>
     <div class="chips" id="chips" hidden></div>
     <button class="fab" id="scanHere" hidden>Scan here</button>
-    <button class="fab" id="meBtn" aria-label="My location"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0F4C5C" stroke-width="2.4"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
     <div class="sheet" id="sheet"><button class="handle" id="handle" aria-label="Show or hide panel"><span></span></button><div class="sc" id="sc"></div></div>
     <div class="page" id="page" hidden></div>
     <div class="toast" id="toast"></div>
   </div>
   <div class="tabs" id="tabs"></div>
 </div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="vendor/leaflet.js"></script>
 <script>
 {
 const C={low:'#8FD3C8',ask:'#FFC857',avoid:'#FF5A4E',none:'#C9D3D6'};
@@ -215,7 +234,7 @@ const COUNTRIES={
 const cfg=ls.get('cfg',{gkey:'',limit:25});
 const usage=ls.get('usage',{day:'',scans:0,month:'',mscans:0});
 let notes=ls.get('notes',{});
-const st={tab:'map',mode:'find',phase:'idle',vibe:'safe',rad:600,fil:'all',sel:null,from:null,top:[],steps:[],me:null,center:null,places:[],lastScan:[],err:'',country:ls.get('country','th'),cardLang:'local',scanned:false,demo:0,page:'setup'};
+const st={tab:'home',mode:'find',phase:'idle',vibe:'safe',rad:600,fil:'all',sel:null,from:null,top:[],steps:[],me:null,center:null,places:[],lastScan:[],err:'',country:ls.get('country','th'),cardLang:'local',scanned:false,demo:0,page:'setup'};
 const DEMO=()=>!cfg.gkey||st.demoForced;
 
 const VIBES=[
@@ -461,10 +480,11 @@ const SRCN={G:'G',T:'T',M:'M',A:'A',C:'C',Y:'Y',i:'i'};
 const tag=k=>`<span class="tag t${k}">${SRCN[k]||k}</span>`;
 function idleView(){return `${st.err?`<div class="err">${esc(st.err)}</div>`:''}
 <span class="lbl">What's the vibe?</span>
-<div class="vibes">${VIBES.map(v=>`<button class="vibe ${st.vibe===v.k?'on':''}" data-vibe="${v.k}"><strong><span class="ic" style="background:${v.c}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0B2A33" stroke-width="2.4" stroke-linejoin="round"><path d="${v.ic}"/></svg></span>${v.n}</strong><span>${v.d}</span></button>`).join('')}</div>
+<div class="vrow">${VIBES.map(v=>`<button class="vchip ${st.vibe===v.k?'on':''}" data-vibe="${v.k}"><span class="ic" style="background:${v.c}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0B2A33" stroke-width="2.4" stroke-linejoin="round"><path d="${v.ic}"/></svg></span>${v.n}</button>`).join('')}</div>
+<span class="vdesc">${esc(VIBES.find(v=>v.k===st.vibe).d)}</span>
 <span class="lbl">How far will you walk?</span><div class="pick">${RAD.map(([k,l])=>`<button data-rad="${k}" class="${st.rad===k?'on':''}">${l} · ${Math.round(k/80)} min</button>`).join('')}</div>
 <button class="big" id="go"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0B2A33" stroke-width="2.4"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 12l6-6"/></svg>Scan this area</button>
-<span class="hand">A guide, not a guarantee. Always show your card and carry your pens.</span>`}
+<span class="small">A guide, not a guarantee. Always show your card and carry your pens.</span>`}
 function scanView(){const S=DEMO()?STEPS_DEMO:STEPS_LIVE;return `<span class="lbl">Scanning ${esc(RAD.find(r=>r[0]===st.rad)[1])} around you…</span>${S.map((s,i)=>{const x=st.steps[i]||{};return `<div class="prog"><span class="tick ${x.state||''}">${x.state==='ok'?'✓':x.state==='bad'?'–':''}</span>${tag(s[0])}<span>${s[1]}</span><b>${esc(x.text||'')}</b></div>`}).join('')}`}
 function topRow(p,k){return `<button class="top" data-open="${esc(p.id)}"><span class="rank">${k+1}</span><span><span class="nm">${esc(p.name)}</span><span class="mt">${esc(p.primaryLabel)}${p.price?' · '+esc(p.price):''}${p.q?' · ★ '+p.q:''} · ${mins(p.d||0)}${p.open===false?' · Closed now':''}</span><span class="why">${esc(reasonFor(p))}</span></span><span class="score" style="background:${C[p.risk]}">${p.s}<small>${RL[p.risk]}</small></span></button>`}
 function doneView(){
@@ -532,6 +552,12 @@ ${['Use the pen at the first sign of a serious reaction. Do not wait.','Remove t
 <span class="small">Follow the instructions on your own pen and your doctor's plan.</span></div>
 <div class="intro"><span style="font-size:12px;font-weight:800;color:#8FD3C8">SHOW THIS TO SOMEONE NEARBY</span><strong style="font-family:'Noto Sans Thai',sans-serif;font-weight:600;line-height:1.45">${esc(s.phrase)}</strong><span>${esc(s.en)}</span></div>
 <span class="small">Numbers to be double-checked against official sources before launch.</span>`}
+function homeView(){const co=COUNTRIES[st.country];
+  const T=[['card','My allergy card','Hand it to staff, in '+co.lang,'#FF5A4E'],['scan','Scan a label','Checks packaging for nuts','#FFC857'],['guide','Food guide','What to avoid in '+co.name,'#8FD3C8'],['sos','Emergency','Ambulance '+co.sos.num+' and pen steps','#FFFFFF']];
+  return `<button class="hero" data-tab="map"><svg width="150" height="150" viewBox="0 0 44 50" style="position:absolute;right:-20px;top:-14px;opacity:.9" aria-hidden="true"><path d="M22 48s-16-14-16-27a16 16 0 0 1 32 0c0 13-16 27-16 27z" fill="#8FD3C8"/><circle cx="22" cy="21" r="7" fill="#0F4C5C"/></svg><strong>Find food near me</strong><span>Scan the area and get your top 3, checked for nuts and coconut.</span><span class="go">Open the map</span></button>
+${DEMO()?`<button class="warn" data-go="setup" style="text-align:left">Showing <strong>sample places</strong> until you add your Google key. <strong style="color:#0F4C5C">Set it up</strong></button>`:''}
+<div class="tiles">${T.map(t=>`<button class="tile" data-tab="${t[0]}" style="background:${t[3]}"><strong>${t[1]}</strong><span>${esc(t[2])}</span></button>`).join('')}</div>
+<span class="hand">A guide, not a guarantee. Carry your pens.</span>`}
 function notesView(){const list=Object.entries(notes).sort((a,b)=>(b[1].d||'').localeCompare(a[1].d||''));
   return `<div class="statrow"><div><strong>${list.length}</strong><span>places noted</span></div><div><strong>${list.filter(x=>x[1].v==='ok').length}</strong><span>ate fine</span></div><div><strong>${list.filter(x=>x[1].v==='bad').length}</strong><span>reactions</span></div></div>
 ${list.length?list.map(([id,n])=>`<div class="top"><span style="flex:none;width:14px;height:14px;border-radius:50%;border:1.5px solid #0B2A33;background:${n.v==='ok'?C.low:n.v==='bad'?C.avoid:C.none}"></span><span><span class="nm">${esc(n.name)}</span><span class="mt">${esc(n.d)} · ${n.v==='ok'?'Ate here, fine':n.v==='bad'?'Had a reaction':'Note'}${n.t?' · '+esc(n.t):''}</span></span></div>`).join(''):`<div class="warn">No notes yet. After you eat somewhere, open it on the map and tap <strong>Ate here, fine</strong>. Your notes change that place's score next time.</div>`}
@@ -547,8 +573,8 @@ ${g?'<span class="small">Live places are on.</span>':`<ol><li>Go to <a class="ln
 <span class="small">Your key stays on this phone only, never in the app's code. Tripadvisor is added after the trial if it's worth it.</span>`}
 
 // ================= render =================
-const TABS=[['map','Map','M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5'],['card','Card','M3 6h18v12H3zM7 10h6M7 14h10'],['scan','Scan','M4 8V5h3M17 5h3v3M20 16v3h-3M7 19H4v-3M8 12h8'],['guide','Guide','M4 5h7a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H4zM20 5h-5a2 2 0 0 0-2 2'],['sos','SOS','M12 4v16M4 12h16']];
-const TITLES={map:'Eat near me',card:'My allergy card',scan:'Scan a label',guide:'Food guide',sos:'Emergency',more:'Setup and notes'};
+const TABS=[['home','Home','M4 11l8-7 8 7v9h-5v-6H9v6H4z'],['card','Card','M3 6h18v12H3zM7 10h6M7 14h10'],['scan','Scan','M4 8V5h3M17 5h3v3M20 16v3h-3M7 19H4v-3M8 12h8'],['guide','Guide','M4 5h7a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H4zM20 5h-5a2 2 0 0 0-2 2'],['sos','SOS','M12 4v16M4 12h16']];
+const TITLES={home:'Where to eat?',map:'Eat near me',card:'My allergy card',scan:'Scan a label',guide:'Food guide',sos:'Emergency',more:'Setup and notes'};
 function renderSheet(){
   let h;const p=st.sel&&st.places.find(x=>x.id===st.sel);
   if(p)h=placeView(p);else if(st.mode==='browse')h=browseView();else if(st.phase==='done')h=doneView();else if(st.phase==='scanning')h=scanView();else h=idleView();
@@ -556,18 +582,20 @@ function renderSheet(){
 }
 function render(){
   $('tabs').innerHTML=TABS.map(([k,l,ic])=>`<button class="${st.tab===k?'on':''}" data-tab="${k}"><span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="${ic}"/></svg></span>${l}</button>`).join('');
-  $('ttl').textContent=TITLES[st.tab]+(['guide','sos'].includes(st.tab)?', '+COUNTRIES[st.country].name:'');
-  const seg=st.tab==='map'?[['find','Find food'],['browse','Browse map']]:st.tab==='more'?[['setup','Setup'],['notes','My notes']]:null;
-  $('seg').hidden=!seg;if(seg)$('seg').innerHTML=seg.map(([k,l])=>`<button data-${st.tab==='map'?'mode':'page'}="${k}" class="${(st.tab==='map'?st.mode:st.page)===k?'on':''}">${l}</button>`).join('');
-  const onMap=st.tab==='map';
-  $('page').hidden=onMap;$('sheet').hidden=!onMap;
-  if(!onMap){$('banner').hidden=true;$('chips').hidden=true;$('scanHere').hidden=true;$('meBtn').hidden=true;
-    $('page').innerHTML=st.tab==='card'?cardView():st.tab==='scan'?scanLabelView():st.tab==='guide'?guideView():st.tab==='sos'?sosView():st.page==='notes'?notesView():setupView();return}
-  const demo=DEMO();$('banner').hidden=!demo;$('meBtn').hidden=false;
-  const top=demo?60:10;
-  $('chips').hidden=st.mode!=='browse';$('chips').style.top=top+'px';
+  $('ttl').textContent=TITLES[st.tab];
+  const onMap=st.tab==='map';$('app').classList.toggle('full',onMap);
+  const seg=st.tab==='more'?[['setup','Setup'],['notes','My notes']]:null;
+  $('seg').hidden=!seg;if(seg)$('seg').innerHTML=seg.map(([k,l])=>`<button data-page="${k}" class="${st.page===k?'on':''}">${l}</button>`).join('');
+  $('page').hidden=onMap;$('sheet').hidden=!onMap;$('mtop').hidden=!onMap;
+  if(!onMap){$('banner').hidden=true;$('chips').hidden=true;$('scanHere').hidden=true;
+    $('page').innerHTML=st.tab==='home'?homeView():st.tab==='card'?cardView():st.tab==='scan'?scanLabelView():st.tab==='guide'?guideView():st.tab==='sos'?sosView():st.page==='notes'?notesView():setupView();$('page').scrollTop=0;return}
+  $('mseg').innerHTML=[['find','Top picks'],['browse','All places']].map(([k,l])=>`<button data-mode="${k}" class="${st.mode===k?'on':''}">${l}</button>`).join('');
+  const demo=DEMO();const y=66;
+  $('banner').hidden=!demo;$('banner').style.top=`calc(${y}px + env(safe-area-inset-top))`;
+  const y2=demo?y+36:y;
+  $('chips').hidden=st.mode!=='browse';$('chips').style.top=`calc(${y2}px + env(safe-area-inset-top))`;
   $('chips').innerHTML=FIL.map(([k,l])=>`<button data-fil="${k}" class="${st.fil===k?'on':''}">${l}</button>`).join('');
-  $('scanHere').style.top=(top+50)+'px';$('meBtn').style.top=(st.mode==='browse'?top+50:top)+'px';
+  $('scanHere').style.top=`calc(${y2+48}px + env(safe-area-inset-top))`;
   if(st.mode!=='browse')$('scanHere').hidden=true;
   MAP.circle(st.mode==='find'&&st.phase!=='idle');
   renderSheet();MAP.pins();MAP.resize();
@@ -582,7 +610,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button,[da
   if(d.go==='setup'){st.tab='more';st.page='setup';render();return}
   if(d.mode){st.mode=d.mode;st.sel=null;if(d.mode==='browse'&&DEMO()&&!st.center)st.center=st.me;render();return}
   if(d.page){st.page=d.page;render();return}
-  if(d.vibe){st.vibe=d.vibe;renderSheet();return}
+  if(d.vibe){const x=$('sc').querySelector('.vrow')?.scrollLeft||0;st.vibe=d.vibe;renderSheet();const r=$('sc').querySelector('.vrow');if(r)r.scrollLeft=x;return}
   if(d.rad){st.rad=+d.rad;renderSheet();return}
   if(d.open){openPlace(d.open);return}
   if(d.fil){st.fil=d.fil;st.sel=null;render();return}
@@ -596,6 +624,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button,[da
     case 'handle':$('sheet').classList.toggle('small');break;
     case 'meBtn':MAP.home();break;
     case 'gear':st.tab='more';render();break;
+    case 'closeMap':st.tab='home';st.sel=null;render();break;
     case 'scanHere':$('scanHere').hidden=true;startScan(MAP.center());break;
     case 'example':st.scanned=true;render();break;
     case 'nextEx':st.demo++;render();break;
