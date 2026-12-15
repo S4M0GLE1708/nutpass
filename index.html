@@ -20,6 +20,7 @@
 :root{--teal:#0F4C5C;--deep:#0A3540;--coral:#FF5A4E;--mango:#FFC857;--mint:#8FD3C8;--cream:#FFF4EC;--ink:#0B2A33;--muted:#4C6770;--line:#E6DCD3;color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
+.page>*{flex-shrink:0}
 html,body{margin:0;height:100%;background:var(--teal)}
 body{color:var(--ink);font:16px/1.5 'Hanken Grotesk',system-ui,sans-serif;overflow:hidden}
 button,input,select{font-family:inherit;color:inherit}
@@ -168,6 +169,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .sos{text-decoration:none;border-radius:22px;background:var(--coral);color:var(--ink);padding:20px;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .sos big{display:block;font-size:44px;font-weight:800;line-height:1}
 .step{display:flex;gap:12px;align-items:flex-start;font-size:14px}
+.say{flex:none;width:36px;height:36px;border-radius:50%;border:0;background:#0F4C5C;display:grid;place-items:center}
+.pl{display:flex;gap:10px;align-items:flex-start}
+.tv{font-size:12.5px;font-weight:800;color:#7A4FB5}
 .step b{flex:none;width:28px;height:28px;border-radius:8px;background:var(--mango);display:grid;place-items:center}
 </style>
 </head>
@@ -345,7 +349,7 @@ const RAW=[
 const TYL={restaurant:'Restaurant',street:'Street food',cafe:'Café',court:'Food court'};
 function demoPlaces(){return RAW.map((a,i)=>{const [name,cui,type,x,y,price,q,s,finds,ask]=a;const risk=s==null?'none':s>=75?'low':s>=50?'ask':'avoid';
   const p={demo:true,id:'demo'+i,name,primaryLabel:cui+' '+TYL[type].toLowerCase(),lat:1200-y,lng:x,price,q,s:s??0,baseS:s??0,risk,baseRisk:risk,finds:finds.slice(),baseFinds:finds,ask,
-    nsrc:new Set(finds.map(f=>f[0])).size,quick:type==='street'||type==='court',cafe:type==='cafe',local:/Thai|Vietnamese|Street/.test(cui),open:i%9!==4};applyNote(p);return p})}
+    tv:s==null?null:s>=75?[2+i%4,0]:s>=50?[1+i%2,i%3===0?1:0]:[0,1+i%2],nsrc:new Set(finds.map(f=>f[0])).size,quick:type==='street'||type==='court',cafe:type==='cafe',local:/Thai|Vietnamese|Street/.test(cui),open:i%9!==4};applyNote(p);return p})}
 
 // ================= helpers =================
 const hav=(a,b)=>{const R=6371e3,r=x=>x*Math.PI/180;const dl=r(b.lat-a.lat),dn=r(b.lng-a.lng);const h=Math.sin(dl/2)**2+Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
@@ -508,6 +512,7 @@ function placeView(p){const mc=C[p.risk];const n=notes[p.id]||{};
 <div class="pc"><div class="row" style="align-items:flex-start"><div><h3>${esc(p.name)}</h3><span class="small">${esc(p.primaryLabel)} · ${walk(p.d??dist(st.me||p,p))} · ${p.open===true?'Open now':p.open===false?'Closed now':'Hours unknown'}</span></div><span class="risk" style="background:${mc}">${RL[p.risk]}</span></div>
 <div class="stats"><div><strong>${p.risk==='none'?'?':p.s+'%'}</strong><span>Safety est.</span></div><div><strong>${p.q?'★ '+p.q:'–'}</strong><span>Quality</span></div><div><strong>${esc(p.price||'–')}</strong><span>Price</span></div><div><strong>${p.nsrc}</strong><span>Sources</span></div></div>
 <div class="meter" aria-hidden="true"><div style="width:${p.risk==='none'?4:p.s}%;background:${mc}"></div></div>
+${p.tv?`<span class="tv">Traveller notes (sample): ${p.tv[0]} ate fine here${p.tv[1]?`, ${p.tv[1]} had a reaction`:''}</span>`:''}
 <span class="lbl">What we found</span>
 ${p.finds.map(f=>`<div class="find">${tag(f[0])}<span class="s" style="color:${f[1]==='+'?'#1E9C6B':f[1]==='-'?'#C7362B':'#4C6770'}">${f[1]==='+'?'+':f[1]==='-'?'−':'•'}</span><span>${esc(f[2])}${f[3]?`<q>${esc(f[3])}</q>`:''}</span></div>`).join('')}
 <div class="ask"><strong>Ask for: </strong>${esc(p.ask)}</div>
@@ -522,12 +527,44 @@ function browseView(){const v=st.places.filter(visible);const c={low:0,ask:0,avo
   const me=st.center||st.me;v.forEach(p=>{if(me)p.d=dist(me,p)});
   return `<span class="lbl">${v.length} food places · tap any pin</span>
 <div class="stats">${['low','ask','avoid','none'].map(k=>`<div style="background:${C[k]}"><strong>${c[k]}</strong><span style="color:#0B2A33">${RL[k]}</span></div>`).join('')}</div>
-${v.slice().sort((a,b)=>(a.risk==='none')-(b.risk==='none')||b.s-a.s).map(p=>`<button class="top" data-open="${esc(p.id)}"><span style="flex:none;width:14px;height:14px;border-radius:50%;border:1.5px solid #0B2A33;background:${C[p.risk]}"></span><span><span class="nm">${esc(p.name)}</span><span class="mt">${esc(p.primaryLabel)}${p.price?' · '+esc(p.price):''}${p.q?' · ★ '+p.q:''} · ${walk(p.d||0)}</span></span><span class="score" style="background:${C[p.risk]};font-size:15px">${p.risk==='none'?'?':p.s}<small>${RL[p.risk]}</small></span></button>`).join('')}`}
+${v.slice().sort((a,b)=>(a.risk==='none')-(b.risk==='none')||b.s-a.s).map(p=>`<button class="top" data-open="${esc(p.id)}"><span style="flex:none;width:14px;height:14px;border-radius:50%;border:1.5px solid #0B2A33;background:${C[p.risk]}"></span><span><span class="nm">${esc(p.name)}</span><span class="mt">${esc(p.primaryLabel)}${p.price?' · '+esc(p.price):''}${p.q?' · ★ '+p.q:''} · ${walk(p.d||0)}</span>${p.tv&&p.tv[0]?`<span class="tv">${p.tv[0]} traveller${p.tv[0]>1?'s':''} ate fine (sample)</span>`:''}</span><span class="score" style="background:${C[p.risk]};font-size:15px">${p.risk==='none'?'?':p.s}<small>${RL[p.risk]}</small></span></button>`).join('')}`}
 
 // ================= views: other tabs =================
+// ---- speak it for me (free, built into the phone) ----
+const VOICE={th:'th-TH',vn:'vi-VN',id:'id-ID',my:'ms-MY'};
+function cardLines(){const co=COUNTRIES[st.country];return st.cardLang==='local'?co.card:EN_CARD}
+const EN_CARD=['SEVERE FOOD ALLERGY','I have a severe allergy to peanuts, all nuts and coconut. It can kill me.','Please do not put any nuts, nut oil, coconut milk or coconut in my food.','Please use a clean wok, fresh oil and clean utensils that have not touched nuts.','If you are not sure, please tell me. Thank you very much.'];
+function speak(lines,lang){
+  const sy=window.speechSynthesis;if(!sy){toast('This phone cannot read text aloud. Show the card instead.');return}
+  sy.cancel();
+  const go=()=>{const vs=sy.getVoices();const v=vs.find(x=>x.lang.replace('_','-').toLowerCase()===lang.toLowerCase())||vs.find(x=>x.lang.toLowerCase().startsWith(lang.slice(0,2).toLowerCase()));
+    if(vs.length&&!v){toast('This phone has no '+(COUNTRIES[st.country]?.lang||'')+' voice. Show the card instead, or add the voice in your phone settings.');return}
+    lines.forEach(t=>{const u=new SpeechSynthesisUtterance(t);u.lang=lang;if(v)u.voice=v;u.rate=.85;sy.speak(u)})};
+  if(sy.getVoices().length)go();else{let done=false;sy.onvoiceschanged=()=>{if(!done){done=true;go()}};setTimeout(()=>{if(!done){done=true;go()}},700)}
+}
+const cardLang=()=>st.cardLang==='local'?VOICE[st.country]:'en-GB';
+// ---- travel buddy link: allergies and country in the link, no server ----
+const enc=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const dec=t=>{try{return JSON.parse(decodeURIComponent(escape(atob(t.replace(/-/g,'+').replace(/_/g,'/')))))}catch{return null}};
+async function shareBuddy(){const name=($('buddyName')?.value||'').trim().slice(0,30);
+  const url=location.origin+location.pathname+'#buddy-'+enc({c:st.country,n:name,a:['peanut','tree nuts','coconut']});
+  const text=(name||'Your travel buddy')+' has a severe nut and coconut allergy. Open this so you know how to help:';
+  try{if(navigator.share){await navigator.share({title:'NutPass: how to help',text,url});return}}catch(e){if(e.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(text+' '+url);toast('Link copied. Send it to your buddy.')}catch{st.buddyUrl=url;render()}}
+function buddyForm(){return `<div class="card"><strong style="font-size:17px">Send to my travel buddy</strong><span class="small">Makes a link with your allergies and this country's emergency info. It holds no other personal details.</span><input id="buddyName" class="note-in" placeholder="Your first name (optional)" maxlength="30" autocomplete="given-name"><button class="big" id="shareBuddy">Share link</button>${st.buddyUrl?`<input class="note-in" readonly value="${esc(st.buddyUrl)}" onclick="this.select()">`:''}</div>`}
+function buddyView(b){const co=COUNTRIES[b.c]||COUNTRIES.th;const s=co.sos;const who=b.n?esc(b.n):'Your friend';
+  return `<div class="intro" style="background:#FF5A4E;color:#0B2A33"><strong style="font-size:22px">${who} has a severe allergy</strong><span style="color:#0B2A33">Peanuts, all tree nuts and coconut. A reaction can kill. This page shows you how to help in ${esc(co.name)}.</span></div>
+<a class="sos" href="tel:${s.num}" style="background:#0B2A33;color:#fff"><span><span style="font-size:14px;font-weight:800">${esc(s.label)}</span><big style="color:#FFC857">${s.num}</big><span style="font-size:13px">${esc(s.extra)}</span></span></a>
+<div class="card"><strong style="font-size:18px">How to help</strong>${['Show their allergy card (below) when ordering food.','Watch for: hives, swelling of lips or tongue, coughing, trouble breathing, vomiting, feeling faint.','If it looks serious, help them use their adrenaline pen in the outer thigh. Do not wait.','Call '+s.num+' and say "severe allergic reaction".','Lie them down with legs raised, or sit them up if breathing is hard.','No better after 5 minutes? Use the second pen.','Stay with them, and go to hospital even if they feel better.'].map((t,i)=>`<div class="step"><b>${i+1}</b><span>${esc(t)}</span></div>`).join('')}</div>
+<div class="acard"><div class="h"><span>${esc(co.card[0])}</span></div><div class="b"><span class="m">${esc(co.card[1])}</span><p>${esc(co.card[2])}</p><p>${esc(co.card[3])}</p><p style="font-weight:600">${esc(co.card[4])}</p></div></div>
+<button class="big" id="buddySay">Play the card out loud</button>
+<div class="intro"><span style="font-size:12px;font-weight:800;color:#8FD3C8">SHOW THIS TO SOMEONE NEARBY</span><strong style="font-family:'Noto Sans Thai',sans-serif;font-weight:600;line-height:1.45">${esc(s.phrase)}</strong><span>${esc(s.en)}</span></div>
+<span class="small">Read-only page from NutPass. A guide, not medical advice: follow their doctor's plan and the instructions on their pen.</span>`}
 function cardView(){const co=COUNTRIES[st.country];const loc=st.cardLang==='local';const c=loc?co.card:['SEVERE FOOD ALLERGY','I have a severe allergy to peanuts, all nuts and coconut. It can kill me.','Please do not put any nuts, nut oil, coconut milk or coconut in my food.','Please use a clean wok, fresh oil and clean utensils that have not touched nuts.','If you are not sure, please tell me. Thank you very much.'];
   return `<div class="lang"><button data-lang="local" class="${loc?'on':''}">${esc(co.lang)}</button><button data-lang="en" class="${loc?'':'on'}">English</button></div>
-<div class="acard"><div class="h"><span>${esc(c[0])}</span><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0B2A33" stroke-width="2.2"><path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17h.01"/></svg></div><div class="b"><span class="m">${esc(c[1])}</span><p>${esc(c[2])}</p><p>${esc(c[3])}</p><p style="font-weight:600">${esc(c[4])}</p></div></div>
+<div class="acard"><div class="h"><span>${esc(c[0])}</span><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0B2A33" stroke-width="2.2"><path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17h.01"/></svg></div><div class="b">${c.slice(1).map((t,i)=>`<div class="pl">${i===0?`<span class="m" style="flex:1">${esc(t)}</span>`:`<p style="flex:1;${i===3?'font-weight:600':''}">${esc(t)}</p>`}<button class="say" data-say="${i+1}" aria-label="Play this line"><svg width="16" height="16" viewBox="0 0 24 24" fill="#fff"><path d="M7 4l13 8-13 8z"/></svg></button></div>`).join('')}</div></div>
+<button class="big" id="sayAll"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0B2A33" stroke-width="2.4"><path d="M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>Play out loud</button>
+${buddyForm()}
 <div class="draft"><span><strong>Draft translation.</strong> Native speakers check every card before launch, and checked cards get a badge.</span></div>
 <span class="hand">Turn your brightness up and hand the phone over.</span>`}
 const LABELS=[
@@ -594,7 +631,8 @@ ${hospView()}
 <div class="card"><strong style="font-size:18px">Using your adrenaline pen</strong>
 ${['Use the pen at the first sign of a serious reaction. Do not wait.','Remove the safety cap and press firmly into the outer thigh, through clothes if needed.','Hold for the time shown on your pen, then remove.','Call '+s.num+'. Lie down with legs raised, or sit up if breathing is hard.','No better after 5 minutes? Use your second pen.'].map((t,i)=>`<div class="step"><b>${i+1}</b><span>${esc(t)}</span></div>`).join('')}
 <span class="small">Follow the instructions on your own pen and your doctor's plan.</span></div>
-<div class="intro"><span style="font-size:12px;font-weight:800;color:#8FD3C8">SHOW THIS TO SOMEONE NEARBY</span><strong style="font-family:'Noto Sans Thai',sans-serif;font-weight:600;line-height:1.45">${esc(s.phrase)}</strong><span>${esc(s.en)}</span></div>
+<div class="intro"><span style="font-size:12px;font-weight:800;color:#8FD3C8">SHOW THIS TO SOMEONE NEARBY</span><strong style="font-family:'Noto Sans Thai',sans-serif;font-weight:600;line-height:1.45">${esc(s.phrase)}</strong><span>${esc(s.en)}</span><button class="big" id="saySos" style="margin-top:6px">Play out loud</button></div>
+${buddyForm()}
 <span class="small">Numbers to be double-checked against official sources before launch.</span>`}
 function homeView(){const co=COUNTRIES[st.country];
   const T=[['card','My allergy card','Hand it to staff, in '+co.lang,'#FF5A4E'],['scan','Scan a label or menu','Flags nuts and coconut','#FFC857'],['guide','Food guide','What to avoid in '+co.name,'#8FD3C8'],['sos','Emergency','Ambulance '+co.sos.num+', nearest hospital','#FFFFFF']];
@@ -606,7 +644,7 @@ ${DEMO()?`<button class="warn" data-go="setup" style="text-align:left">Showing <
 function notesView(){const list=Object.entries(notes).sort((a,b)=>(b[1].d||'').localeCompare(a[1].d||''));
   return `<div class="statrow"><div><strong>${list.length}</strong><span>places noted</span></div><div><strong>${list.filter(x=>x[1].v==='ok').length}</strong><span>ate fine</span></div><div><strong>${list.filter(x=>x[1].v==='bad').length}</strong><span>reactions</span></div></div>
 ${list.length?list.map(([id,n])=>`<div class="top"><span style="flex:none;width:14px;height:14px;border-radius:50%;border:1.5px solid #0B2A33;background:${n.v==='ok'?C.low:n.v==='bad'?C.avoid:C.none}"></span><span><span class="nm">${esc(n.name)}</span><span class="mt">${esc(n.d)} · ${n.v==='ok'?'Ate here, fine':n.v==='bad'?'Had a reaction':'Note'}${n.t?' · '+esc(n.t):''}</span></span></div>`).join(''):`<div class="warn">No notes yet. After you eat somewhere, open it on the map and tap <strong>Ate here, fine</strong>. Your notes change that place's score next time.</div>`}
-<div class="card"><strong>Send me your trial notes</strong><span class="small">Copies everything as text to paste into our chat. That's how your trial improves the scoring.</span><button class="big" id="copyNotes">Copy my notes</button></div>`}
+<div class="card"><strong>Send me your trial notes</strong><span class="small">Copies everything as text to paste into our chat. That's how your trial improves the scoring.</span><div class="btns"><button class="big" id="shareNotes" style="flex:1">Share my notes</button><button class="ghost" id="copyNotes">Copy</button></div><span class="small">Sharing notes with other travellers inside the app needs accounts and a server. That's a decision for after the trial.</span></div>`}
 function setupView(){const g=!!cfg.gkey;const m=usage.month===today().slice(0,7)?usage.mscans:0;
   return `<div class="statrow"><div><strong>${usage.day===today()?usage.scans:0}/${cfg.limit}</strong><span>scans today</span></div><div><strong>${m}</strong><span>scans this month</span></div><div><strong>£${(Math.max(0,m-250)*0.12).toFixed(2)}</strong><span>est. cost this month</span></div></div>
 <div class="card"><h2><span class="num ${g?'ok':''}">${g?'✓':'1'}</span>Google key${g?'':' · about 10 min'}</h2>
@@ -625,7 +663,7 @@ function renderSheet(){
   if(p)h=placeView(p);else if(st.mode==='browse')h=browseView();else if(st.phase==='done')h=doneView();else if(st.phase==='scanning')h=scanView();else h=idleView();
   $('sc').innerHTML=h;
 }
-function render(){
+function render(){if(st.buddy)return;
   $('tabs').innerHTML=TABS.map(([k,l,ic])=>`<button class="${st.tab===k?'on':''}" data-tab="${k}"><span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="${ic}"/></svg></span>${l}</button>`).join('');
   $('ttl').textContent=TITLES[st.tab];
   const onMap=st.tab==='map';$('app').classList.toggle('full',onMap);
@@ -662,6 +700,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button,[da
   if(d.verdict){saveNote(d.verdict);return}
   if(d.toast){toast(d.toast);return}
   if(d.lang){st.cardLang=d.lang;render();return}
+  if(d.say){speak([cardLines()[+d.say]],cardLang());return}
   if(d.smode){st.smode=d.smode;st.scanned=false;render();return}
   switch(b.id){
     case 'go':startScan();break;
@@ -673,6 +712,13 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button,[da
     case 'scanHere':$('scanHere').hidden=true;startScan(MAP.center());break;
     case 'example':st.scanned=true;render();break;
     case 'hosp':findHospital();break;
+    case 'sayAll':speak(cardLines().slice(1),cardLang());break;
+    case 'saySos':{const s=COUNTRIES[st.country].sos;speak([s.phrase],VOICE[st.country]);break}
+    case 'buddySay':{const c=COUNTRIES[st.buddy.c]||COUNTRIES.th;speak(c.card.slice(1),VOICE[st.buddy.c]||'th-TH');break}
+    case 'shareBuddy':shareBuddy();break;
+    case 'shareNotes':{const txt='My NutPass notes\n'+Object.values(notes).map(n=>`${n.d}: ${n.name}, ${n.v==='ok'?'ate here, fine':n.v==='bad'?'HAD A REACTION':'note'}${n.t?' ('+n.t+')':''}`).join('\n');
+      try{if(navigator.share){await navigator.share({title:'My NutPass notes',text:txt});break}}catch(e){if(e.name==='AbortError')break}
+      try{await navigator.clipboard.writeText(txt);toast('Copied.')}catch{toast('Could not share on this phone.')}break}
     case 'saved':st.tab='saved';render();break;
     case 'nextEx':st.demo++;render();break;
     case 'rescan':st.scanned=false;render();break;
@@ -703,7 +749,9 @@ async function boot(){
   if(cfg.gkey&&!st.demoForced){const ok=await MAP.initLive();if(ok){render();return}}
   MAP.initDemo();render();
 }
-render();boot();
+if(location.hash.startsWith('#buddy-')){st.buddy=dec(location.hash.slice(7));}
+if(st.buddy){document.querySelector('.tabs').hidden=true;$('seg').hidden=true;document.querySelector('.hdr-r').hidden=true;$('ttl').textContent='How to help';$('page').hidden=false;$('page').innerHTML=buddyView(st.buddy);$('sheet').hidden=true;}
+else{render();boot();}
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{st.offline=true;if(st.tab==='home')render()}).catch(()=>{})}
 addEventListener('offline',()=>{if(st.tab==='map'&&!DEMO())toast('No signal. Your last top picks are in Trip pack on the Home screen.')});
 }
