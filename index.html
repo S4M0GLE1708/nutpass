@@ -50,8 +50,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .mseg button.on{background:var(--mango);color:var(--ink)}
 .sample{position:absolute;left:50%;transform:translateX(-50%);z-index:640;border:0;border-radius:999px;background:var(--ink);color:#fff;font-size:12px;font-weight:700;padding:6px 12px;white-space:nowrap;box-shadow:0 4px 12px rgba(11,42,51,.25)}
 .sample b{color:var(--mango)}
-.vrow{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:2px 16px}
-.vchip{flex:none;display:flex;align-items:center;gap:7px;min-height:44px;padding:0 14px 0 8px;border-radius:999px;border:2px solid var(--line);background:#fff;font-size:14px;font-weight:800}
+.vrow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.vchip{display:flex;align-items:center;gap:7px;min-height:48px;padding:4px 8px;border-radius:14px;border:2px solid var(--line);background:#fff;font-size:13.5px;font-weight:800;text-align:left;line-height:1.15}
 .vchip.on{border-color:var(--teal);background:var(--teal);color:#fff}
 .vchip .ic{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center}
 .vdesc{font-size:13.5px;color:var(--muted);margin-top:-4px}
