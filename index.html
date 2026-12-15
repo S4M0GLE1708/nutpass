@@ -75,10 +75,12 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .pin.dim{opacity:.3}
 .pin i{position:absolute;top:-8px;right:-8px;width:20px;height:20px;border-radius:50%;background:var(--ink);color:#fff;font-style:normal;font-size:11px;font-weight:800;display:grid;place-items:center;font-family:'Hanken Grotesk',sans-serif}
 .me{width:22px;height:22px;border-radius:50%;background:#2563EB;border:4px solid #fff;box-shadow:0 0 0 9px rgba(37,99,235,.18)}
-.sheet{position:absolute;left:0;right:0;bottom:0;z-index:700;background:var(--cream);border-radius:22px 22px 0 0;box-shadow:0 -10px 30px rgba(11,42,51,.18);max-height:55%;padding-bottom:env(safe-area-inset-bottom);display:flex;flex-direction:column}
-.sheet.small .sc{max-height:0;overflow:hidden;padding-top:0;padding-bottom:0}
-.handle{border:0;background:transparent;padding:9px 0 4px;display:flex;justify-content:center}
-.handle span{width:40px;height:5px;border-radius:3px;background:var(--line)}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:700;background:var(--cream);border-radius:22px 22px 0 0;box-shadow:0 -10px 30px rgba(11,42,51,.18);height:50%;padding-bottom:env(safe-area-inset-bottom);display:flex;flex-direction:column;transition:height .22s ease}
+.sheet.drag{transition:none}
+.sheet .sc{flex:1;min-height:0}
+.handle{border:0;background:transparent;padding:10px 0 10px;display:flex;justify-content:center;touch-action:none;cursor:grab;flex:none}
+.handle span{width:48px;height:6px;border-radius:3px;background:#CFC3B8}
+@media(prefers-reduced-motion:reduce){.sheet{transition:none}}
 .sc{overflow-y:auto;padding:4px 16px 16px;display:flex;flex-direction:column;gap:11px}
 .lbl{font-size:13px;font-weight:800;color:var(--muted)}
 .pick{display:flex;flex-wrap:wrap;gap:6px}
@@ -462,7 +464,7 @@ async function startScan(center){
     const all=new Map(st.places.map(p=>[p.id,p]));g.list.forEach(p=>all.set(p.id,p));st.places=[...all.values()];
     setStep(3,'ok','done');st.lastScan=g.list.map(p=>p.id);
   }
-  st.phase='done';render();
+  st.phase='done';render();if(snap<1)setSnap(1);
 }
 function rankTop(){
   const v=VIBES.find(x=>x.k===st.vibe);const ids=new Set(st.lastScan);
@@ -600,13 +602,13 @@ function render(){
   MAP.circle(st.mode==='find'&&st.phase!=='idle');
   renderSheet();MAP.pins();MAP.resize();
 }
-function openPlace(id){st.from=st.mode==='find'&&st.phase==='done'?'done':'list';st.sel=id;$('sheet').classList.remove('small');render();const p=st.places.find(x=>x.id===id);if(p)MAP.pan(p)}
+function openPlace(id){st.from=st.mode==='find'&&st.phase==='done'?'done':'list';st.sel=id;if(snap<1)setSnap(1);render();const p=st.places.find(x=>x.id===id);if(p)MAP.pan(p)}
 function saveNote(v){const p=st.places.find(x=>x.id===st.sel);if(!p)return;const t=($('noteText')?.value||'').trim();
   notes[p.id]={name:p.name,lat:p.lat,lng:p.lng,v,t,d:today()};ls.set('notes',notes);applyNote(p);render();toast(v==='bad'?'Saved. This place now shows as Avoid for you.':'Saved to My notes.')}
 
 // ================= events =================
 document.addEventListener('click',async e=>{const b=e.target.closest('button,[data-tab]');if(!b)return;const d=b.dataset;
-  if(d.tab){st.tab=d.tab;st.sel=null;render();return}
+  if(d.tab){st.tab=d.tab;st.sel=null;render();if(d.tab==='map')setSnap(1);return}
   if(d.go==='setup'){st.tab='more';st.page='setup';render();return}
   if(d.mode){st.mode=d.mode;st.sel=null;if(d.mode==='browse'&&DEMO()&&!st.center)st.center=st.me;render();return}
   if(d.page){st.page=d.page;render();return}
@@ -621,7 +623,6 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button,[da
     case 'go':startScan();break;
     case 'back':st.sel=null;render();break;
     case 'again':st.phase='idle';st.top=[];render();break;
-    case 'handle':$('sheet').classList.toggle('small');break;
     case 'meBtn':MAP.home();break;
     case 'gear':st.tab='more';render();break;
     case 'closeMap':st.tab='home';st.sel=null;render();break;
@@ -639,6 +640,19 @@ document.addEventListener('change',e=>{if(e.target.id==='photo'){st.scanned=true
 const sel=$('country');sel.innerHTML=Object.entries(COUNTRIES).map(([k,c])=>`<option value="${k}">${c.name}</option>`).join('');sel.value=st.country;
 sel.addEventListener('change',()=>{st.country=sel.value;ls.set('country',st.country);st.cardLang='local';render()});
 
+// ---- draggable panel: small, half, full ----
+let snap=1;
+const snaps=()=>{const H=$('sheet').parentElement.clientHeight;return [96,Math.round(H*.5),Math.round(H-70)]};
+function setSnap(i){snap=i;$('sheet').style.height=snaps()[i]+'px'}
+{const h=$('handle'),sh=$('sheet');let y0=null,h0=0,moved=false;
+ h.addEventListener('pointerdown',e=>{y0=e.clientY;h0=sh.getBoundingClientRect().height;moved=false;sh.classList.add('drag');h.setPointerCapture(e.pointerId)});
+ h.addEventListener('pointermove',e=>{if(y0==null)return;const dy=y0-e.clientY;if(Math.abs(dy)>4)moved=true;const S=snaps();sh.style.height=Math.max(S[0],Math.min(S[2],h0+dy))+'px'});
+ const end=()=>{if(y0==null)return;y0=null;sh.classList.remove('drag');
+   if(!moved){setSnap((snap+1)%3);return}
+   const cur=sh.getBoundingClientRect().height,S=snaps();let best=0;S.forEach((v,i)=>{if(Math.abs(v-cur)<Math.abs(S[best]-cur))best=i});setSnap(best)};
+ h.addEventListener('pointerup',end);h.addEventListener('pointercancel',end);
+ h.addEventListener('keydown',e=>{if(e.key==='ArrowUp'){e.preventDefault();setSnap(Math.min(2,snap+1))}if(e.key==='ArrowDown'){e.preventDefault();setSnap(Math.max(0,snap-1))}});
+ addEventListener('resize',()=>setSnap(snap))}
 async function boot(){
   if(cfg.gkey&&!st.demoForced){const ok=await MAP.initLive();if(ok){render();return}}
   MAP.initDemo();render();
