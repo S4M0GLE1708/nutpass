@@ -213,6 +213,22 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .tbar{display:flex;height:18px;border-radius:999px;overflow:hidden;background:var(--line)}
 .tbar span{display:block;height:100%}
 details.card summary{cursor:pointer;min-height:28px}
+/* sign-up gate (terms v0.1 draft) */
+.gate{position:absolute;inset:0;z-index:3000;background:var(--teal);color:#fff;display:flex;flex-direction:column;overflow-y:auto;padding:calc(22px + env(safe-area-inset-top)) 20px calc(22px + env(safe-area-inset-bottom));gap:14px}
+.gate h1{font-size:28px;line-height:1.1;margin:6px 0 0}
+.gate .gsub{color:#D7ECEA;font-size:15px;margin:0}
+.gate .gck{background:#fff;color:var(--ink);border-radius:16px;padding:14px;display:flex;gap:12px;align-items:flex-start;font-size:15.5px;line-height:1.4;cursor:pointer}
+.gate .gck input{flex:none;width:26px;height:26px;margin:0;accent-color:#0F4C5C}
+.gate .gck b{color:var(--teal)}
+.gate .ggo{min-height:56px;border:0;border-radius:16px;background:var(--coral);color:#fff;font-size:18px;font-weight:800;margin-top:auto}
+.gate .ggo:disabled{background:#3D6D79;color:#B9D3D3;cursor:not-allowed}
+.gate .gfoot{font-size:13px;color:#D7ECEA;text-align:center;margin:0}
+.gate .glnk{background:none;border:0;padding:0;color:var(--mango);font-weight:800;text-decoration:underline;font-size:13px}
+.gate .gdraft{align-self:flex-start;background:var(--mango);color:var(--ink);font-size:12px;font-weight:800;padding:3px 10px;border-radius:999px}
+.terms{position:absolute;inset:0;z-index:3100;background:var(--cream);color:var(--ink);overflow-y:auto;padding:calc(16px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom));font-size:15px}
+.terms h2{font-size:22px;margin:4px 0 8px}.terms h3{font-size:16px;margin:16px 0 4px;color:var(--teal)}.terms p,.terms ul{margin:0 0 6px}
+.terms .tdraft{background:#FFE7E4;color:#9C2A20;border-radius:12px;padding:10px 12px;font-weight:700;font-size:14px}
+.terms .tclose{position:sticky;top:0;float:right;width:44px;height:44px;border-radius:50%;border:0;background:#fff;font-size:26px;box-shadow:0 2px 8px rgba(0,0,0,.15)}
 </style>
 </head>
 <body>
@@ -237,6 +253,18 @@ details.card summary{cursor:pointer;min-height:28px}
   </div>
   <div class="modal" id="modal" hidden></div>
   <div class="tabs" id="tabs"></div>
+  <div class="gate" id="gate" hidden role="dialog" aria-modal="true" aria-labelledby="gateT">
+    <div class="logo" style="color:#fff"><svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true"><path d="M6 4h20a4 4 0 0 1 4 4v12a4 4 0 0 1-4 4H14l-7 6v-6H6a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4z" fill="#FF5A4E"/><path d="M16 19.5s-5.5-3.3-5.5-7a3 3 0 0 1 5.5-1.7 3 3 0 0 1 5.5 1.7c0 3.7-5.5 7-5.5 7z" fill="#fff"/></svg> NutPass</div>
+    <span class="gdraft">Free beta</span>
+    <h1 id="gateT">Before you start</h1>
+    <p class="gsub">Tick all three to get started.</p>
+    <label class="gck"><input type="checkbox" class="gbox"><span>NutPass is a <b>guide, not a guarantee</b>. Translations, scores and reviews can be wrong or out of date.</span></label>
+    <label class="gck"><input type="checkbox" class="gbox"><span>I will always <b>check with staff</b>, read labels and use my own judgement.</span></label>
+    <label class="gck"><input type="checkbox" class="gbox"><span>I will carry my <b>adrenaline pens</b> and follow my doctor's allergy plan.</span></label>
+    <button class="ggo" id="gateGo" disabled>I agree, let's go</button>
+    <p class="gfoot">By continuing you agree to the <button class="glnk" data-terms="1">Terms</button> and Privacy policy. Your allergy details stay on this phone.</p>
+  </div>
+  <div class="terms" id="terms" hidden role="dialog" aria-modal="true" aria-label="Terms of use"></div>
 </div>
 <script src="vendor/leaflet.js"></script>
 <script>
@@ -804,7 +832,8 @@ ${cfg.akey?`<span class="small">Label and menu photos are read for real. ${pu.da
 <div class="card"><h2><span class="num">3</span>Put it on your home screen</h2><ol><li><strong>iPhone:</strong> in Safari, tap Share, then "Add to Home Screen".</li><li><strong>Android:</strong> in Chrome, tap ⋮, then "Add to Home screen".</li><li>Allow location when asked.</li></ol></div>
 <div class="card"><h2><span class="num">£</span>Spending guard</h2><span class="small">Stops scans after this many a day. About 250 scans a month are free, then about 12p each. In Google Cloud, also set a budget alert of £20.</span><input id="limit" type="number" min="1" max="200" inputmode="numeric" value="${cfg.limit}"></div>
 <button class="big" id="save">Save</button>
-<span class="small">Your keys stay on this phone only, never in the app's code. Never share them in a chat or email. Tripadvisor is added after the trial if it's worth it.</span>`}
+<span class="small">Your keys stay on this phone only, never in the app's code. Never share them in a chat or email. Tripadvisor is added after the trial if it's worth it.</span>
+<button class="big" data-terms="1" style="background:#fff;color:#0F4C5C;border:2px solid #0F4C5C">Terms of use (draft)</button>`}
 
 // ================= community (prototype) =================
 // Prototype: a pretend server that lives on this phone. Nothing is sent anywhere and no email goes out.
@@ -1177,6 +1206,37 @@ else{render();boot();}
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{st.offline=true;if(st.tab==='home')render()}).catch(()=>{})}
 addEventListener('offline',()=>{if(st.tab==='map'&&!DEMO())toast('No signal. Your last top picks are in Trip pack on the Home screen.')});
 }
+</script>
+<script>
+// Sign-up gate. Terms v0.1 is a TEMPLATE awaiting a solicitor's review.
+(function(){
+  const TV='0.1-draft-2026-12-17',KEY='np_terms';
+  const T=[['What NutPass is','A guide, not a guarantee. It helps you explain your allergy and choose food more carefully. It never says a food or place is "safe" or "nut-free". It cannot see inside a kitchen.'],
+  ['Your part','Always check with staff, read labels and use your own judgement. Carry your adrenaline pens and follow your doctor\'s plan. In an emergency call the local number. NutPass is not a medical or emergency service.'],
+  ['Allergy cards','Translated, then checked by local speakers. Each card shows its version and check date. A checked card can still be misunderstood. If staff look unsure, choose something else.'],
+  ['Map and risk bands','Bands come from menus, online reviews and traveller notes, which can be thin, wrong or out of date. "Lower risk" does not mean "no risk".'],
+  ['Menu reader and label scan','Automatic reading and translation can miss ingredients. Treat them as a rough first look, never the final check.'],
+  ['Community notes','Facts only. No "safe", "avoid", names, numbers or links. Reaction reports stay private. You keep ownership of your posts. We can remove notes that break the rules. 18+ to post.'],
+  ['Free beta','Free while we test. Features may change or break. We will tell you before anything you use costs money. Paid trip passes will not renew automatically.'],
+  ['Our responsibility','Nothing here limits our liability for death or personal injury caused by our negligence, for fraud, or anything else the law does not let us limit. We take reasonable care and fix errors we are told about. We are not responsible for restaurants\' food or kitchens.'],
+  ['Your data','Your allergy details stay on this phone unless you choose to save them to a community account (UK servers, delete in one tap).'],
+  ['Changes and law','Big changes mean we ask you again. Law of England and Wales.']];
+  const $=id=>document.getElementById(id);
+  const gate=$('gate'),terms=$('terms'),go=$('gateGo'),boxes=[...gate.querySelectorAll('.gbox')];
+  let rec=null;try{rec=JSON.parse(localStorage.getItem(KEY))}catch{}
+  const buddy=location.hash.startsWith('#buddy-');
+  if(!buddy&&(!rec||rec.v!==TV)){gate.hidden=false;setTimeout(()=>boxes[0].focus(),50)}
+  boxes.forEach(b=>b.addEventListener('change',()=>{go.disabled=!boxes.every(x=>x.checked)}));
+  go.addEventListener('click',()=>{if(!boxes.every(x=>x.checked))return;
+    try{localStorage.setItem(KEY,JSON.stringify({v:TV,at:new Date().toISOString(),boxes:3}))}catch{}
+    gate.hidden=true});
+  function openTerms(){terms.innerHTML='<button class="tclose" aria-label="Close terms">×</button><h2>Terms of use</h2><p class="tdraft">Draft v0.1 for the free beta. A template that still needs a solicitor\'s review.</p>'+T.map(([h,b])=>'<h3>'+h+'</h3><p>'+b+'</p>').join('')+(rec&&rec.at?'<p class="small" style="margin-top:14px">You agreed to version '+rec.v+' on '+new Date(rec.at).toLocaleDateString()+'.</p>':'');
+    terms.hidden=false;terms.scrollTop=0;terms.querySelector('.tclose').focus()}
+  document.addEventListener('click',e=>{
+    if(e.target.closest('[data-terms]')){e.preventDefault();e.stopPropagation();try{rec=JSON.parse(localStorage.getItem(KEY))}catch{}openTerms()}
+    else if(e.target.closest('.tclose')){terms.hidden=true}},true);
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!terms.hidden)terms.hidden=true});
+})();
 </script>
 </body>
 </html>
