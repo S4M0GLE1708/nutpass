@@ -437,10 +437,10 @@ footer li{padding:4px 0}footer a{text-decoration:none}footer a:hover{color:#fff}
 
 <!-- PRICING -->
 <main data-view="pricing" hidden>
-<div class="pagehead"><div class="wrap"><p class="eyebrow"><i></i>Pricing</p><h1>The basics are free. Always.</h1><p>Your card, the food guide and SOS cost nothing. Pro adds the map, the scanner and more.</p></div></div>
+<div class="pagehead"><div class="wrap"><p class="eyebrow"><i></i>Pricing</p><h1>The basics are free. Always.</h1><p>Your card, the food guide and SOS cost nothing. A trip pass adds the map, the scanner and more. Pay once for your trip. It never renews.</p></div></div>
 <section><div class="wrap"><div class="plans">
 <div class="plan"><h3>Free</h3><div class="price">£0</div><ul class="checks" id="p1"></ul><a class="btn t" href="#join">Join the waitlist</a></div>
-<div class="plan pro"><h3 style="color:var(--mango)">Pro</h3><div class="price">£4.99 <small>a month</small></div><ul class="checks" id="p2"></ul><a class="btn" href="#join">Get early access</a></div>
+<div class="plan pro"><h3 style="color:var(--mango)">Trip pass</h3><div class="price">£7.99 <small>for 30 days</small></div><div style="display:flex;flex-wrap:wrap;gap:8px"><span style="background:rgba(255,255,255,.1);border-radius:999px;padding:6px 12px;font-weight:700">7 days £3.99</span><span style="background:var(--mango);color:var(--ink);border-radius:999px;padding:6px 12px;font-weight:800">30 days £7.99</span><span style="background:rgba(255,255,255,.1);border-radius:999px;padding:6px 12px;font-weight:700">90 days £14.99</span></div><ul class="checks" id="p2"></ul><a class="btn" href="#join">Get early access</a></div>
 </div></div></section>
 </main>
 
@@ -493,7 +493,7 @@ menu.addEventListener('click',()=>{const o=nav.classList.toggle('open');menu.set
 const tick=(bg,fg)=>`<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="${bg}"/><path d="M7 12.5l3.2 3L17 9" fill="none" stroke="${fg}" stroke-width="2.4" stroke-linecap="round"/></svg>`;
 const list=(id,items,bg,fg)=>{$(id).innerHTML=items.map(t=>`<li>${tick(bg,fg)}<span>${esc(t)}</span></li>`).join('')};
 list('p1',['Allergy card for every country','Food guide: dishes to avoid','SOS: ambulance number and pen steps','Works offline'],'#0F4C5C','#fff');
-list('p2',['Everything in Free','Find food near me: your top 3 by vibe','Label scanner','Nearest hospital and offline trip pack','Cancel any time'],'#FFC857','#0B2A33');
+list('p2',['Everything in Free','Find food near me: your top 3 by vibe','Label scanner','Nearest hospital and offline trip pack','Never renews: pay once per trip'],'#FFC857','#0B2A33');
 
 /* vibes */
 const VB=[
