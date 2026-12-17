@@ -1,7 +1,16 @@
 # NutPass trial app
 
-Personal trial of the NutPass area scanner. Live Google Maps + Places and Tripadvisor data, scored for peanut, tree nut and coconut risk.
+Private trial of NutPass, the travel app for nut and coconut allergies.
 
-No API keys are stored in this code. Each person pastes their own keys in the app's Setup screen; they are kept on that phone only. Keys must be restricted to this site's address.
+- App: https://s4m0gle1708.github.io/nutpass/
+- Demo website: https://s4m0gle1708.github.io/nutpass/website/
+
+Both open behind a simple passcode screen (`gate.js`). It keeps casual visitors and search engines out, but it is not strong security: this code is public on GitHub. Emergency travel buddy links (`#buddy-...`) always open without the passcode.
+
+## What's live
+- **Map and nearest hospital:** real places from Google Maps once a Google key is added in Setup.
+- **Label and menu photos:** read for real by Claude once a Claude key is added in Setup. Rough guide only: it never says a food is safe.
+
+No API keys are stored in this code. Each person pastes their own keys in the app's Setup screen; they are kept on that phone only. Restrict the Google key to this site's address and set a monthly spend limit on the Claude key.
 
 A guide, not a guarantee.
