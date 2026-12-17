@@ -143,7 +143,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .verdict{display:flex;gap:6px;flex-wrap:wrap}
 .verdict button{flex:1;min-height:42px;border-radius:10px;border:2px solid var(--line);background:#fff;font-size:13px;font-weight:800}
 .verdict button.on{border-color:var(--ink)}
-.tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:6px 8px calc(8px + env(safe-area-inset-bottom));background:#fff;box-shadow:0 -1px 0 var(--line);position:relative;z-index:800}
+.tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding:6px 8px calc(8px + env(safe-area-inset-bottom));background:#fff;box-shadow:0 -1px 0 var(--line);position:relative;z-index:800}
 .tabs button{border:0;background:transparent;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;font-weight:800;color:var(--muted)}
 .tabs button span{width:40px;height:28px;border-radius:999px;display:grid;place-items:center}
 .tabs button.on{color:var(--teal)}.tabs button.on span{background:var(--mint)}
@@ -173,6 +173,42 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .pl{display:flex;gap:10px;align-items:flex-start}
 .tv{font-size:12.5px;font-weight:800;color:#7A4FB5}
 .step b{flex:none;width:28px;height:28px;border-radius:8px;background:var(--mango);display:grid;place-items:center}
+.modal{position:absolute;inset:0;z-index:2000;background:rgba(10,53,64,.55);display:flex;align-items:flex-end;justify-content:center}
+.mbox{background:var(--cream);width:100%;max-height:92%;overflow-y:auto;border-radius:22px 22px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;box-shadow:0 -10px 30px rgba(0,0,0,.25)}
+.mt1{font-size:20px;line-height:1.15}
+.mx{flex:none;width:40px;height:40px;border-radius:50%;border:0;background:#fff;font-size:24px;line-height:1;color:var(--ink)}
+.mbox input:not([type=checkbox]):not([type=radio]),.mbox textarea{width:100%;min-height:48px;border-radius:12px;border:2px solid var(--line);padding:10px 12px;font-size:16px;background:#fff;font-family:inherit;color:inherit;resize:vertical}
+.mbox .codein{font-size:26px;letter-spacing:10px;text-align:center;font-weight:800}
+.merr{background:#FFE7E4;color:#9C2A20;border-radius:10px;padding:8px 12px;font-size:14px;font-weight:700}
+.inbox{background:var(--mango);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+.ck{display:flex;gap:10px;align-items:flex-start;font-size:14.5px;line-height:1.4;cursor:pointer}
+.ck input{flex:none;width:22px;height:22px;margin:1px 0 0;accent-color:#0F4C5C}
+.ck.priv{background:#fff;border:2px solid var(--coral);border-radius:12px;padding:10px 12px}
+.chips2{display:flex;flex-wrap:wrap;gap:6px}
+.tg{min-height:40px;border-radius:999px;border:2px solid var(--line);background:#fff;font-size:14px;font-weight:700;padding:0 13px}
+.tg.on{background:var(--teal);border-color:var(--teal);color:#fff}
+.fchip{display:inline-block;font-size:12.5px;font-weight:800;padding:3px 9px;border-radius:999px;margin:2px 4px 2px 0;background:#E2F4F1;color:#0B2A33}
+.fchip.n{background:#FFE1DD}.fchip.u{background:#FFF0C7}
+.csum{background:var(--deep);color:#fff;border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:1.4}
+.csum div{display:flex;gap:8px;align-items:flex-start}
+.csum i{flex:none;width:10px;height:10px;border-radius:50%;margin-top:5px;background:var(--mint)}
+.csum i.n{background:var(--coral)}.csum i.u{background:var(--mango)}
+.cn{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:5px;font-size:14px}
+.cn q{font-style:italic;color:var(--ink)}
+.rep{border:0;background:transparent;color:var(--teal);font-size:13px;font-weight:800;text-decoration:underline;padding:6px 0;min-height:32px;align-self:flex-start;flex:none}
+.chip2{font-size:11.5px;font-weight:800;padding:3px 9px;border-radius:999px;background:#FFF0C7;white-space:nowrap;flex:none}
+.chip2.live{background:var(--mint)}.chip2.no{background:#E6DCD3}
+.loc2{font-family:'Noto Sans Thai','Hanken Grotesk',sans-serif;font-size:16px;font-weight:600}
+.tip{background:var(--mint);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+.rsel{min-height:40px;border-radius:10px;border:2px solid var(--line);background:#fff;font-size:14px;font-weight:700;padding:0 8px;max-width:60%}
+.mbox .rsel{max-width:100%;width:100%;min-height:46px;font-size:16px}
+.lg2{display:flex;gap:12px;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}
+.lg2 i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.trow{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:700}
+.trow small{color:var(--muted);font-weight:500}
+.tbar{display:flex;height:18px;border-radius:999px;overflow:hidden;background:var(--line)}
+.tbar span{display:block;height:100%}
+details.card summary{cursor:pointer;min-height:28px}
 </style>
 </head>
 <body>
@@ -195,6 +231,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
     <div class="page" id="page" hidden></div>
     <div class="toast" id="toast"></div>
   </div>
+  <div class="modal" id="modal" hidden></div>
   <div class="tabs" id="tabs"></div>
 </div>
 <script src="vendor/leaflet.js"></script>
@@ -512,13 +549,13 @@ function placeView(p){const mc=C[p.risk];const n=notes[p.id]||{};
 <div class="pc"><div class="row" style="align-items:flex-start"><div><h3>${esc(p.name)}</h3><span class="small">${esc(p.primaryLabel)} · ${walk(p.d??dist(st.me||p,p))} · ${p.open===true?'Open now':p.open===false?'Closed now':'Hours unknown'}</span></div><span class="risk" style="background:${mc}">${RL[p.risk]}</span></div>
 <div class="stats"><div><strong>${p.risk==='none'?'?':p.s+'%'}</strong><span>Safety est.</span></div><div><strong>${p.q?'★ '+p.q:'–'}</strong><span>Quality</span></div><div><strong>${esc(p.price||'–')}</strong><span>Price</span></div><div><strong>${p.nsrc}</strong><span>Sources</span></div></div>
 <div class="meter" aria-hidden="true"><div style="width:${p.risk==='none'?4:p.s}%;background:${mc}"></div></div>
-${p.tv?`<span class="tv">Traveller notes (sample): ${p.tv[0]} ate fine here${p.tv[1]?`, ${p.tv[1]} had a reaction`:''}</span>`:''}
 <span class="lbl">What we found</span>
 ${p.finds.map(f=>`<div class="find">${tag(f[0])}<span class="s" style="color:${f[1]==='+'?'#1E9C6B':f[1]==='-'?'#C7362B':'#4C6770'}">${f[1]==='+'?'+':f[1]==='-'?'−':'•'}</span><span>${esc(f[2])}${f[3]?`<q>${esc(f[3])}</q>`:''}</span></div>`).join('')}
 <div class="ask"><strong>Ask for: </strong>${esc(p.ask)}</div>
 <div class="btns"><button class="big" style="flex:1;min-height:46px;font-size:15px" data-tab="card">Show my card</button>${p.gmaps?`<a class="big" style="flex:1;min-height:46px;font-size:15px;background:#8FD3C8" href="${esc(p.gmaps)}" target="_blank" rel="noopener">Directions</a>`:`<button class="big" style="flex:1;min-height:46px;font-size:15px;background:#8FD3C8" data-toast="With your Google key this opens walking directions.">Directions</button>`}</div>
 ${p.web?`<a class="lnk" href="${esc(p.web)}" target="_blank" rel="noopener">Website and menu</a>`:''}
-<span class="lbl">Been here? Your note changes the score</span>
+${commBlock(p)}
+<span class="lbl">Private notes · only on this phone, changes the score for you</span>
 <div class="verdict"><button data-verdict="ok" class="${n.v==='ok'?'on':''}" style="background:#8FD3C8">Ate here, fine</button><button data-verdict="bad" class="${n.v==='bad'?'on':''}" style="background:#FF5A4E">Had a reaction</button><button data-verdict="note" class="${n.v==='note'?'on':''}">Just a note</button></div>
 <input class="note-in" id="noteText" placeholder="Optional note, e.g. chef checked the oil" value="${esc(n.t||'')}">
 </div>`}
@@ -527,7 +564,7 @@ function browseView(){const v=st.places.filter(visible);const c={low:0,ask:0,avo
   const me=st.center||st.me;v.forEach(p=>{if(me)p.d=dist(me,p)});
   return `<span class="lbl">${v.length} food places · tap any pin</span>
 <div class="stats">${['low','ask','avoid','none'].map(k=>`<div style="background:${C[k]}"><strong>${c[k]}</strong><span style="color:#0B2A33">${RL[k]}</span></div>`).join('')}</div>
-${v.slice().sort((a,b)=>(a.risk==='none')-(b.risk==='none')||b.s-a.s).map(p=>`<button class="top" data-open="${esc(p.id)}"><span style="flex:none;width:14px;height:14px;border-radius:50%;border:1.5px solid #0B2A33;background:${C[p.risk]}"></span><span><span class="nm">${esc(p.name)}</span><span class="mt">${esc(p.primaryLabel)}${p.price?' · '+esc(p.price):''}${p.q?' · ★ '+p.q:''} · ${walk(p.d||0)}</span>${p.tv&&p.tv[0]?`<span class="tv">${p.tv[0]} traveller${p.tv[0]>1?'s':''} ate fine (sample)</span>`:''}</span><span class="score" style="background:${C[p.risk]};font-size:15px">${p.risk==='none'?'?':p.s}<small>${RL[p.risk]}</small></span></button>`).join('')}`}
+${v.slice().sort((a,b)=>(a.risk==='none')-(b.risk==='none')||b.s-a.s).map(p=>`<button class="top" data-open="${esc(p.id)}"><span style="flex:none;width:14px;height:14px;border-radius:50%;border:1.5px solid #0B2A33;background:${C[p.risk]}"></span><span><span class="nm">${esc(p.name)}</span><span class="mt">${esc(p.primaryLabel)}${p.price?' · '+esc(p.price):''}${p.q?' · ★ '+p.q:''} · ${walk(p.d||0)}</span>${commCount(p.id)?`<span class="tv">${commCount(p.id)} community note${commCount(p.id)>1?'s':''}</span>`:''}</span><span class="score" style="background:${C[p.risk]};font-size:15px">${p.risk==='none'?'?':p.s}<small>${RL[p.risk]}</small></span></button>`).join('')}`}
 
 // ================= views: other tabs =================
 // ---- speak it for me (free, built into the phone) ----
@@ -572,6 +609,7 @@ function cardView(){const co=COUNTRIES[st.country];const loc=st.cardLang==='loca
   return `<div class="lang"><button data-lang="local" class="${loc?'on':''}">${esc(co.lang)}</button><button data-lang="en" class="${loc?'':'on'}">English</button></div>
 <div class="acard"><div class="h"><span>${esc(c[0])}</span><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0B2A33" stroke-width="2.2"><path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17h.01"/></svg></div><div class="b">${c.slice(1).map((t,i)=>`<div class="pl">${i===0?`<span class="m" style="flex:1">${esc(t)}</span>`:`<p style="flex:1;${i===3?'font-weight:600':''}">${esc(t)}</p>`}<button class="say" data-say="${i+1}" aria-label="Play this line"><svg width="16" height="16" viewBox="0 0 24 24" fill="#fff"><path d="M7 4l13 8-13 8z"/></svg></button></div>`).join('')}</div></div>
 <button class="big" id="sayAll"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0B2A33" stroke-width="2.4"><path d="M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>Play out loud</button>
+${cardComm()}
 ${buddyForm()}
 ${st.country==='th'?`<div class="lang"><button data-thm="1" class="${ls.get('thMale',true)?'on':''}">I'm male (ผม, ครับ)</button><button data-thm="0" class="${ls.get('thMale',true)?'':'on'}">I'm female (ฉัน, ค่ะ)</button></div>`:''}
 ${st.country==='id'?`<button class="ghost" data-kemiri="1" style="flex:none">${ls.get('kemiri',false)?'✓ Also avoiding candlenut (kemiri)':'Also avoid candlenut (kemiri)?'}</button><span class="small">Kemiri is in many Indonesian spice pastes. Add it if your doctor says to avoid it.</span>`:''}
@@ -650,11 +688,12 @@ function homeView(){const co=COUNTRIES[st.country];
 ${DEMO()?`<button class="warn" data-go="setup" style="text-align:left">Showing <strong>sample places</strong> until you add your Google key. <strong style="color:#0F4C5C">Set it up</strong></button>`:''}
 <div class="tiles">${T.map(t=>`<button class="tile" data-tab="${t[0]}" style="background:${t[3]}"><strong>${t[1]}</strong><span>${esc(t[2])}</span></button>`).join('')}</div>
 <button class="top" data-tab="saved"><span class="rank" style="background:#0F4C5C"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFC857" stroke-width="2.4"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></svg></span><span><span class="nm">Trip pack</span><span class="mt">${st.offline?'Ready offline: card, guide, emergency and saved places':'Saving for offline use…'}</span></span></button>
+<button class="top" data-tab="comm"><span class="rank" style="background:#FF5A4E"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21v-1a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v1"/></svg></span><span><span class="nm">Community</span><span class="mt">Notes from other travellers and card tips by area</span></span></button>
 <span class="hand">A guide, not a guarantee. Carry your pens.</span>`}
 function notesView(){const list=Object.entries(notes).sort((a,b)=>(b[1].d||'').localeCompare(a[1].d||''));
   return `<div class="statrow"><div><strong>${list.length}</strong><span>places noted</span></div><div><strong>${list.filter(x=>x[1].v==='ok').length}</strong><span>ate fine</span></div><div><strong>${list.filter(x=>x[1].v==='bad').length}</strong><span>reactions</span></div></div>
 ${list.length?list.map(([id,n])=>`<div class="top"><span style="flex:none;width:14px;height:14px;border-radius:50%;border:1.5px solid #0B2A33;background:${n.v==='ok'?C.low:n.v==='bad'?C.avoid:C.none}"></span><span><span class="nm">${esc(n.name)}</span><span class="mt">${esc(n.d)} · ${n.v==='ok'?'Ate here, fine':n.v==='bad'?'Had a reaction':'Note'}${n.t?' · '+esc(n.t):''}</span></span></div>`).join(''):`<div class="warn">No notes yet. After you eat somewhere, open it on the map and tap <strong>Ate here, fine</strong>. Your notes change that place's score next time.</div>`}
-<div class="card"><strong>Send me your trial notes</strong><span class="small">Copies everything as text to paste into our chat. That's how your trial improves the scoring.</span><div class="btns"><button class="big" id="shareNotes" style="flex:1">Share my notes</button><button class="ghost" id="copyNotes">Copy</button></div><span class="small">Sharing notes with other travellers inside the app needs accounts and a server. That's a decision for after the trial.</span></div>`}
+<div class="card"><strong>Send me your trial notes</strong><span class="small">Copies everything as text to paste into our chat. That's how your trial improves the scoring.</span><div class="btns"><button class="big" id="shareNotes" style="flex:1">Share my notes</button><button class="ghost" id="copyNotes">Copy</button></div><span class="small">To share notes with other travellers, use the People tab.</span></div>`}
 function setupView(){const g=!!cfg.gkey;const m=usage.month===today().slice(0,7)?usage.mscans:0;
   return `<div class="statrow"><div><strong>${usage.day===today()?usage.scans:0}/${cfg.limit}</strong><span>scans today</span></div><div><strong>${m}</strong><span>scans this month</span></div><div><strong>£${(Math.max(0,m-250)*0.12).toFixed(2)}</strong><span>est. cost this month</span></div></div>
 <div class="card"><h2><span class="num ${g?'ok':''}">${g?'✓':'1'}</span>Google key${g?'':' · about 10 min'}</h2>
@@ -665,9 +704,270 @@ ${g?'<span class="small">Live places are on.</span>':`<ol><li>Go to <a class="ln
 <button class="big" id="save">Save</button>
 <span class="small">Your key stays on this phone only, never in the app's code. Tripadvisor is added after the trial if it's worth it.</span>`}
 
+// ================= community (prototype) =================
+// Prototype: a pretend server that lives on this phone. Nothing is sent anywhere and no email goes out.
+// Going live means swapping the COMM functions for Supabase calls (see community/schema.sql).
+const FACTS=[['peanut','Peanut in dishes','n','peanut in dishes'],['treenut','Tree nuts in dishes','n','tree nuts in dishes'],['coconut','Coconut in dishes','n','coconut in dishes'],['shared','Shared wok or oil seen','n','shared woks or oil'],['menu','Allergen menu or chart','p','an allergen menu or chart'],['kitchen','Staff checked with the kitchen','p','staff checking with the kitchen'],['pan','Offered a clean wok or pan','p','being offered a clean wok or pan']];
+const FACT=Object.fromEntries(FACTS.map(f=>[f[0],f]));
+const UND=[['yes','Yes'],['partly','Partly'],['no','No'],['','Didn\'t show it']];
+const REGIONS={th:['Bangkok','Chiang Mai and north','Phuket and islands','Elsewhere'],vn:['Hanoi and north','Hoi An and centre','Ho Chi Minh City and south','Elsewhere'],id:['Bali','Jakarta and Java','Lombok and Gilis','Elsewhere'],my:['Kuala Lumpur','Penang','Langkawi','Borneo','Elsewhere']};
+const REPORTS=[['wrong','Not true or out of date'],['rude','Rude, or about a person'],['spam','Spam or an advert'],['owner','I run this place and want to reply']];
+const BLOCK=/\b(safe|safely|unsafe|avoid|poison\w*|deadly|kill\w*|never go|nut[- ]?free|dangerous|disgusting|liars?|scam\w*|sue|lawsuit)\b/i;
+const month=t=>new Date(t).toLocaleDateString('en-GB',{month:'short',year:'numeric'});
+const rid=()=>Math.random().toString(36).slice(2,10);
+function checkText(t){if(!t)return '';
+  if(BLOCK.test(t))return 'Please describe what you saw. Words like "safe", "avoid" or "poison" can\'t go in public notes.';
+  if(/https?:|www\.|\.(com|net|org|co)\b/i.test(t))return 'Links can\'t go in notes.';
+  if(/\S+@\S+/.test(t))return 'Email addresses can\'t go in notes.';
+  if(/\+?\d[\d\s().-]{7,}\d/.test(t))return 'Phone numbers can\'t go in notes.';return ''}
+function seedComm(){const now=Date.now(),day=864e5;
+  const S=[['u_mai','Mai (sample)'],['u_tom','Tom (sample)'],['u_priya','Priya (sample)'],['u_ben','Ben (sample)']];
+  const users={};S.forEach(([id,n])=>users[id]={nick:n,sample:true});const list=[];
+  RAW.forEach((a,i)=>{const s=a[7];if(s==null)return;const txt=a[8].map(f=>f[2]).join(' ').toLowerCase();
+    const nf=[];if(/peanut|satay/.test(txt))nf.push('peanut');if(/almond|cashew|tree nut/.test(txt))nf.push('treenut');if(/coconut/.test(txt))nf.push('coconut');if(/share|wok|oil/.test(txt))nf.push('shared');
+    const k=s>=75?2:1;
+    for(let j=0;j<k;j++){const u=S[(i+j)%S.length];
+      const f=s>=75?(j?['kitchen','pan']:['menu','kitchen']):s>=50?['kitchen']:(nf.length?nf:['shared']);
+      list.push({id:'s'+i+'_'+j,place:'demo'+i,pname:a[0],uid:u[0],nick:u[1],facts:f,und:s>=75?'yes':j?'yes':'partly',dish:'',text:'',cs:'none',ts:now-((i*7+j*11)%60+2)*day,reports:[],status:'live'})}});
+  if(list[0]){list[0].text='The chef came out and went through each sauce with us.';list[0].cs='ok'}
+  if(list[3]){list[3].text='They wrote the ingredients down for us in English.';list[3].cs='pending'}
+  return {v:1,users,notes:list,
+    fb:{th:{'Bangkok':{yes:31,partly:7,no:2},'Chiang Mai and north':{yes:14,partly:7,no:3},'Phuket and islands':{yes:16,partly:5,no:2}},vn:{'Hanoi and north':{yes:9,partly:6,no:2},'Ho Chi Minh City and south':{yes:12,partly:3,no:1}}},
+    sugg:[{id:'sg1',c:'th',line:2,region:'Chiang Mai and north',text:'ถั่วดิน (ถั่วลิสง)',why:'Older stall owners knew peanut as ถั่วดิน (thua din). Adding it in brackets helped.',uid:'u_mai',nick:'Mai (sample)',votes:['u_tom','u_ben'],status:'pending',ts:now-5*day}],
+    claims:[]}}
+let DB=ls.get('comm',null);if(!DB||DB.v!==1){DB=seedComm();ls.set('comm',DB)}
+const saveDB=()=>ls.set('comm',DB);
+let ME=ls.get('session',null);if(ME&&!DB.users[ME.uid])ME=null;
+const meU=()=>ME&&DB.users[ME.uid];
+const isMod=()=>!!(ME&&ls.get('mod',false));
+
+const COMM={
+  sendCode(email){email=email.trim().toLowerCase();
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email))return {err:'That email doesn\'t look right.'};
+    const o=DB.otp;const now=Date.now();
+    if(o&&o.email===email&&now-o.sent<30e3)return {err:'Wait a few seconds before asking for a new code.'};
+    const hr=(DB.otpLog||[]).filter(t=>now-t<36e5);if(hr.length>=5)return {err:'Too many codes this hour. Try again later.'};
+    DB.otpLog=[...hr,now];DB.otp={email,code:String(Math.floor(100000+Math.random()*900000)),exp:now+10*60e3,tries:0,sent:now};saveDB();return {ok:true,code:DB.otp.code}},
+  verify(code){const o=DB.otp;if(!o)return {err:'Ask for a code first.'};
+    if(Date.now()>o.exp)return {err:'That code has run out. Send a new one.'};
+    if(o.tries>=5)return {err:'Too many tries. Send a new code.'};
+    if(String(code).trim()!==o.code){o.tries++;saveDB();return {err:`That code isn't right. ${5-o.tries} tries left.`}}
+    const uid=Object.keys(DB.users).find(k=>DB.users[k].email===o.email);DB.otp=null;saveDB();
+    if(uid){ME={uid};ls.set('session',ME);return {ok:true,known:true}}
+    return {ok:true,email:o.email}},
+  create(email,nick,alg){nick=nick.trim();
+    if(nick.length<3||nick.length>20)return {err:'Nickname: 3 to 20 letters.'};
+    if(checkText(nick)||/\s{2,}/.test(nick))return {err:'Please pick another nickname.'};
+    if(Object.values(DB.users).some(u=>u.nick.toLowerCase()===nick.toLowerCase()))return {err:'That nickname is taken.'};
+    const uid='u_'+rid();DB.users[uid]={email,nick,since:Date.now(),alg:alg?['peanut','tree nuts','coconut']:null};saveDB();ME={uid};ls.set('session',ME);return {ok:true}},
+  signOut(){ME=null;ls.set('session',null);ls.set('mod',false)},
+  del(){const uid=ME.uid;DB.notes=DB.notes.filter(n=>n.uid!==uid);DB.sugg=DB.sugg.filter(s=>s.uid!==uid);DB.sugg.forEach(s=>s.votes=s.votes.filter(v=>v!==uid));DB.claims=DB.claims.filter(c=>c.uid!==uid);delete DB.users[uid];saveDB();this.signOut()},
+  saveNote(m){const err=checkText(m.text)||checkText(m.dish);if(err)return {err};
+    if(!m.facts.length&&!m.und)return {err:'Tick at least one box, or say if they understood your card.'};
+    const old=DB.notes.find(n=>n.place===m.place.id&&n.uid===ME.uid);const text=(m.text||'').trim().slice(0,200);
+    const n=old||{id:'n_'+rid(),place:m.place.id,pname:m.place.name,uid:ME.uid,reports:[],status:'live'};
+    const cs=!text?'none':old&&old.text===text?old.cs:'pending';
+    Object.assign(n,{nick:meU().nick,facts:m.facts.slice(),und:m.und,dish:(m.dish||'').trim().slice(0,40),text,cs,ts:Date.now()});
+    if(!old)DB.notes.push(n);saveDB();return {ok:true,pending:cs==='pending'}},
+  report(nid,reason){const n=DB.notes.find(x=>x.id===nid);if(!n)return;const who=ME?ME.uid:'anon_'+rid();
+    if(n.reports.some(r=>r.uid===who))return {dup:true};n.reports.push({uid:who,reason,ts:Date.now()});
+    if(n.reports.length>=2&&n.status==='live')n.status='hidden';saveDB();return {hidden:n.status==='hidden'}},
+  suggest(m){const err=checkText(m.why);if(err)return {err};if(!(m.text||'').trim())return {err:'Write the wording that worked.'};
+    DB.sugg.push({id:'sg_'+rid(),c:st.country,line:+m.line,region:m.region,text:m.text.trim().slice(0,300),why:(m.why||'').trim().slice(0,200),uid:ME.uid,nick:meU().nick,votes:[],status:'pending',ts:Date.now()});saveDB();return {ok:true}},
+  vote(id){const s=DB.sugg.find(x=>x.id===id);if(!s||s.uid===ME.uid)return;const i=s.votes.indexOf(ME.uid);i<0?s.votes.push(ME.uid):s.votes.splice(i,1);saveDB()},
+  feedback(v){const r=ls.get('region_'+st.country,REGIONS[st.country][0]);DB.fb[st.country]??={};const t=DB.fb[st.country][r]??={yes:0,partly:0,no:0};t[v]++;saveDB();return r},
+  claim(m){if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(m.email||''))return {err:'Add a business email so we can check it\'s you.'};
+    DB.claims.push({id:'c_'+rid(),place:m.place.id,pname:m.place.name,role:m.role||'Owner',email:m.email.trim(),uid:ME?ME.uid:null,status:'pending',ts:Date.now()});saveDB();return {ok:true}},
+  mod(kind,id,act){
+    if(kind==='c'){const n=DB.notes.find(x=>x.id===id);if(n)n.cs=act==='ok'?'ok':'no'}
+    if(kind==='r'){const n=DB.notes.find(x=>x.id===id);if(n){if(act==='ok'){n.status='live';n.reports=[]}else n.status='removed'}}
+    if(kind==='s'){const s=DB.sugg.find(x=>x.id===id);if(s){s.status=act==='ok'?'live':'no';s.checked=Date.now()}}
+    if(kind==='cl'){const c=DB.claims.find(x=>x.id===id);if(c)c.status=act==='ok'?'verified':'no'}
+    saveDB()}
+};
+
+// ---- what the public sees for a place ----
+const liveNotes=pid=>DB.notes.filter(n=>n.place===pid&&n.status==='live');
+function commCount(pid){return liveNotes(pid).length}
+function placeSummary(pid){const L=liveNotes(pid);const out=[];
+  FACTS.forEach(f=>{const w=L.filter(n=>n.facts.includes(f[0]));if(w.length)out.push([f[2],`${w.length} NutPass user${w.length>1?'s':''} noted ${f[3]} here (${month(Math.max(...w.map(n=>n.ts)))})`])});
+  const a=L.filter(n=>n.und);if(a.length)out.push(['u',`${a.filter(n=>n.und==='yes').length} of ${a.length} said staff understood the card`]);
+  return out}
+const fchip=k=>`<span class="fchip ${FACT[k][2]}">${esc(FACT[k][1])}</span>`;
+function noteRow(n){const mine=ME&&n.uid===ME.uid;
+  const txt=n.cs==='ok'?`<q>${esc(n.text)}</q>`:mine&&n.cs==='pending'?`<span class="small">Your comment shows after a quick check.</span>`:mine&&n.cs==='no'?`<span class="small">Your comment wasn't approved. Your tick boxes still show.</span>`:'';
+  return `<div class="cn"><div class="row"><b>${esc(n.nick)}${mine?' (you)':''}</b><span class="small">${month(n.ts)}</span></div>
+<div>${n.facts.map(fchip).join('')}${n.und?`<span class="fchip u">Card: ${n.und==='yes'?'understood':n.und==='partly'?'partly understood':'not understood'}</span>`:''}</div>
+${n.dish?`<span class="small">Dish: ${esc(n.dish)}</span>`:''}${txt}
+${mine?'':`<button class="rep" data-rep="${esc(n.id)}">Report</button>`}</div>`}
+function commBlock(p){const sum=placeSummary(p.id);const L=liveNotes(p.id).sort((a,b)=>b.ts-a.ts);const mine=ME&&L.find(n=>n.uid===ME.uid);
+  return `<span class="lbl">Community notes · facts only</span>
+${sum.length?`<div class="csum">${sum.map(s=>`<div><i class="${s[0]}"></i>${esc(s[1])}</div>`).join('')}</div>`:`<span class="small">No community notes yet. Be the first.</span>`}
+${L.slice(0,4).map(noteRow).join('')}
+<div class="btns"><button class="big" style="flex:1;min-height:46px;font-size:15px" data-cm="note">${mine?'Edit my note':'Add a note'}</button><button class="ghost" data-cm="claim" style="flex:none">I run this place</button></div>
+<span class="small">Notes show what people saw, not whether a place is right for you. Always ask.</span>`}
+
+// ---- community tab ----
+function commView(){const pg=st.cpage||'places';
+  if(pg==='me')return meView();if(pg==='cards')return cardsCommView();if(pg==='queue'&&isMod())return queueView();
+  const L=DB.notes.filter(n=>n.status==='live').sort((a,b)=>b.ts-a.ts);const places=new Set(L.map(n=>n.place)).size;
+  return `<div class="intro"><strong>Travellers helping travellers</strong><span>Tick what you saw at a place, and tell us which card wording worked where. We check everything before it changes what others see.</span></div>
+<div class="statrow"><div><strong>${L.length}</strong><span>place notes</span></div><div><strong>${places}</strong><span>places covered</span></div><div><strong>${Object.keys(DB.users).length}</strong><span>travellers</span></div></div>
+${ME?'':`<button class="big" data-cm="signin">Join with your email</button>`}
+<span class="lbl">Latest notes</span>
+${L.slice(0,8).map(n=>`<button class="top" data-openplace="${esc(n.place)}"><span class="rank" style="background:#8FD3C8;color:#0B2A33">${esc(n.nick[0]||'?')}</span><span><span class="nm">${esc(n.pname)}</span><span class="mt">${esc(n.nick)} · ${month(n.ts)}</span><span>${n.facts.map(fchip).join('')}</span></span></button>`).join('')}
+<span class="small">Sample notes are made up, to show how it works.</span>`}
+function tally(c){const R=DB.fb[c]||{};const rows=Object.entries(R).filter(([,t])=>t.yes+t.partly+t.no);
+  if(!rows.length)return `<span class="small">No answers yet for this country.</span>`;
+  return `<div class="lg2"><span><i style="background:#8FD3C8"></i>Understood</span><span><i style="background:#FFC857"></i>Partly</span><span><i style="background:#FF5A4E"></i>Not understood</span></div>`+rows.map(([r,t])=>{const n=t.yes+t.partly+t.no;
+    return `<div class="trow"><span>${esc(r)} <small>(${n})</small></span><div class="tbar"><span style="width:${t.yes/n*100}%;background:#8FD3C8"></span><span style="width:${t.partly/n*100}%;background:#FFC857"></span><span style="width:${t.no/n*100}%;background:#FF5A4E"></span></div></div>`}).join('')}
+function suggRow(s,q){const mine=ME&&s.uid===ME.uid,voted=ME&&s.votes.includes(ME.uid);const line=cardFor(s.c,'en')[s.line]||'';
+  return `<div class="cn"><div class="row"><b>${esc(s.region)}</b><span class="chip2 ${s.status}">${s.status==='live'?'Checked · live':s.status==='no'?'Not used':'Waiting for native speaker check'}</span></div>
+<span class="small">Line ${s.line}: ${esc(line.slice(0,70))}${line.length>70?'…':''}</span>
+<span class="loc2">${esc(s.text)}</span>${s.why?`<span class="small">${esc(s.why)}</span>`:''}
+<div class="row"><span class="small">${esc(s.nick)} · ${month(s.ts)} · ${s.votes.length} said it worked for them too</span>${q?'':ME&&!mine&&s.status==='pending'?`<button class="rep" data-vote="${esc(s.id)}">${voted?'✓ Worked for me':'Worked for me too'}</button>`:''}</div></div>`}
+function cardsCommView(){const co=COUNTRIES[st.country];const S=DB.sugg.filter(s=>s.c===st.country&&s.status!=='no');
+  return `<div class="intro"><strong>${esc(co.name)}: did staff understand the card?</strong><span>Answers from travellers after showing the card, by area.</span></div>
+<div class="card">${tally(st.country)}</div>
+<span class="lbl">Wording suggestions</span>
+${S.length?S.map(s=>suggRow(s)).join(''):`<span class="small">No suggestions for ${esc(co.name)} yet.</span>`}
+<button class="big" data-cm="suggest">Suggest a better wording</button>
+<span class="small">A native speaker checks every suggestion. Nothing changes on the card until then.</span>`}
+function meView(){const u=meU();
+  if(!u)return `<div class="card"><strong style="font-size:18px">Join the NutPass community</strong><span class="small">Sign in with a code sent to your email. No password. You only need an account to add notes or suggest card wording.</span><button class="big" data-cm="signin">Join with your email</button></div>${rulesCard()}`;
+  const mn=DB.notes.filter(n=>n.uid===ME.uid),ms=DB.sugg.filter(s=>s.uid===ME.uid);
+  return `<div class="card"><div class="row"><strong style="font-size:20px">${esc(u.nick)}</strong><span class="chip2 live">Signed in</span></div><span class="small">${esc(u.email)} · joined ${month(u.since)}</span>
+<span class="small">Allergies on account: ${u.alg?esc(u.alg.join(', ')):'not saved (only on this phone)'}</span></div>
+<div class="statrow"><div><strong>${mn.length}</strong><span>place notes</span></div><div><strong>${ms.length}</strong><span>card suggestions</span></div><div><strong>${mn.filter(n=>n.cs==='pending').length}</strong><span>waiting for a check</span></div></div>
+${mn.map(n=>`<button class="top" data-openplace="${esc(n.place)}"><span><span class="nm">${esc(n.pname)}</span><span class="mt">${month(n.ts)}${n.status!=='live'?' · hidden while we check a report':''}</span><span>${n.facts.map(fchip).join('')}</span></span></button>`).join('')}
+${rulesCard()}
+<div class="card"><label class="ck"><input type="checkbox" id="modToggle" ${isMod()?'checked':''}><span><strong>Prototype: act as a moderator</strong><br><span class="small">Shows the review queue. In the real app only NutPass staff get this.</span></span></label></div>
+<div class="btns"><button class="ghost" data-cm="signout">Sign out</button><button class="ghost" data-cm="del" style="border-color:#C7362B;color:#C7362B">Delete my account</button></div>`}
+function rulesCard(){return `<details class="card"><summary><strong>Community rules</strong></summary><ul class="small" style="margin:0;padding-left:18px">
+<li>Say what you saw: dishes, menus, what staff did.</li><li>No verdicts. Never "safe", "avoid" or "nut-free".</li><li>Reactions stay in your private notes for now.</li><li>No names of staff, no phone numbers or links.</li><li>Use a nickname. Never post anyone's health details.</li><li>Restaurants can reply or ask for a correction.</li></ul></details>`}
+function queueView(){const C1=DB.notes.filter(n=>n.cs==='pending'&&n.status!=='removed'),R=DB.notes.filter(n=>n.status==='hidden'||(n.status==='live'&&n.reports.length)),S=DB.sugg.filter(s=>s.status==='pending'),CL=DB.claims.filter(c=>c.status==='pending');
+  const act=(k,id)=>`<div class="btns"><button class="ghost" data-q="${k}:${esc(id)}:ok">${k==='r'?'Restore':k==='cl'?'Verified':'Approve'}</button><button class="ghost" data-q="${k}:${esc(id)}:no" style="border-color:#C7362B;color:#C7362B">${k==='r'?'Remove':'Reject'}</button></div>`;
+  const sec=(t,a,f)=>`<span class="lbl">${t} (${a.length})</span>`+(a.length?a.map(f).join(''):`<span class="small">Nothing waiting.</span>`);
+  return `<div class="statrow"><div><strong>${C1.length}</strong><span>comments</span></div><div><strong>${R.length}</strong><span>reports</span></div><div><strong>${S.length+CL.length}</strong><span>cards and claims</span></div></div>
+${sec('Written comments',C1,n=>`<div class="cn"><b>${esc(n.pname)}</b><span class="small">${esc(n.nick)} · ${month(n.ts)}</span><q>${esc(n.text)}</q>${act('c',n.id)}</div>`)}
+${sec('Reported notes',R,n=>`<div class="cn"><b>${esc(n.pname)}</b><span class="small">${esc(n.nick)} · ${n.reports.length} report${n.reports.length>1?'s':''}: ${esc(n.reports.map(r=>(REPORTS.find(x=>x[0]===r.reason)||['',r.reason])[1]).join('; '))}${n.status==='hidden'?' · hidden now':''}</span><div>${n.facts.map(fchip).join('')}</div>${n.text&&n.cs==='ok'?`<q>${esc(n.text)}</q>`:''}${act('r',n.id)}</div>`)}
+${sec('Card wording (needs a native speaker)',S,s=>suggRow(s,1)+act('s',s.id))}
+${sec('Restaurant claims',CL,c=>`<div class="cn"><b>${esc(c.pname)}</b><span class="small">${esc(c.role)} · ${esc(c.email)} · ${month(c.ts)}</span><span class="small">Check by calling the number on their Google listing.</span>${act('cl',c.id)}</div>`)}`}
+
+// ---- card screen additions ----
+function cardComm(){const R=REGIONS[st.country];const r=ls.get('region_'+st.country,R[0]);
+  const tips=DB.sugg.filter(s=>s.c===st.country&&s.status==='live'&&s.region===r);
+  return `${tips.map(s=>`<div class="tip"><span class="small" style="color:#0B2A33;font-weight:800">Checked tip for ${esc(s.region)}</span><span class="loc2">${esc(s.text)}</span><span class="small" style="color:#0B2A33">${esc(s.why)}</span></div>`).join('')}
+<div class="card"><div class="row"><strong>Did they understand?</strong><select class="rsel" id="cmRegion" aria-label="Area">${R.map(x=>`<option ${x===r?'selected':''}>${esc(x)}</option>`).join('')}</select></div>
+<div class="verdict">${[['yes','Yes','#8FD3C8'],['partly','Partly','#FFC857'],['no','No','#FF5A4E']].map(([k,l,c])=>`<button data-fb="${k}" style="background:${c}">${l}</button>`).join('')}</div>
+<button class="rep" data-cm="suggest" style="align-self:flex-start">Suggest a better wording</button></div>`}
+
+// ---- pop-up screens ----
+function openM(m){st.modal=m;renderModal()}
+function closeM(){st.modal=null;renderModal()}
+function renderModal(){const el=$('modal');const m=st.modal;el.hidden=!m;if(!m){el.innerHTML='';return}
+  el.innerHTML=`<div class="mbox" role="dialog" aria-modal="true" aria-labelledby="mTitle">${modalBody(m)}</div>`;
+  const f=el.querySelector('input:not([type=checkbox]),textarea');if(f&&!m.noFocus)f.focus();m.noFocus=false}
+const mHead=t=>`<div class="row"><strong id="mTitle" class="mt1">${t}</strong><button class="mx" data-cm="close" aria-label="Close">×</button></div>`;
+const mErr=m=>m.err?`<div class="merr" role="alert">${esc(m.err)}</div>`:'';
+function modalBody(m){
+  if(m.k==='signin'){
+    if(m.step==='code')return mHead('Check your email')+`<span class="small">We sent a 6-digit code to <strong>${esc(m.email)}</strong>. It lasts 10 minutes.</span>
+<div class="inbox"><span class="small" style="color:#0B2A33;font-weight:800">PROTOTYPE INBOX · no email is sent yet</span><span>Your NutPass code is <strong style="font-size:22px;letter-spacing:3px">${esc(m.code)}</strong></span></div>
+<input class="codein" id="cmCode" data-m="code_in" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" value="${esc(m.code_in||'')}" aria-label="6-digit code">${mErr(m)}
+<button class="big" data-cm="verify">Confirm</button><div class="btns"><button class="rep" data-cm="send">Send a new code</button><button class="rep" data-cm="restart">Use a different email</button></div>`;
+    if(m.step==='profile')return mHead('Pick a nickname')+`<span class="small">Other travellers see this, never your email. Don't use your real name.</span>
+<input id="cmNick" data-m="nick" maxlength="20" placeholder="e.g. PadThaiDodger" value="${esc(m.nick||'')}" autocomplete="off">
+<label class="ck"><input type="checkbox" data-m="age" ${m.age?'checked':''}><span>I'm 18 or over</span></label>
+<label class="ck"><input type="checkbox" data-m="rules" ${m.rules?'checked':''}><span>I agree to the community rules: facts only, no "safe" or "avoid", no names</span></label>
+<label class="ck"><input type="checkbox" data-m="alg" ${m.alg?'checked':''}><span>Save my allergies to my account so they work on any phone <span class="small">(optional · health data, you can remove it any time)</span></span></label>${mErr(m)}
+<button class="big" data-cm="create">Done</button>`;
+    return mHead('Join the NutPass community')+`<span class="small">Type your email and we'll send you a 6-digit code. No password.</span>
+<input id="cmEmail" data-m="email" type="email" inputmode="email" autocomplete="email" placeholder="you@email.com" value="${esc(m.email||'')}">${mErr(m)}
+<button class="big" data-cm="send">Send my code</button><span class="small">You don't need an account for the card, guide or emergency screens.</span>`}
+  if(m.k==='note')return mHead('Note for '+esc(m.place.name))+`<span class="small">Tick what you saw. Tick boxes show straight away. Others see your nickname and the month.</span>
+<span class="lbl">On the menu or plate</span><div class="chips2">${FACTS.filter(f=>f[2]==='n').map(f=>`<button class="tg ${m.facts.includes(f[0])?'on':''}" data-fact="${f[0]}" aria-pressed="${m.facts.includes(f[0])}">${esc(f[1])}</button>`).join('')}</div>
+<span class="lbl">What staff did</span><div class="chips2">${FACTS.filter(f=>f[2]==='p').map(f=>`<button class="tg ${m.facts.includes(f[0])?'on':''}" data-fact="${f[0]}" aria-pressed="${m.facts.includes(f[0])}">${esc(f[1])}</button>`).join('')}</div>
+<span class="lbl">Did staff understand your card?</span><div class="chips2">${UND.map(([k,l])=>`<button class="tg ${m.und===k?'on':''}" data-und="${k}" aria-pressed="${m.und===k}">${l}</button>`).join('')}</div>
+<input data-m="dish" maxlength="40" placeholder="Dish name (optional), e.g. green curry" value="${esc(m.dish||'')}" aria-label="Dish name">
+<textarea data-m="text" maxlength="200" rows="2" placeholder="Short comment (optional). Checked by a person first." aria-label="Comment">${esc(m.text||'')}</textarea>
+<label class="ck priv"><input type="checkbox" data-m="priv" ${m.priv?'checked':''}><span><strong>I had a reaction here</strong><br><span class="small">Private. Saved only on this phone, never shown to others. Marks this place Avoid for you.</span></span></label>${mErr(m)}
+<button class="big" data-cm="savenote">Post note</button>`;
+  if(m.k==='report'){const n=DB.notes.find(x=>x.id===m.nid);
+    return mHead('Report this note')+`<span class="small">${esc(n?n.nick:'')} · ${esc(n?n.pname:'')}. A person checks every report. Two reports hide a note until then.</span>
+${REPORTS.map(([k,l])=>`<label class="ck"><input type="radio" name="rr" data-m="reason" value="${k}" ${m.reason===k?'checked':''}><span>${l}</span></label>`).join('')}${mErr(m)}
+<button class="big" data-cm="sendreport">Send report</button>`}
+  if(m.k==='suggest'){const L=cardFor(st.country,'local'),E=cardFor(st.country,'en');const i=+m.line||1;
+    return mHead('Suggest a better wording')+`<span class="small">Tell us what worked when you showed the card. A native speaker checks it before anything changes.</span>
+<label class="lbl" for="cmLine">Which line?</label><select class="rsel" id="cmLine" data-m="line">${E.slice(1).map((t,k)=>`<option value="${k+1}" ${i===k+1?'selected':''}>${k+1}. ${esc(t.slice(0,48))}${t.length>48?'…':''}</option>`).join('')}</select>
+<div class="tip" style="background:#fff;border:2px solid var(--line)"><span class="loc2">${esc(L[i]||'')}</span></div>
+<label class="lbl" for="cmReg">Where?</label><select class="rsel" id="cmReg" data-m="region">${REGIONS[st.country].map(x=>`<option ${x===m.region?'selected':''}>${esc(x)}</option>`).join('')}</select>
+<textarea data-m="text" rows="2" maxlength="300" placeholder="The words that worked (in ${esc(COUNTRIES[st.country].lang)})" aria-label="Better wording">${esc(m.text||'')}</textarea>
+<input data-m="why" maxlength="200" placeholder="Why? e.g. staff in the north use another word" value="${esc(m.why||'')}" aria-label="Why">${mErr(m)}
+<button class="big" data-cm="sendsugg">Send suggestion</button>`}
+  if(m.k==='claim')return mHead('Do you run '+esc(m.place.name)+'?')+`<span class="small">Verified restaurants can add an allergen menu, reply to notes and ask for corrections. They can't delete notes or change risk bands.</span>
+<input data-m="role" maxlength="40" placeholder="Your role, e.g. owner or manager" value="${esc(m.role||'')}" aria-label="Your role">
+<input data-m="email" type="email" maxlength="80" placeholder="Business email" value="${esc(m.email||'')}" aria-label="Business email">${mErr(m)}
+<button class="big" data-cm="sendclaim">Ask to verify</button><span class="small">We check by calling the number on the restaurant's public listing.</span>`;
+  if(m.k==='del')return mHead('Delete your account?')+`<span class="small">This removes your account, your public notes and your card suggestions. It can't be undone. Your private notes on this phone stay.</span>
+<div class="btns"><button class="ghost" data-cm="close">Keep it</button><button class="big" data-cm="delyes" style="flex:1;background:#FF5A4E">Delete</button></div>`;
+  return ''}
+
+// ---- clicks for the community ----
+function commClick(b){const d=b.dataset;
+  if(d.rep){openM({k:'report',nid:d.rep});return true}
+  if(d.fact){const f=st.modal.facts,i=f.indexOf(d.fact);i<0?f.push(d.fact):f.splice(i,1);st.modal.err='';st.modal.noFocus=true;renderModal();return true}
+  if(d.und!==undefined&&st.modal){st.modal.und=st.modal.und===d.und?'':d.und;st.modal.noFocus=true;renderModal();return true}
+  if(d.fb){const r=COMM.feedback(d.fb);toast('Thanks. Counted for '+r+'.');return true}
+  if(d.vote){if(!ME){openM({k:'signin'});return true}COMM.vote(d.vote);render();return true}
+  if(d.cpage){st.cpage=d.cpage;render();return true}
+  if(d.openplace){openFromComm(d.openplace);return true}
+  if(d.q){const [k,id,a]=d.q.split(':');COMM.mod(k,id,a);reapplyAll();render();toast(a==='ok'?'Done.':'Removed.');return true}
+  if(!d.cm)return false;
+  const m=st.modal;const p=st.sel&&st.places.find(x=>x.id===st.sel);
+  switch(d.cm){
+    case 'close':closeM();break;
+    case 'signin':openM({k:'signin'});break;
+    case 'note':{const place=p?{id:p.id,name:p.name}:null;if(!place)break;
+      const old=ME&&DB.notes.find(n=>n.place===place.id&&n.uid===ME.uid);
+      const nm={k:'note',place,facts:old?old.facts.slice():[],und:old?old.und:'',dish:old?old.dish:'',text:old?old.text:'',priv:notes[place.id]?.v==='bad'};
+      ME?openM(nm):openM({k:'signin',then:nm});break}
+    case 'claim':if(p)openM({k:'claim',place:{id:p.id,name:p.name}});break;
+    case 'suggest':{const sm={k:'suggest',line:1,region:ls.get('region_'+st.country,REGIONS[st.country][0])};ME?openM(sm):openM({k:'signin',then:sm});break}
+    case 'send':{const r=COMM.sendCode(m.email||'');if(r.err){m.err=r.err;renderModal();break}Object.assign(m,{step:'code',code:r.code,email:DB.otp.email,err:'',code_in:''});renderModal();break}
+    case 'restart':Object.assign(m,{step:'email',err:''});renderModal();break;
+    case 'verify':{const r=COMM.verify(m.code_in||'');if(r.err){m.err=r.err;renderModal();break}
+      if(r.known){toast('Welcome back, '+meU().nick+'.');afterSignin(m);break}
+      Object.assign(m,{step:'profile',err:''});renderModal();break}
+    case 'create':{if(!m.age||!m.rules){m.err='Please tick the first two boxes.';renderModal();break}
+      const r=COMM.create(m.email,m.nick||'',m.alg);if(r.err){m.err=r.err;renderModal();break}toast('You\'re in, '+meU().nick+'.');afterSignin(m);break}
+    case 'savenote':{const r=COMM.saveNote(m);if(r.err){m.err=r.err;renderModal();break}
+      const pl=st.places.find(x=>x.id===m.place.id);
+      if(m.priv){notes[m.place.id]={name:m.place.name,lat:pl?.lat,lng:pl?.lng,v:'bad',t:notes[m.place.id]?.t||'',d:today()};ls.set('notes',notes)}
+      else if(notes[m.place.id]?.v==='bad'){delete notes[m.place.id];ls.set('notes',notes)}
+      if(pl)applyNote(pl);closeM();render();toast(r.pending?'Thanks. Tick boxes are live. Your comment shows after a quick check.':'Thanks. Your note is live.');break}
+    case 'sendreport':{if(!m.reason){m.err='Pick a reason.';renderModal();break}const r=COMM.report(m.nid,m.reason);closeM();render();
+      toast(r&&r.dup?'You already reported this note.':m.reason==='owner'?'Thanks. We\'ll be in touch so you can reply.':r&&r.hidden?'Thanks. The note is hidden until we check it.':'Thanks. A person will check it.');break}
+    case 'sendsugg':{const r=COMM.suggest(m);if(r.err){m.err=r.err;renderModal();break}closeM();render();toast('Thanks. A native speaker will check it.');break}
+    case 'sendclaim':{const r=COMM.claim(m);if(r.err){m.err=r.err;renderModal();break}closeM();toast('Thanks. We\'ll call the restaurant\'s listed number to check.');break}
+    case 'signout':COMM.signOut();render();toast('Signed out.');break;
+    case 'del':openM({k:'del'});break;
+    case 'delyes':COMM.del();closeM();reapplyAll();render();toast('Your account is deleted.');break;
+  }
+  return true}
+function afterSignin(m){if(m.then){m.then.noFocus=false;openM(m.then)}else closeM();render()}
+function reapplyAll(){st.places.forEach(p=>{if(p.demo)applyNote(p)})}
+function openFromComm(id){st.tab='map';st.mode='browse';if(DEMO()&&!st.center)st.center=st.me;render();setSnap(1);if(st.places.find(x=>x.id===id))openPlace(id);else toast('Open the map near this place to see it.')}
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.m&&st.modal){st.modal[t.dataset.m]=t.type==='checkbox'?t.checked:t.value;if(t.dataset.m==='line'){st.modal.noFocus=true;renderModal()}}});
+document.addEventListener('change',e=>{const t=e.target;
+  if(t.id==='cmRegion'){ls.set('region_'+st.country,t.value);render()}
+  if(t.id==='modToggle'){ls.set('mod',t.checked);if(!t.checked&&st.cpage==='queue')st.cpage='me';render()}
+  if(t.dataset&&t.dataset.m&&st.modal&&(t.type==='radio'||t.tagName==='SELECT')){st.modal[t.dataset.m]=t.value;if(t.dataset.m==='line'){st.modal.noFocus=true;renderModal()}}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&st.modal)closeM();if(e.key==='Enter'&&st.modal&&e.target.tagName==='INPUT'&&e.target.type!=='checkbox'){const b=$('modal').querySelector('.big');if(b){e.preventDefault();b.click()}}});
+
 // ================= render =================
-const TABS=[['home','Home','M4 11l8-7 8 7v9h-5v-6H9v6H4z'],['card','Card','M3 6h18v12H3zM7 10h6M7 14h10'],['scan','Scan','M4 8V5h3M17 5h3v3M20 16v3h-3M7 19H4v-3M8 12h8'],['guide','Guide','M4 5h7a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H4zM20 5h-5a2 2 0 0 0-2 2'],['sos','SOS','M12 4v16M4 12h16']];
-const TITLES={saved:'Trip pack',home:'Where to eat?',map:'Eat near me',card:'My allergy card',scan:'Scan a label',guide:'Food guide',sos:'Emergency',more:'Setup and notes'};
+const TABS=[['home','Home','M4 11l8-7 8 7v9h-5v-6H9v6H4z'],['card','Card','M3 6h18v12H3zM7 10h6M7 14h10'],['scan','Scan','M4 8V5h3M17 5h3v3M20 16v3h-3M7 19H4v-3M8 12h8'],['guide','Guide','M4 5h7a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H4zM20 5h-5a2 2 0 0 0-2 2'],['sos','SOS','M12 4v16M4 12h16'],['comm','People','M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21v-1a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v1M16 3.5a4 4 0 0 1 0 7.5M22 21v-1a6 6 0 0 0-4-5.6']];
+const TITLES={saved:'Trip pack',home:'Where to eat?',map:'Eat near me',card:'My allergy card',scan:'Scan a label',guide:'Food guide',sos:'Emergency',more:'Setup and notes',comm:'Community'};
 function renderSheet(){
   let h;const p=st.sel&&st.places.find(x=>x.id===st.sel);
   if(p)h=placeView(p);else if(st.mode==='browse')h=browseView();else if(st.phase==='done')h=doneView();else if(st.phase==='scanning')h=scanView();else h=idleView();
@@ -678,10 +978,12 @@ function render(){if(st.buddy)return;
   $('ttl').textContent=TITLES[st.tab];
   const onMap=st.tab==='map';$('app').classList.toggle('full',onMap);
   const seg=st.tab==='more'?[['setup','Setup'],['notes','My notes']]:null;
-  $('seg').hidden=!seg;if(seg)$('seg').innerHTML=seg.map(([k,l])=>`<button data-page="${k}" class="${st.page===k?'on':''}">${l}</button>`).join('');
+  const cseg=st.tab==='comm'?[['places','Places'],['cards','Cards'],['me',ME?'Me':'Join'],...(isMod()?[['queue','Review']]:[])]:null;
+  $('seg').hidden=!seg&&!cseg;if(seg)$('seg').innerHTML=seg.map(([k,l])=>`<button data-page="${k}" class="${st.page===k?'on':''}">${l}</button>`).join('');
+  if(cseg)$('seg').innerHTML=cseg.map(([k,l])=>`<button data-cpage="${k}" class="${(st.cpage||'places')===k?'on':''}">${l}</button>`).join('');
   $('page').hidden=onMap;$('sheet').hidden=!onMap;$('mtop').hidden=!onMap;
   if(!onMap){$('banner').hidden=true;$('chips').hidden=true;$('scanHere').hidden=true;
-    $('page').innerHTML=st.tab==='saved'?savedView():st.tab==='home'?homeView():st.tab==='card'?cardView():st.tab==='scan'?scanLabelView():st.tab==='guide'?guideView():st.tab==='sos'?sosView():st.page==='notes'?notesView():setupView();$('page').scrollTop=0;return}
+    $('page').innerHTML=st.tab==='saved'?savedView():st.tab==='home'?homeView():st.tab==='card'?cardView():st.tab==='scan'?scanLabelView():st.tab==='guide'?guideView():st.tab==='sos'?sosView():st.tab==='comm'?commView():st.page==='notes'?notesView():setupView();$('page').scrollTop=0;return}
   $('mseg').innerHTML=[['find','Top picks'],['browse','All places']].map(([k,l])=>`<button data-mode="${k}" class="${st.mode===k?'on':''}">${l}</button>`).join('');
   const demo=DEMO();const y=66;
   $('banner').hidden=!demo;$('banner').style.top=`calc(${y}px + env(safe-area-inset-top))`;
@@ -698,7 +1000,9 @@ function saveNote(v){const p=st.places.find(x=>x.id===st.sel);if(!p)return;const
   notes[p.id]={name:p.name,lat:p.lat,lng:p.lng,v,t,d:today()};ls.set('notes',notes);applyNote(p);render();toast(v==='bad'?'Saved. This place now shows as Avoid for you.':'Saved to My notes.')}
 
 // ================= events =================
-document.addEventListener('click',async e=>{const b=e.target.closest('button,[data-tab]');if(!b)return;const d=b.dataset;
+document.addEventListener('click',async e=>{if(e.target.id==='modal'){closeM();return}const b=e.target.closest('button,[data-tab]');if(!b)return;const d=b.dataset;
+  if(commClick(b))return;
+  if(d.tab&&st.modal)closeM();
   if(d.tab){st.tab=d.tab;st.sel=null;render();if(d.tab==='map')setSnap(1);return}
   if(d.go==='setup'){st.tab='more';st.page='setup';render();return}
   if(d.mode){st.mode=d.mode;st.sel=null;if(d.mode==='browse'&&DEMO()&&!st.center)st.center=st.me;render();return}
