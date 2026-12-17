@@ -53,6 +53,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .mseg button.on{background:var(--mango);color:var(--ink)}
 .sample{position:absolute;left:50%;transform:translateX(-50%);z-index:640;border:0;border-radius:999px;background:var(--ink);color:#fff;font-size:12px;font-weight:700;padding:6px 12px;white-space:nowrap;box-shadow:0 4px 12px rgba(11,42,51,.25)}
 .sample b{color:var(--mango)}
+.dishf{display:flex;gap:6px}.dishf input{flex:1;font:inherit;font-size:16px;padding:12px 14px;border-radius:14px;border:1.5px solid #E6DCD3;background:#fff}.dishf button{font:inherit;font-weight:800;border:0;border-radius:14px;padding:0 18px;background:#FFC857;color:#0B2A33}
 .vrow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 .vchip{display:flex;align-items:center;gap:7px;min-height:48px;padding:4px 8px;border-radius:14px;border:2px solid var(--line);background:#fff;font-size:13.5px;font-weight:800;text-align:left;line-height:1.15}
 .vchip.on{border-color:var(--teal);background:var(--teal);color:#fff}
@@ -85,6 +86,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .handle span{width:48px;height:6px;border-radius:3px;background:#CFC3B8}
 @media(prefers-reduced-motion:reduce){.sheet{transition:none}}
 .sc{overflow-y:auto;padding:4px 16px 16px;display:flex;flex-direction:column;gap:11px}
+.sc>*{flex-shrink:0}
 .lbl{font-size:13px;font-weight:800;color:var(--muted)}
 .pick{display:flex;flex-wrap:wrap;gap:6px}
 .vibes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -438,7 +440,7 @@ const MAP={
     const topIds=st.top.map(t=>t.id);
     for(const p of st.places){if(!visible(p))continue;
       const k=st.mode==='find'?topIds.indexOf(p.id)+1:0;
-      const dim=st.mode==='find'&&st.phase==='done'&&topIds.length&&!k;
+      const dim=st.mode==='find'&&(st.phase==='done'||st.phase==='dish')&&topIds.length&&!k;
       const node=pinNode(p,k,dim,st.sel===p.id);const z=st.sel===p.id?999:(k?500:p.s);
       if(lmap)markers.push(L.marker([p.lat,p.lng],{icon:L.divIcon({className:'',html:node,iconSize:[40,46],iconAnchor:[20,46]}),zIndexOffset:z}).addTo(lmap));
       else if(gmap)markers.push(new Adv({map:gmap,position:{lat:p.lat,lng:p.lng},content:node,title:p.name,zIndex:z}))}
@@ -460,7 +462,7 @@ function locate(loud){
    ()=>{if(loud)toast('Could not get your location. Allow location for this site, or drag the map and press Scan here.')},{enableHighAccuracy:true,timeout:10000,maximumAge:60000});
 }
 function visible(p){
-  if(st.tab==='map'&&st.mode==='find')return st.phase!=='done'||st.lastScan.includes(p.id)||!DEMO();
+  if(st.tab==='map'&&st.mode==='find')return (st.phase!=='done'&&st.phase!=='dish')||st.lastScan.includes(p.id)||!DEMO();
   const f=st.fil;return f==='all'||(f==='low'&&p.risk==='low')||(f==='open'&&p.open===true)||(f==='noquick'&&!p.quick)||(f==='top'&&p.q>=4.5);
 }
 
@@ -521,13 +523,61 @@ function rankTop(){
   if(list.length<3&&!v.only){const ask=fit.filter(p=>p.risk==='ask').sort((a,b)=>val(b)-val(a));if(!list.length)fallback=ask.length>0;list=list.concat(ask)}
   return {list:list.slice(0,3),inR,fit,fallback,v};
 }
+// ================= find a dish nearby =================
+// Searches places that serve the dish, then scores them with the same nut rules. Never says safe.
+function dishInfo(q){const n=q.toLowerCase().replace(/nut[- ]?free|peanut[- ]?free|no nuts?|without nuts?|without peanuts?/g,'').replace(/\s+/g,' ').trim();if(n.length<3)return null;for(const co of [COUNTRIES[st.country],...Object.values(COUNTRIES)])for(const d of co.dishes){const names=(d[0]+' · '+d[1]).toLowerCase();if(names.includes(n)||d[0].toLowerCase().split(/[ (]/)[0]===n.split(' ')[0]&&n.length>3)return d}return null}
+async function findDish(q){q=q.trim().slice(0,60);if(!q)return;const qa=q.toLowerCase();
+  st.tab='map';st.mode='find';st.sel=null;st.top=[];st.err='';st.center=st.me||MAP.center();
+  st.dish={q,info:dishInfo(q),ids:[]};st.phase='dishing';render();if(snap<1)setSnap(1);
+  let list=[];
+  if(DEMO()){await wait(700);const words=qa.replace(/nut[- ]?free|no nuts?/g,'').split(/\s+/).filter(w=>w.length>2&&!/^(the|and|with|near|food)$/.test(w));
+    const txt=p=>(p.name+' '+p.primaryLabel+' '+p.finds.map(f=>f[2]).join(' ')+' '+p.ask).toLowerCase();
+    list=st.places.filter(p=>words.some(w=>txt(p).includes(w)));
+    if(!list.length&&st.dish.info){const cu={th:'thai',vn:'vietnam',id:'indones',my:'malay'}[st.country];list=st.places.filter(p=>p.primaryLabel.toLowerCase().includes(cu))}
+    list.forEach(p=>p.d=dist(st.center,p));list=list.filter(p=>p.d<=2000)}
+  else{if(!PlaceLib){toast('Map still loading. Try again in a moment.');st.phase='idle';render();return}
+    if(usage.day!==today()){usage.day=today();usage.scans=0}
+    const mo=today().slice(0,7);if(usage.month!==mo){usage.month=mo;usage.mscans=0}
+    if(usage.scans>=cfg.limit){toast(`Daily limit of ${cfg.limit} scans reached. You can raise it in Setup.`);st.phase='idle';render();return}
+    usage.scans++;usage.mscans++;ls.set('usage',usage);
+    try{const fields=['id','displayName','location','types','primaryType','primaryTypeDisplayName','rating','userRatingCount','priceLevel','reviews','editorialSummary','websiteURI','googleMapsURI','regularOpeningHours','utcOffsetMinutes','businessStatus'];
+      const {places}=await PlaceLib.Place.searchByText({textQuery:q,fields,locationBias:{center:st.center,radius:2000},maxResultCount:20,language:'en'});
+      for(const g of places||[]){if(g.businessStatus==='CLOSED_PERMANENTLY')continue;const ty=(g.types||[]).join(' ');
+        const p={id:g.id,name:g.displayName||'Unnamed',lat:g.location.lat(),lng:g.location.lng(),types:g.types||[],primary:g.primaryType||'',primaryLabel:g.primaryTypeDisplayName||'Food',gRating:g.rating||null,gCount:g.userRatingCount||0,price:PRICE[g.priceLevel]||'',summary:g.editorialSummary||'',web:g.websiteURI||'',gmaps:g.googleMapsURI||'',
+          quick:/food_court|meal_takeaway|fast_food/.test(ty)||/\b(stall|cart|market|street)\b/i.test(g.displayName||''),cafe:/cafe|coffee|bakery|breakfast|brunch/.test(ty),local:/thai|vietnamese|indonesian|malaysian|asian|noodle/.test(ty),
+          reviews:(g.reviews||[]).map(r=>({text:r.text||r.originalText||'',time:r.publishTime?+new Date(r.publishTime):0}))};
+        try{p.open=await g.isOpen()}catch{p.open=undefined}
+        scorePlace(p);p.d=dist(st.center,p);
+        const m=p.reviews.filter(r=>r.text.toLowerCase().includes(qa)).length;if(m)p.finds.unshift(['G','0',`${m} review${m>1?'s':''} mention ${q}`]);
+        list.push(p)}
+      list=list.filter(p=>p.d<=5000);
+      const all=new Map(st.places.map(p=>[p.id,p]));list.forEach(p=>all.set(p.id,p));st.places=[...all.values()];
+    }catch(e){console.warn(e);st.err='Could not reach Google. Check your signal and try again.';st.phase='idle';render();return}}
+  const order={low:0,ask:1,none:2,avoid:3};
+  list.sort((a,b)=>order[a.risk]-order[b.risk]||b.s-a.s||(a.d-b.d));
+  st.dish.ids=list.map(p=>p.id);st.lastScan=st.dish.ids;st.top=list.filter(p=>p.risk!=='avoid').slice(0,5);
+  st.phase='dish';render();
+  if(st.top.length)MAP.fit()}
+function dishView(){const D=st.dish||{q:''};
+  if(st.phase==='dishing')return `<span class="lbl">Looking for ${esc(D.q)} near you…</span><div class="prog"><span class="tick"></span>${tag('G')}<span>Places that serve it</span><b>checking…</b></div><div class="prog"><span class="tick"></span>${tag('i')}<span>Our nut and coconut rules</span><b></b></div>`;
+  const all=D.ids.map(id=>st.places.find(p=>p.id===id)).filter(Boolean);const out=all.filter(p=>p.risk==='avoid').length;
+  const i=D.info;
+  let h=`<button class="back" id="dishBack">← New search</button>
+<span class="lbl">${esc(D.q)} near you</span>
+${i?`<div class="warn"><strong>About ${esc(i[0].toLowerCase())}${i[1]!==i[0]?' ('+esc(i[1])+')':''}:</strong> ${esc(i[3])} ${i[2]==='avoid'?'Only order it if the kitchen can leave these out and use a clean pan. If they can\'t, pick something else.':'Ask about the oil and sauces.'}</div>`:''}`;
+  if(!st.top.length)h+=`<div class="warn"><strong>No places we'd suggest for ${esc(D.q)} nearby.</strong> ${out?out+' were ruled out as Avoid. ':''}Try another dish, or pick a vibe instead.</div>`;
+  else h+=st.top.map(topRow).join('')+(out?`<div class="sum"><strong>${out}</strong> other place${out>1?'s':''} ruled out as Avoid.</div>`:'');
+  h+=`<span class="small">Places that serve it, lower risk first. A rough guide, never a promise. Always ask staff and show your card.</span>`;
+  return h}
 function reasonFor(p){const f=p.finds.find(x=>x[1]==='+');return (f?f[2]:p.finds[0]?.[2]||'')}
 
 // ================= views: map tab =================
 const SRCN={G:'G',T:'T',M:'M',A:'A',C:'C',Y:'Y',i:'i'};
 const tag=k=>`<span class="tag t${k}">${SRCN[k]||k}</span>`;
 function idleView(){return `${st.err?`<div class="err">${esc(st.err)}</div>`:''}
-<span class="lbl">What's the vibe?</span>
+<span class="lbl">Craving a dish?</span>
+<form id="dishF" class="dishf"><input id="dishQ" type="search" enterkeyhint="search" placeholder="e.g. pad thai, pizza, pho" autocomplete="off" aria-label="Find a dish nearby"><button>Find</button></form>
+<span class="lbl">Or pick a vibe</span>
 <div class="vrow">${VIBES.map(v=>`<button class="vchip ${st.vibe===v.k?'on':''}" data-vibe="${v.k}"><span class="ic" style="background:${v.c}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0B2A33" stroke-width="2.4" stroke-linejoin="round"><path d="${v.ic}"/></svg></span>${v.n}</button>`).join('')}</div>
 <span class="vdesc">${esc(VIBES.find(v=>v.k===st.vibe).d)}</span>
 <span class="lbl">How far will you walk?</span><div class="pick">${RAD.map(([k,l])=>`<button data-rad="${k}" class="${st.rad===k?'on':''}">${l} · ${Math.round(k/80)} min</button>`).join('')}</div>
@@ -547,7 +597,7 @@ function doneView(){
   h+=`<div class="btns"><button class="ghost" data-mode="browse">See all ${inR.length} on map</button><button class="ghost" id="again">Change vibe</button></div>`;
   return h}
 function placeView(p){const mc=C[p.risk];const n=notes[p.id]||{};
-  return `<button class="back" id="back">← ${st.from==='done'?'Back to top 3':'Close'}</button>
+  return `<button class="back" id="back">← ${st.from==='done'?'Back to top 3':st.from==='dish'?'Back to '+esc(st.dish?.q||'results'):'Close'}</button>
 <div class="pc"><div class="row" style="align-items:flex-start"><div><h3>${esc(p.name)}</h3><span class="small">${esc(p.primaryLabel)} · ${walk(p.d??dist(st.me||p,p))} · ${p.open===true?'Open now':p.open===false?'Closed now':'Hours unknown'}</span></div><span class="risk" style="background:${mc}">${RL[p.risk]}</span></div>
 <div class="stats"><div><strong>${p.risk==='none'?'?':p.s+'%'}</strong><span>Safety est.</span></div><div><strong>${p.q?'★ '+p.q:'–'}</strong><span>Quality</span></div><div><strong>${esc(p.price||'–')}</strong><span>Price</span></div><div><strong>${p.nsrc}</strong><span>Sources</span></div></div>
 <div class="meter" aria-hidden="true"><div style="width:${p.risk==='none'?4:p.s}%;background:${mc}"></div></div>
@@ -1022,7 +1072,7 @@ const TABS=[['home','Home','M4 11l8-7 8 7v9h-5v-6H9v6H4z'],['card','Card','M3 6h
 const TITLES={saved:'Trip pack',home:'Where to eat?',map:'Eat near me',card:'My allergy card',scan:'Scan a label',guide:'Food guide',sos:'Emergency',more:'Setup and notes',comm:'Community'};
 function renderSheet(){
   let h;const p=st.sel&&st.places.find(x=>x.id===st.sel);
-  if(p)h=placeView(p);else if(st.mode==='browse')h=browseView();else if(st.phase==='done')h=doneView();else if(st.phase==='scanning')h=scanView();else h=idleView();
+  if(p)h=placeView(p);else if(st.mode==='browse')h=browseView();else if(st.phase==='done')h=doneView();else if(st.phase==='dish'||st.phase==='dishing')h=dishView();else if(st.phase==='scanning')h=scanView();else h=idleView();
   $('sc').innerHTML=h;
 }
 function render(){if(st.buddy)return;
@@ -1047,7 +1097,7 @@ function render(){if(st.buddy)return;
   MAP.circle(st.mode==='find'&&st.phase!=='idle');
   renderSheet();MAP.pins();MAP.resize();
 }
-function openPlace(id){st.from=st.mode==='find'&&st.phase==='done'?'done':'list';st.sel=id;if(snap<1)setSnap(1);render();const p=st.places.find(x=>x.id===id);if(p)MAP.pan(p)}
+function openPlace(id){st.from=st.mode==='find'&&st.phase==='done'?'done':st.mode==='find'&&st.phase==='dish'?'dish':'list';st.sel=id;if(snap<1)setSnap(1);render();const p=st.places.find(x=>x.id===id);if(p)MAP.pan(p)}
 function saveNote(v){const p=st.places.find(x=>x.id===st.sel);if(!p)return;const t=($('noteText')?.value||'').trim();
   notes[p.id]={name:p.name,lat:p.lat,lng:p.lng,v,t,d:today()};ls.set('notes',notes);applyNote(p);render();toast(v==='bad'?'Saved. This place now shows as Avoid for you.':'Saved to My notes.')}
 
@@ -1072,6 +1122,7 @@ document.addEventListener('click',async e=>{if(e.target.id==='modal'){closeM();r
   if(d.smode){if(st.reading)return;st.smode=d.smode;st.scanned=false;st.live=null;render();return}
   switch(b.id){
     case 'go':startScan();break;
+    case 'dishBack':st.phase='idle';st.top=[];st.dish=null;render();break;
     case 'back':st.sel=null;render();break;
     case 'again':st.phase='idle';st.top=[];render();break;
     case 'meBtn':MAP.home();break;
@@ -1096,6 +1147,7 @@ document.addEventListener('click',async e=>{if(e.target.id==='modal'){closeM();r
       try{await navigator.clipboard.writeText(txt);toast('Copied. Paste it into our chat.')}catch{toast('Could not copy on this phone.')}break}
   }
 });
+document.addEventListener('submit',e=>{if(e.target.id==='dishF'){e.preventDefault();$('dishQ').blur();findDish($('dishQ').value)}});
 document.addEventListener('change',e=>{const id=e.target.id;if(id!=='photo'&&id!=='photo2')return;const f=e.target.files?.[0];if(!f)return;
   if(cfg.akey){readPhoto(f);return}
   st.live=null;st.scanned=true;st.demo++;render();toast('Example result. Add your Claude key in Setup to read your own photos.')});
