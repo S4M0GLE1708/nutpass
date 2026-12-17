@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex,nofollow">
+<script src="../gate.js" data-icon="../icon-192.png"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NutPass demo website</title>
+<meta name="claude:search" content="A demo website for NutPass, a travel app for people with nut and coconut allergies, launching in Thailand, Vietnam, Indonesia and Malaysia. Separate pages for home, how it works (pick a vibe and see your top 3 places on a map), the app's five tabs, countries with passport stamps, a printable allergy card maker, pricing and FAQs. Boarding-pass and passport-stamp styling in deep teal, coral and mango with wide bold headings.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,800;125,900&family=Hanken+Grotesk:wght@400;500;700;800&family=Noto+Sans+Thai:wght@500;700&display=swap">
+<style>
+:root{color-scheme:light;--teal:#0F4C5C;--deep:#0A3540;--coral:#FF5A4E;--coraltxt:#C7362B;--mango:#FFC857;--mint:#8FD3C8;--rice:#FFF4EC;--ink:#0B2A33;--muted:#4C6770;--line:#E6DCD3;--d:'Archivo','Hanken Grotesk',system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+body{margin:0;background:var(--rice);color:var(--ink);font:17px/1.6 'Hanken Grotesk',system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;font-family:var(--d);font-stretch:112%;font-weight:800;line-height:1.02;letter-spacing:-.01em}
+h1{font-size:clamp(40px,6.4vw,84px);font-stretch:125%;font-weight:900}
+h2{font-size:clamp(30px,4.2vw,52px)}
+h3{font-size:22px}
+p{margin:0}ul,ol{margin:0;padding:0;list-style:none}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 24px}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--mango);outline-offset:3px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 26px;border-radius:999px;background:var(--mango);color:var(--ink);font:inherit;font-weight:800;font-size:16px;text-decoration:none;border:0;cursor:pointer;transition:transform .15s}
+.btn:hover{transform:translateY(-2px)}
+.btn.c{background:var(--coral);color:#fff}.btn.t{background:var(--teal);color:#fff}.btn.o{background:transparent;color:#fff;box-shadow:inset 0 0 0 2px rgba(255,255,255,.6)}
+.btn svg{flex:none}
+/* header */
+.top{position:sticky;top:0;z-index:30;background:var(--deep);color:#fff}
+.top .wrap{display:flex;align-items:center;gap:18px;min-height:72px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--d);font-stretch:125%;font-weight:900;font-size:24px;margin-right:auto}
+nav.links{display:flex;gap:4px}
+nav.links a{text-decoration:none;font-weight:700;font-size:15px;padding:10px 14px;border-radius:999px;color:#CFE4E1}
+nav.links a:hover{color:#fff;background:rgba(255,255,255,.08)}
+nav.links a[aria-current=page]{background:var(--mint);color:var(--ink)}
+.menu{display:none;background:none;border:0;width:48px;height:48px;color:#fff;cursor:pointer}
+.top .btn{min-height:44px;padding:0 20px;font-size:15px}
+/* hero */
+.hero{background:var(--teal);color:#fff;position:relative;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:40px;align-items:center;padding-top:72px;padding-bottom:72px;position:relative}
+.route{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.5}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;font-weight:800;color:var(--mint);margin-bottom:22px}
+.eyebrow i{width:28px;height:3px;background:var(--coral);display:block}
+.hero p.sub{font-size:20px;max-width:40ch;color:#D7ECEA;margin:24px 0 32px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.hero h1 em{font-style:normal;color:var(--mango)}
+/* boarding pass */
+.pass{position:relative;justify-self:center;width:min(400px,100%)}
+.bp{background:var(--rice);color:var(--ink);border-radius:22px;display:grid;grid-template-rows:auto auto;box-shadow:0 30px 60px rgba(0,0,0,.3);overflow:hidden}
+.bp .h{background:var(--coral);color:#fff;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;font-family:var(--d);font-stretch:125%;font-weight:900;font-size:18px}
+.bp .h small{font-family:'Hanken Grotesk';font-weight:700;font-size:12px;opacity:.9}
+.bp .m{padding:18px 20px;display:grid;grid-template-columns:1fr auto 1fr;gap:6px;align-items:center}
+.bp .m b{font-family:var(--d);font-stretch:125%;font-size:40px;line-height:1}
+.bp .m span{display:block;font-size:12px;color:var(--muted);font-weight:700}
+.bp .perf{height:0;border-top:3px dashed #D9C7B8;margin:0 18px;position:relative}
+.bp .perf:before,.bp .perf:after{content:"";position:absolute;top:-15px;width:28px;height:28px;border-radius:50%;background:var(--teal)}
+.bp .perf:before{left:-34px}.bp .perf:after{right:-34px}
+.bp .f{padding:16px 20px 20px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.bp .f span{display:block;font-size:11.5px;color:var(--muted);font-weight:700}
+.bp .f b{font-size:15px}
+.bp .thai{grid-column:1/-1;background:#fff;border-radius:12px;padding:12px 14px;border:2px solid var(--coral)}
+.thai{font-family:'Noto Sans Thai',sans-serif}
+.chip{display:inline-block;font-size:12px;font-weight:800;padding:3px 10px;border-radius:999px;white-space:nowrap}
+.ok{background:var(--mint);color:var(--ink)}.no{background:var(--coral);color:#fff}.mb{background:var(--mango);color:var(--ink)}.gr{background:#C9D3D6;color:var(--ink)}
+.stamp{position:absolute;right:-26px;bottom:-34px;transform:rotate(-14deg)}
+/* sections */
+section{padding:88px 0}
+.dark{background:var(--deep);color:#fff}
+.tealb{background:var(--teal);color:#fff}
+.white{background:#fff}
+.head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:end;margin-bottom:48px}
+.lede{font-size:19px;color:var(--muted)}
+.dark .lede,.tealb .lede{color:#C7DEDB}
+.pagehead{background:var(--teal);color:#fff;padding:64px 0 56px;position:relative;overflow:hidden}
+.pagehead p{color:#D7ECEA;font-size:19px;max-width:56ch;margin-top:18px}
+/* ticket stubs */
+.stubs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.stub{display:grid;grid-template-columns:minmax(0,1fr) 72px;background:#fff;border-radius:18px;text-decoration:none;color:var(--ink);overflow:hidden;box-shadow:0 1px 0 var(--line);transition:transform .15s}
+.stub:hover{transform:translateY(-3px)}
+.stub .b{padding:24px;display:flex;flex-direction:column;gap:10px}
+.stub .b span{color:var(--muted);font-size:15.5px}
+.stub .s{border-left:3px dashed var(--line);display:grid;place-items:center;position:relative}
+.stub .s b{writing-mode:vertical-rl;transform:rotate(180deg);font-family:var(--d);font-stretch:125%;font-weight:900;font-size:20px;letter-spacing:.02em}
+.stub .sn{font-family:var(--d);font-stretch:125%;font-weight:900;font-size:15px;color:var(--coraltxt)}
+.pains{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border-top:3px solid var(--ink)}
+.pains li{padding:22px 22px 0 0}
+.pains b{display:block;font-family:var(--d);font-stretch:112%;font-size:20px;line-height:1.15;margin-bottom:8px}
+.pains span{color:var(--muted);font-size:15.5px}
+.big{font-family:var(--d);font-stretch:125%;font-weight:900;font-size:clamp(48px,7vw,96px);line-height:.95;color:var(--mango)}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}
+.facts li{border-top:3px solid var(--mint);padding-top:14px}
+.facts strong{display:block;font-family:var(--d);font-stretch:125%;font-weight:900;font-size:40px;line-height:1.05;color:var(--mango)}
+.facts span{color:#BFD9D6;font-size:15px}
+.partner{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:center;background:var(--coral);color:#fff;border-radius:22px;padding:34px 38px}
+.partner p{color:#FFE6E2;margin-top:8px}
+/* phone */
+.phone{position:relative;width:270px;height:560px;background:#08262E;border-radius:42px;border:8px solid #123E49;padding:8px;box-shadow:0 30px 60px rgba(11,42,51,.3);justify-self:center}
+.scr{height:100%;background:var(--rice);border-radius:30px;overflow:hidden;display:flex;flex-direction:column;color:var(--ink);font-size:13px}
+.ahd{background:var(--teal);color:#fff;padding:14px 12px 10px;display:flex;flex-direction:column;gap:6px}
+.ahd .r{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:14px}
+.pill{background:var(--deep);color:var(--mint);font-size:10.5px;font-weight:800;padding:3px 9px;border-radius:999px}
+.ahd .t{font-size:18px;font-weight:800;line-height:1.1}
+.abody{flex:1;padding:10px;display:flex;flex-direction:column;gap:8px;overflow:hidden}
+.ahero{background:var(--teal);color:#fff;border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:3px;min-height:110px;justify-content:flex-end}
+.ahero b{font-size:16px;line-height:1.1}.ahero span{font-size:10.5px;color:#D7ECEA;line-height:1.3}
+.ahero i{font-style:normal;align-self:flex-start;margin-top:4px;background:var(--mango);color:var(--ink);border-radius:999px;padding:4px 10px;font-weight:800;font-size:11px}
+.atiles{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.atile{border-radius:12px;padding:9px;min-height:66px;display:flex;flex-direction:column;justify-content:space-between;font-size:9.5px;line-height:1.25}
+.atile b{font-size:12px}
+.abar{display:flex;justify-content:space-around;background:#fff;border-top:1px solid var(--line);padding:6px 4px 8px;font-size:9.5px;font-weight:800;color:var(--muted)}
+.abar .on{color:var(--teal)}
+.mini{background:#fff;border-radius:12px;padding:9px 11px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12.5px;font-weight:700}
+.mini .chip{font-size:10px}
+.pcard{background:#fff;border:2px solid var(--coral);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:6px}
+.sosb{background:var(--coral);color:#fff;border-radius:14px;padding:12px;text-align:center;font-weight:800;font-size:16px}
+/* how */
+.how{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:64px;align-items:center}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:30px}
+.steps li{border-top:3px solid var(--ink);padding-top:12px}
+.steps .n{font-family:var(--d);font-stretch:125%;font-weight:900;font-size:34px;color:var(--coraltxt);line-height:1}
+.steps b{display:block;margin:6px 0 2px}.steps span{color:var(--muted);font-size:15px}
+.vgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.vbtn{all:unset;box-sizing:border-box;cursor:pointer;display:flex;gap:12px;align-items:center;background:#fff;border:2px solid transparent;border-radius:16px;padding:12px 14px;min-height:64px;box-shadow:0 1px 0 var(--line)}
+.vbtn:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.vbtn .ic{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center}
+.vbtn b{display:block;font-size:15px;line-height:1.2}.vbtn small{display:block;font-size:13px;color:var(--muted);line-height:1.3}
+.vbtn[aria-pressed=true]{border-color:var(--teal);background:#E7F4F2}
+.legend{display:flex;gap:8px;flex-wrap:wrap;margin-top:22px;align-items:center}
+.note{font-size:14.5px;color:var(--muted);margin-top:14px}
+.dark .note,.tealb .note{color:#9FC2BE}
+.mapin{position:relative;height:100%;border-radius:30px;overflow:hidden;background:#E4EFEC}
+.mapin svg.streets{position:absolute;inset:0;width:100%;height:100%}
+.mtopbar{position:absolute;top:12px;left:10px;right:10px;display:flex;gap:6px;align-items:center;z-index:2}
+.mtopbar .rb{width:32px;height:32px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 4px 10px rgba(11,42,51,.2);flex:none;font-size:13px}
+.mtopbar .sg{flex:1;display:flex;background:var(--teal);border-radius:999px;padding:3px;font-size:11px;font-weight:800;color:#fff}
+.mtopbar .sg span{flex:1;text-align:center;padding:6px 0;border-radius:999px}.mtopbar .sg .on{background:var(--mango);color:var(--ink)}
+.mpin{position:absolute;width:30px;height:36px;transform:translate(-50%,-100%)}
+.mpin b{position:absolute;top:6px;left:0;width:30px;text-align:center;font-size:11px;font-weight:800}
+.mme{position:absolute;left:50%;top:40%;width:16px;height:16px;border-radius:50%;background:#2563EB;border:3px solid #fff;box-shadow:0 0 0 8px rgba(37,99,235,.18);transform:translate(-50%,-50%)}
+.msheet{position:absolute;left:0;right:0;bottom:0;background:var(--rice);border-radius:20px 20px 0 0;box-shadow:0 -8px 24px rgba(11,42,51,.18);padding:6px 12px 14px;display:flex;flex-direction:column;gap:7px;z-index:2}
+.msheet .hdl{align-self:center;width:36px;height:4px;border-radius:3px;background:#D9CFC5}
+.msheet .vl{font-size:11px;font-weight:800;color:var(--muted)}
+.spot{background:#fff;border-radius:12px;padding:8px 10px;display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:2px 8px;align-items:center}
+.spot .k{grid-row:span 2;width:22px;height:22px;border-radius:50%;background:var(--ink);color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center}
+.spot b{font-size:12.5px;line-height:1.2}.spot small{grid-column:2/4;font-size:10.5px;color:var(--muted);line-height:1.3}
+.spot .chip{font-size:9.5px;padding:2px 7px}
+.mwarn{font-size:10.5px;background:#FFE9D6;color:var(--coraltxt);font-weight:700;border-radius:10px;padding:6px 9px}
+/* app tabs */
+.tabs{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:56px;align-items:start}
+.tablist{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:28px}
+.tablist button{all:unset;cursor:pointer;font-weight:800;padding:12px 20px;border-radius:999px;background:#fff;box-shadow:inset 0 0 0 2px var(--line)}
+.tablist button[aria-selected=true]{background:var(--ink);color:#fff;box-shadow:none}
+.tablist button:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.panel h3{font-size:clamp(26px,3vw,36px);margin-bottom:14px}
+.panel p{color:var(--muted);font-size:18px;max-width:52ch}
+.panel .phone{width:250px;height:470px}
+.cmp{background:#fff;border-radius:18px;overflow:hidden}
+.cmp .r{display:grid;grid-template-columns:minmax(0,1.6fr) repeat(3,minmax(0,1fr));align-items:center}
+.cmp .r>*{padding:15px 18px;border-top:1px solid var(--line)}
+.cmp .h>*{border-top:0;font-weight:800;font-size:15px;background:#FAF6F1}
+.cmp .h>.us{background:var(--coral);color:#fff}
+.cmp .us{background:#FFF0EE;text-align:center}.cmp .c{text-align:center}
+/* countries */
+.stamps{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:22px}
+.st{background:#fff;border-radius:18px;padding:22px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.st svg{width:150px;height:150px}
+.st b{font-family:var(--d);font-stretch:112%;font-size:20px}
+.st span{color:var(--muted);font-size:14.5px}
+.dishes{display:flex;flex-direction:column}
+.dish{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 18px;padding:18px 0;border-top:1px solid rgba(255,255,255,.16)}
+.dish small{grid-column:1/-1;color:#BFD9D6;font-size:15px}
+.dish strong{font-size:19px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;align-items:start}
+.nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.num{background:rgba(0,0,0,.16);border-radius:14px;padding:16px 18px}
+.num span{display:block;font-size:14px;font-weight:700}
+.num strong{font-family:var(--d);font-stretch:125%;font-weight:900;font-size:36px;line-height:1.1}
+.sosband{background:var(--coral);color:#fff}
+.sosband .lede,.sosband .note{color:#fff}
+/* card maker */
+.maker{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:56px;align-items:start}
+.ctrl{display:flex;flex-direction:column;gap:22px}
+.l{font-weight:800;display:block;margin-bottom:8px}
+select,input[type=text],input[type=email]{width:100%;min-height:54px;border-radius:14px;border:2px solid var(--ink);padding:0 16px;font:inherit;font-size:16px;background:#fff;color:var(--ink)}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{display:flex;align-items:center;gap:12px;min-height:50px;padding:0 16px;border-radius:14px;background:#fff;cursor:pointer;font-weight:700}
+.opt input{width:22px;height:22px;accent-color:var(--teal)}
+.acard{background:#fff;border-radius:22px;overflow:hidden;box-shadow:0 20px 40px rgba(15,76,92,.12)}
+.acard .bar{background:var(--coral);color:#fff;padding:14px 26px;display:flex;justify-content:space-between;align-items:center;font-family:var(--d);font-stretch:125%;font-weight:900;font-size:18px}
+.acard .in{padding:26px;display:flex;flex-direction:column;gap:14px}
+.acard .local{font-size:24px;line-height:1.45;font-weight:700}
+.acard ul{display:flex;flex-direction:column;gap:6px}
+.acard li{font-size:22px;font-weight:800;color:var(--coraltxt)}
+.acard .en{border-top:3px dashed var(--line);padding-top:14px;font-size:15px;color:var(--muted)}
+.lang-th{font-family:'Noto Sans Thai','Hanken Grotesk',sans-serif}
+#cardmsg{font-weight:700;min-height:1.6em}
+/* pricing */
+.plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;max-width:920px}
+.plan{border-radius:22px;padding:34px;display:flex;flex-direction:column;gap:18px;background:#fff}
+.plan.pro{background:var(--ink);color:#fff}
+.price{font-family:var(--d);font-stretch:125%;font-weight:900;font-size:58px;line-height:1}
+.price small{font-family:'Hanken Grotesk';font-size:18px;font-weight:500}
+.checks li{display:flex;gap:12px;padding:11px 0;border-top:1px solid var(--line)}
+.plan.pro .checks li{border-color:rgba(255,255,255,.14)}
+.checks svg{flex:none;margin-top:4px}
+.plan .btn{align-self:flex-start;margin-top:auto}
+/* faq */
+details{border-top:3px solid var(--ink)}
+details:last-child{border-bottom:3px solid var(--ink)}
+summary{cursor:pointer;list-style:none;padding:22px 44px 22px 0;font-family:var(--d);font-stretch:112%;font-weight:800;font-size:21px;position:relative}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";position:absolute;right:6px;top:14px;font-size:30px;color:var(--coraltxt)}
+details[open] summary::after{content:"–"}
+details p{padding:0 0 22px;color:var(--muted);max-width:70ch}
+.quote{font-family:var(--d);font-stretch:112%;font-size:clamp(24px,3vw,34px);line-height:1.25;font-weight:800}
+.draft{display:inline-block;margin-top:18px;font-size:14px;border:1px dashed var(--coraltxt);color:var(--coraltxt);padding:4px 10px;border-radius:6px}
+/* cta + footer */
+.cta{background:var(--mango);padding:80px 0}
+.cta .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:center}
+form{display:flex;gap:12px;flex-wrap:wrap}
+form input{flex:1 1 240px;width:auto}
+.cta .btn{background:var(--ink);color:#fff;min-height:54px}
+#done{font-weight:800;min-height:1.6em;margin-top:12px}
+.sr{position:absolute;left:-9999px}
+footer{background:var(--deep);color:#BFD9D6;padding:64px 0 28px;font-size:15px}
+.fgrid{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(3,minmax(0,1fr));gap:40px}
+footer h4{color:#fff;font-size:15px;margin:0 0 12px}
+footer li{padding:4px 0}footer a{text-decoration:none}footer a:hover{color:#fff}
+.legal{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;border-top:1px solid rgba(255,255,255,.12);margin-top:44px;padding-top:22px;font-size:14px}
+[data-view][hidden]{display:none}
+/* sea map */
+.sea{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.sea svg{position:absolute;right:-6%;top:50%;transform:translateY(-50%);width:min(900px,78%);height:auto}
+.waves path{animation:drift 9s ease-in-out infinite alternate}
+.waves path:nth-child(2n){animation-duration:12s;animation-direction:alternate-reverse}
+@keyframes drift{from{transform:translateX(-14px)}to{transform:translateX(14px)}}
+.fly{stroke-dasharray:3 9;animation:dash 6s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-120}}
+.pulse{transform-box:fill-box;transform-origin:center;animation:pulse 2.4s ease-out infinite}
+@keyframes pulse{0%{transform:scale(.6);opacity:.9}100%{transform:scale(2.6);opacity:0}}
+.hero .wrap{z-index:1}
+/* interactive phone */
+.ipw{position:relative;justify-self:center}
+.try{position:absolute;left:-118px;top:90px;background:var(--coral);color:#fff;font-weight:800;font-size:14px;padding:8px 14px;border-radius:999px;transform:rotate(-6deg);box-shadow:0 8px 20px rgba(0,0,0,.25);transition:opacity .3s}
+.try:after{content:"";position:absolute;right:-16px;top:50%;width:16px;height:3px;background:var(--coral)}
+.ipw.used .try{opacity:0}
+.ip .scr{position:relative}
+:where(.ip button){all:unset;box-sizing:border-box;cursor:pointer;font:inherit}
+.ip .ahero,.ip .atile,.ip .mini,.ip .spot,.ip .sosb,.ip .bigb{cursor:pointer;text-align:left;font:inherit;border:0;width:100%}
+.ip .sosb{text-align:center}
+.ip button:focus-visible{outline:3px solid var(--coral);outline-offset:1px}
+.ip .abar button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:2px 6px;border-radius:8px}
+.ip .abar button.on{color:var(--teal);background:#E7F4F2}
+.ip .abar svg{width:18px;height:18px}
+.ip .ahero,.ip .atile{transition:transform .12s}
+.ip .ahero:active,.ip .atile:active{transform:scale(.97)}
+.ip .abody>*{flex:none}
+.ip .vch{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;padding:2px 0}
+.ip .vch button{flex:none;font-size:10.5px;font-weight:800;padding:5px 9px;border-radius:999px;border:2px solid var(--teal);background:#fff}
+.ip .vch button.on{background:var(--teal);color:#fff}
+.ip .mm{position:relative;height:150px;border-radius:14px;overflow:hidden;background:#E4EFEC;flex:none}
+.ip .bigb{display:flex;align-items:center;justify-content:center;gap:8px;min-height:42px;border-radius:12px;background:var(--mango);font-weight:800;font-size:13px;text-align:center}
+.ip .bigb.c{background:var(--coral);color:#fff}.ip .bigb.t{background:var(--teal);color:#fff}
+.ip .cam{position:relative;height:170px;border-radius:14px;background:#123E49;display:grid;place-items:center;overflow:hidden;flex:none}
+.ip .pack{width:120px;height:120px;background:#FFE9C2;border-radius:10px;transform:rotate(-6deg);padding:10px;font-size:9px;line-height:1.35;color:var(--ink)}
+.ip .scanl{position:absolute;left:8%;right:8%;height:3px;background:var(--coral);box-shadow:0 0 12px var(--coral);top:10%;animation:scan 1s ease-in-out infinite alternate}
+@keyframes scan{to{top:88%}}
+.ip .dsh{display:block;width:100%}
+.ip .dsh small{display:block;font-size:10.5px;color:var(--muted);font-weight:500;margin-top:4px}
+.ip .toast{position:absolute;left:10px;right:10px;bottom:62px;background:var(--ink);color:#fff;font-size:11.5px;font-weight:700;border-radius:12px;padding:9px 11px;opacity:0;transform:translateY(8px);transition:.25s;pointer-events:none;z-index:5}
+.ip .toast.on{opacity:1;transform:none}
+.ip .back{font-size:12px;font-weight:800;color:#fff;display:flex;align-items:center;gap:4px}
+/* countries map */
+.cmap{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr);gap:32px;align-items:center}
+.cmap .mapbox{background:var(--teal);border-radius:24px;overflow:hidden;position:relative}
+.cmap .mapbox svg{display:block;width:100%;height:auto}
+.cpin{cursor:pointer;outline:none}
+.cpin:focus-visible circle.dotc{stroke:var(--mango);stroke-width:4}
+.cpin.sel circle.dotc{r:11}
+.cinfo{background:#fff;border-radius:22px;padding:28px;display:flex;flex-direction:column;gap:12px;min-height:360px}
+.cinfo .tagl{align-self:flex-start}
+.cinfo h3{font-size:32px}
+.cinfo dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 16px}
+.cinfo dt{font-weight:800;color:var(--muted);font-size:14px}.cinfo dd{margin:0;font-weight:700}
+.cinfo .w{color:var(--muted);font-size:15.5px;border-top:3px dashed var(--line);padding-top:12px}
+.cardhead{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:40px;align-items:center}
+@media(max-width:980px){.cmap,.cardhead{grid-template-columns:minmax(0,1fr)}.try{display:none}.sea svg{width:140%;right:-40%;opacity:.55}}
+@media(prefers-reduced-motion:reduce){.waves path,.fly,.pulse,.ip .scanl{animation:none}}
+@media(max-width:1080px){nav.links a{padding:10px 10px;font-size:14px}}
+@media(max-width:980px){
+ nav.links{display:none}.menu{display:grid;place-items:center}
+ nav.links.open{display:flex;flex-direction:column;position:absolute;top:72px;left:0;right:0;background:var(--deep);padding:8px 16px 18px;gap:4px}
+ nav.links.open a{font-size:17px;padding:14px 16px}
+ .hero .wrap,.head,.how,.tabs,.two,.maker,.cta .wrap,.partner{grid-template-columns:minmax(0,1fr)}
+ .stubs,.pains,.facts{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .fgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .head{gap:16px}
+}
+@media(max-width:640px){
+ section{padding:64px 0}
+ .stubs,.pains,.steps,.plans,.vgrid{grid-template-columns:minmax(0,1fr)}
+ .top .btn{display:none}
+ .stamp{right:-6px}
+ .cmp{font-size:14px}.cmp .r>*{padding:12px 8px}
+}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="logo" href="#home" aria-label="NutPass home"><svg width="36" height="36" viewBox="0 0 120 120" aria-hidden="true"><path d="M20 18h80a14 14 0 0 1 14 14v42a14 14 0 0 1-14 14H58l-24 20V88H20A14 14 0 0 1 6 74V32a14 14 0 0 1 14-14z" fill="#FF5A4E"/><path d="M60 72s-20-11-20-24a10 10 0 0 1 20-3 10 10 0 0 1 20 3c0 13-20 24-20 24z" fill="#fff"/></svg>NutPass</a>
+<nav class="links" id="nav" aria-label="Main"></nav>
+<a class="btn" href="#join">Join the waitlist</a>
+<button class="menu" id="menu" aria-label="Open menu" aria-expanded="false" aria-controls="nav"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+</div></header>
+
+<!-- HOME -->
+<main data-view="home">
+<div class="hero">
+<div class="sea" id="sea1" aria-hidden="true"></div>
+<div class="wrap">
+<div>
+<p class="eyebrow"><i></i>For nut and coconut allergies</p>
+<h1>Street food, <em>minus the guesswork.</em></h1>
+<p class="sub">Pick your vibe and NutPass finds your top 3 places to eat nearby, checked for nuts and coconut. Plus an allergy card in the local language and one-tap SOS.</p>
+<div class="row"><a class="btn" href="#join">Join the waitlist</a><a class="btn o" href="#how">See how it works</a></div>
+</div>
+<div class="ipw" id="ipw1"><span class="try">Try it, tap me</span><div class="phone ip" id="ph1" aria-label="Interactive demo of the NutPass app"></div></div>
+</div>
+</div>
+
+<section class="dark"><div class="wrap"><ul class="facts">
+<li><strong>4</strong><span>countries at launch</span></li>
+<li><strong>6 vibes</strong><span>each gives you a top 3</span></li>
+<li><strong>3 labels</strong><span>Avoid, Ask first, Lower risk</span></li>
+<li><strong>Offline</strong><span>card and SOS work with no signal</span></li>
+</ul></div></section>
+
+<section><div class="wrap">
+<div class="head"><h2>One app, three moments</h2><p class="lede">Finding somewhere to eat, ordering, and the moment you hope never comes.</p></div>
+<div class="stubs">
+<a class="stub" href="#how"><div class="b"><span class="sn">01</span><h3>Find food</h3><span>Pick a vibe. Get your top 3 places nearby, each with a risk label.</span></div><div class="s"><b>MAP</b></div></a>
+<a class="stub" href="#card"><div class="b"><span class="sn">02</span><h3>Order with a card</h3><span>Hand staff a clear card in Thai, Vietnamese, Bahasa or Malay.</span></div><div class="s"><b>CARD</b></div></a>
+<a class="stub" href="#app"><div class="b"><span class="sn">03</span><h3>SOS, one tap</h3><span>Ambulance number, pen steps and a help phrase, offline.</span></div><div class="s" style="background:var(--coral);color:#fff"><b>SOS</b></div></a>
+</div>
+</div></section>
+
+<section class="white"><div class="wrap">
+<div class="head"><h2>Every meal abroad shouldn't feel like a gamble</h2><p class="lede">In Southeast Asia, nuts and coconut are everywhere: crushed on top, blended into sauces, fried in the oil.</p></div>
+<ul class="pains">
+<li><b>"No nuts" gets lost</b><span>Staff nod and smile, then peanuts appear on top.</span></li>
+<li><b>Hidden in the oil</b><span>Peanut and coconut oil turn up in dishes with no visible nuts.</span></li>
+<li><b>Labels you can't read</b><span>Packets in Thai or Bahasa, with "may contain" warnings you'd miss.</span></li>
+<li><b>Panic in an emergency</b><span>Which number to call, and how to explain it to a stranger.</span></li>
+</ul>
+</div></section>
+
+<section><div class="wrap"><div class="partner"><div><h3 style="font-size:28px">Run an allergy charity?</h3><p>Partner with NutPass for free. Help us check our guides and support your members abroad.</p></div><a class="btn" href="#join">Get in touch</a></div></div></section>
+</main>
+
+<!-- HOW -->
+<main data-view="how" hidden>
+<div class="pagehead"><div class="wrap"><p class="eyebrow"><i></i>How it works</p><h1>Pick a vibe. Get your top 3.</h1><p>Open the map, choose the kind of meal you want, and NutPass checks every place around you for nut and coconut risk. Try it below.</p></div></div>
+<section><div class="wrap how">
+<div>
+<ol class="steps">
+<li><span class="n">1</span><b>Pick your vibe</b><span>Six moods, from playing it safe to street food.</span></li>
+<li><span class="n">2</span><b>Scan the area</b><span>The full-screen map checks places around you.</span></li>
+<li><span class="n">3</span><b>Get your top 3</b><span>Each with a label and the reason why.</span></li>
+</ol>
+<div class="vgrid" id="vgrid" role="group" aria-label="Choose a vibe"></div>
+<div class="legend"><span class="chip no">Avoid</span><span class="chip mb">Ask first</span><span class="chip ok">Lower risk</span><span class="chip gr">Not checked</span></div>
+<p class="note">Sample places for this demo. We never say "safe": every result is a guide, not a guarantee. Always show your card and check with staff.</p>
+</div>
+<div class="phone" style="width:300px;height:600px" role="img" aria-label="The full-screen food map showing your top 3 places for the chosen vibe"><div class="mapin">
+<svg class="streets" viewBox="0 0 280 580" preserveAspectRatio="none" aria-hidden="true"><path d="M-10 120 L290 160 M-10 300 L290 250 M60 -10 L110 590 M200 -10 L170 590 M-10 420 L290 470" stroke="#fff" stroke-width="14" fill="none"/><path d="M-10 210 L290 200 M140 -10 L130 590" stroke="#fff" stroke-width="7" fill="none"/><rect x="210" y="300" width="60" height="70" rx="8" fill="#CDE6D9"/><rect x="10" y="20" width="40" height="80" rx="8" fill="#CDE6D9"/></svg>
+<div class="mtopbar"><span class="rb">&#8962;</span><span class="sg"><span class="on">Top picks</span><span>All places</span></span></div>
+<div id="pins"></div><span class="mme" aria-hidden="true"></span>
+<div class="msheet"><span class="hdl"></span><span class="vl" id="vlbl"></span><div id="spots" style="display:flex;flex-direction:column;gap:6px"></div></div>
+</div></div>
+</div></section>
+</main>
+
+<!-- APP -->
+<main data-view="app" hidden>
+<div class="pagehead"><div class="wrap"><p class="eyebrow"><i></i>The app</p><h1>Five tabs. One tap each.</h1><p>Home, Card, Scan, Guide and SOS. Tap the phone to try it.</p></div></div>
+<section><div class="wrap">
+<div class="tablist" role="tablist" aria-label="App tabs" id="tl"></div>
+<div class="tabs"><div role="tabpanel" id="tp" aria-live="polite"></div><div class="ipw"><div class="phone ip" id="ph2" aria-label="Interactive demo of the NutPass app"></div></div></div>
+</div></section>
+<section class="white"><div class="wrap">
+<div class="head"><h2>Why not a translation app?</h2><p class="lede">Translation apps get words across. They don't know food, allergies or how kitchens in Asia work.</p></div>
+<div class="cmp" id="cmp" style="border:1px solid var(--line)"></div>
+</div></section>
+</main>
+
+<!-- COUNTRIES -->
+<main data-view="countries" hidden>
+<div class="pagehead"><div class="wrap"><p class="eyebrow"><i></i>Countries</p><h1>Four stamps at launch.</h1><p>Each country gets its own card, food guide and emergency info. Laos, Cambodia and the Philippines come next.</p></div></div>
+<section><div class="wrap">
+<div class="cmap"><div class="mapbox" id="cmapbox"></div><div class="cinfo" id="cinfo" aria-live="polite"></div></div>
+<p class="note">Tap a pin on the map. Coral pins are launch countries, grey pins come next.</p>
+<div class="stamps" id="ctry" style="margin-top:48px"></div>
+</div></section>
+<section class="tealb"><div class="wrap two">
+<div><p class="eyebrow"><i></i>A taste of the Thailand guide</p><h2>Know what's in the dish before you order</h2><p class="lede" style="margin-top:18px">Every guide lists common dishes, how likely they are to contain nuts or coconut, and what to ask the cook.</p></div>
+<div><div class="dishes" id="dishes"></div><p class="note">Sample content. Every guide will be checked before launch. Always confirm with staff.</p></div>
+</div></section>
+<section class="sosband"><div class="wrap two">
+<div><h2>If the worst happens, you're ready</h2><p class="lede" style="margin-top:18px">Local ambulance numbers, pen steps and a help phrase in the local language. All of it works offline.</p></div>
+<div><div class="nums" id="nums"></div><p class="note">Ambulance numbers to be double-checked before launch. NutPass helps you prepare. It is not medical advice.</p></div>
+</div></section>
+</main>
+
+<!-- CARD -->
+<main data-view="card" hidden>
+<div class="pagehead"><div class="wrap cardhead"><div><p class="eyebrow"><i></i>Free allergy card</p><h1>Print your pass.</h1><p>Pick a language and what you're allergic to. Print it and keep it in your wallet for when your phone dies.</p></div>
+<div class="pass" role="img" aria-label="A boarding pass style allergy card for Thailand" style="width:min(380px,100%)"><div class="bp">
+<div class="h">NutPass <small>Allergy pass</small></div>
+<div class="m"><div><b>LDN</b><span>Home</span></div><svg width="40" height="24" viewBox="0 0 40 24" aria-hidden="true"><path d="M2 12h30M26 5l7 7-7 7" fill="none" stroke="#FF5A4E" stroke-width="3" stroke-linecap="round"/></svg><div style="text-align:right"><b>BKK</b><span>Bangkok</span></div></div>
+<div class="perf"></div>
+<div class="f"><div><span>Allergy</span><b>All nuts</b></div><div><span>And</span><b>Coconut</b></div><div><span>Level</span><b style="color:var(--coraltxt)">Severe</b></div>
+<div class="thai"><span style="font-size:11px;color:var(--coraltxt);font-weight:800">Show this to staff</span><div style="font-size:16px;line-height:1.45;font-weight:700">ฉันแพ้ถั่วทุกชนิดและมะพร้าวอย่างรุนแรง</div><div style="font-size:12px;color:var(--muted)">I have a severe allergy to all nuts and coconut.</div></div></div>
+</div></div></div></div>
+<section><div class="wrap maker">
+<div class="ctrl">
+<div><label class="l" for="lang">Language</label><select id="lang"></select></div>
+<fieldset style="border:0;padding:0;margin:0"><legend class="l">I'm allergic to</legend><div class="opts" id="alg"></div></fieldset>
+<div><label class="l" for="who">Your name (optional, stays on your device)</label><input id="who" type="text" autocomplete="name"></div>
+<div class="row"><button class="btn c" type="button" id="dl">Download printable card</button><button class="btn t" type="button" id="cp">Copy the text</button></div>
+<p id="cardmsg" aria-live="polite"></p>
+</div>
+<div><div class="acard" id="acard"></div><p class="note"><strong>Draft translations.</strong> Not yet checked by native speakers. They will be before launch.</p></div>
+</div></section>
+</main>
+
+<!-- PRICING -->
+<main data-view="pricing" hidden>
+<div class="pagehead"><div class="wrap"><p class="eyebrow"><i></i>Pricing</p><h1>The basics are free. Always.</h1><p>Your card, the food guide and SOS cost nothing. Pro adds the map, the scanner and more.</p></div></div>
+<section><div class="wrap"><div class="plans">
+<div class="plan"><h3>Free</h3><div class="price">£0</div><ul class="checks" id="p1"></ul><a class="btn t" href="#join">Join the waitlist</a></div>
+<div class="plan pro"><h3 style="color:var(--mango)">Pro</h3><div class="price">£4.99 <small>a month</small></div><ul class="checks" id="p2"></ul><a class="btn" href="#join">Get early access</a></div>
+</div></div></section>
+</main>
+
+<!-- FAQ -->
+<main data-view="faq" hidden>
+<div class="pagehead"><div class="wrap"><p class="eyebrow"><i></i>Questions</p><h1>Good to know.</h1><p>Can't see your question? Join the waitlist and ask us directly.</p></div></div>
+<section><div class="wrap two">
+<div><p class="eyebrow" style="color:var(--coraltxt)"><i></i>Why I'm building this</p><p class="quote">"I've had a severe nut and coconut allergy my whole life. Before backpacking Southeast Asia I couldn't find one app that made eating there feel less scary, so I'm building it."</p><span class="draft">Draft. Rewrite this in your own words.</span></div>
+<div id="faqs"></div>
+</div></section>
+</main>
+
+<div class="cta" id="join"><div class="wrap">
+<div><h2>Be first to try it</h2><p class="lede" style="color:var(--ink);margin-top:14px">Join the waitlist and help shape the app before it launches.</p></div>
+<div><form id="f"><label class="sr" for="em">Email address</label><input id="em" type="email" required placeholder="you@example.com" autocomplete="email"><button class="btn" type="submit">Join the waitlist</button></form><p id="done" aria-live="polite"></p></div>
+</div></div>
+
+<footer><div class="wrap">
+<div class="fgrid">
+<div><a class="logo" href="#home" style="color:#fff">NutPass</a><p style="margin-top:14px;max-width:32ch">The travel app for nut and coconut allergies. Launching in Thailand, Vietnam, Indonesia and Malaysia.</p></div>
+<div><h4>The app</h4><ul><li><a href="#how">Find food near me</a></li><li><a href="#app">Card, Scan, Guide, SOS</a></li><li><a href="#card">Print a card</a></li></ul></div>
+<div><h4>Countries</h4><ul><li><a href="#countries">Thailand</a></li><li><a href="#countries">Vietnam</a></li><li><a href="#countries">Indonesia</a></li><li><a href="#countries">Malaysia</a></li></ul></div>
+<div><h4>Company</h4><ul><li><a href="#faq">Our story</a></li><li><a href="#pricing">Pricing</a></li><li><a href="#faq">FAQ</a></li><li><a href="#join">Charity partners</a></li></ul></div>
+</div>
+<div class="legal"><span>NutPass is a working name. Demo website, not live yet. A guide, not a guarantee.</span><a href="#home">Back to home</a></div>
+</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const chipFor=t=>/Avoid|Higher/.test(t)?'no':/Lower|Not found/.test(t)?'ok':/Not checked/.test(t)?'gr':'mb';
+
+/* pages */
+const PAGES=[['home','Home'],['how','How it works'],['app','The app'],['countries','Countries'],['card','Allergy card'],['pricing','Pricing'],['faq','FAQ']];
+const nav=$('nav'),menu=$('menu');
+nav.innerHTML=PAGES.map(([k,n])=>`<a href="#${k}" data-p="${k}">${n}</a>`).join('');
+const views=[...document.querySelectorAll('[data-view]')];
+const go=()=>{const h=location.hash.slice(1);
+ if(h==='join'){$('join').scrollIntoView();return}
+ const k=PAGES.some(p=>p[0]===h)?h:'home';
+ views.forEach(v=>v.hidden=v.dataset.view!==k);
+ [...nav.children].forEach(a=>a.dataset.p===k?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+ nav.classList.remove('open');menu.setAttribute('aria-expanded','false');
+ window.scrollTo(0,0)};
+window.addEventListener('hashchange',go);
+menu.addEventListener('click',()=>{const o=nav.classList.toggle('open');menu.setAttribute('aria-expanded',o)});
+
+/* lists */
+const tick=(bg,fg)=>`<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="${bg}"/><path d="M7 12.5l3.2 3L17 9" fill="none" stroke="${fg}" stroke-width="2.4" stroke-linecap="round"/></svg>`;
+const list=(id,items,bg,fg)=>{$(id).innerHTML=items.map(t=>`<li>${tick(bg,fg)}<span>${esc(t)}</span></li>`).join('')};
+list('p1',['Allergy card for every country','Food guide: dishes to avoid','SOS: ambulance number and pen steps','Works offline'],'#0F4C5C','#fff');
+list('p2',['Everything in Free','Find food near me: your top 3 by vibe','Label scanner','Nearest hospital and offline trip pack','Cancel any time'],'#FFC857','#0B2A33');
+
+/* vibes */
+const VB=[
+{n:'Play it safe',d:'Lower risk only',c:'#8FD3C8',ic:'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z',t:[['Rice and chicken house','Lower risk','450m · Kitchen used to allergy requests',[30,30]],['Hotel café','Lower risk','600m · Simple menu, own fryer',[72,22]],['Japanese canteen','Lower risk','700m · No peanut or coconut dishes',[22,62]]]},
+{n:'Local but careful',d:'Local food, careful kitchens',c:'#FFC857',ic:'M4 11h16M6 11a6 6 0 0 0 12 0M9 7c0-2 1-3 3-3s3 1 3 3',t:[['Family noodle shop','Ask first','300m · Clear broth, ask about the oil',[64,36]],['Rice and chicken house','Lower risk','450m · Kitchen used to allergy requests',[30,30]],['Grill house','Ask first','550m · Ask for no sauce',[76,58]]]},
+{n:'Street food adventure',d:'Stalls, least risky first',c:'#FF5A4E',ic:'M4 10h16l-2-5H6zM5 10v9h14v-9M9 19v-5h6v5',w:'Street food shares woks, oil and utensils. Show your card at every stall.',t:[['Grilled chicken stall','Ask first','200m · Ask about the marinade',[58,28]],['Rice soup stall','Ask first','350m · Ask for no toppings',[36,52]],['Night market','Avoid','300m · Satay and peanut sauce nearby',[70,64]]]},
+{n:'Treat myself',d:'Top rated, still checked',c:'#C9A0F0',ic:'M12 3l2.6 5.6 6 .6-4.5 4 1.3 6L12 16.3 6.6 19.2l1.3-6-4.5-4 6-.6z',t:[['Riverside steakhouse','Lower risk','800m · Staff trained on allergies',[20,40]],['Italian kitchen','Ask first','900m · Ask about pesto and nut oils',[78,30]],['Thai fine dining','Ask first','1km · Can adapt, coconut in many dishes',[44,22]]]},
+{n:'Quick and cheap',d:'Close by, easy on the wallet',c:'#8FD3C8',ic:'M13 3L4 14h7l-1 7 9-11h-7z',t:[['Rice and chicken house','Lower risk','450m · About £2 a plate',[30,30]],['Corner noodle stall','Ask first','150m · Ask for a clean wok',[56,48]],['Convenience store toastie','Ask first','100m · Check the label with Scan',[44,40]]]},
+{n:'Breakfast and coffee',d:'Watch for nut milks',c:'#FFC857',ic:'M5 8h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5zM16 9h2a2 2 0 0 1 0 4h-2M8 3v2M12 3v2',w:'Cafés often use almond and coconut milk. Ask what milk they use.',t:[['Egg and toast café','Lower risk','250m · Simple breakfasts',[66,24]],['Specialty coffee bar','Ask first','400m · Almond and oat milk on the counter',[26,44]],['Bakery','Avoid','500m · Nut pastries made on site',[74,52]]]}
+];
+const pc={'Lower risk':'#8FD3C8','Ask first':'#FFC857','Avoid':'#FF5A4E'};
+const vg=$('vgrid');
+vg.innerHTML=VB.map((v,i)=>`<button type="button" class="vbtn" aria-pressed="${i===0}" data-v="${i}"><span class="ic" style="background:${v.c}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0B2A33" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${v.ic}"/></svg></span><span><b>${esc(v.n)}</b><small>${esc(v.d)}</small></span></button>`).join('');
+const pickV=i=>{const v=VB[i];[...vg.children].forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
+ $('vlbl').textContent='Your top 3 · '+v.n;
+ $('pins').innerHTML=v.t.map((t,j)=>`<span class="mpin" style="left:${t[3][0]}%;top:${18+t[3][1]*0.5}%"><svg width="30" height="36" viewBox="0 0 44 50" aria-hidden="true"><path d="M22 48s-16-14-16-27a16 16 0 0 1 32 0c0 13-16 27-16 27z" fill="${pc[t[1]]}" stroke="#0B2A33" stroke-width="2.5"/></svg><b>${j+1}</b></span>`).join('');
+ $('spots').innerHTML=(v.w?`<div class="mwarn">${esc(v.w)}</div>`:'')+v.t.map((t,j)=>`<div class="spot"><span class="k">${j+1}</span><b>${esc(t[0])}</b><span class="chip ${chipFor(t[1])}">${esc(t[1])}</span><small>${esc(t[2])}</small></div>`).join('')};
+vg.addEventListener('click',e=>{const b=e.target.closest('.vbtn');if(b)pickV(+b.dataset.v)});
+pickV(0);
+
+/* map art */
+const P=(lon,lat)=>[((lon-92)*18).toFixed(1),((24-lat)*14).toFixed(1)];
+const poly=pts=>{const q=pts.map(([a,b])=>P(a,b));return 'M'+q.map(x=>x.join(' ')).join(' L')+'Z'};
+const LAND=[
+[[92,22],[98,24.5],[106,23.5],[108,21.6],[106.7,20.5],[105.8,19],[106.5,17.5],[108.3,15.5],[109.3,13],[109,11.5],[107,10.5],[106.6,9.5],[105,8.7],[104.8,10.2],[103,11],[102,12.2],[101,12.7],[100.5,13.5],[99.9,12.5],[99.2,10],[100.2,8.5],[100.5,7],[101.3,6.8],[102.3,6],[103.4,4.5],[103.4,2.5],[104.2,1.4],[103.5,1.3],[101.3,2.8],[100.3,4.5],[100.3,5.5],[98.3,8],[98.5,10],[98.6,12],[97.7,16],[97.4,17],[94.5,16],[94.2,18.5],[93,20]],
+[[95.3,5.6],[97.5,5.2],[100.3,2.2],[103.7,-1],[106,-3],[105.8,-5.8],[104.5,-5.9],[102.3,-4],[100.3,-1],[98.7,1.7],[96.3,3.5]],
+[[105.2,-6.8],[106,-5.9],[108.3,-6.2],[110.5,-6.9],[112.6,-6.9],[114.5,-7.7],[114.4,-8.7],[111,-8.2],[108,-7.8],[106,-7.4]],
+[[115,-8.2],[115.7,-8.4],[115.2,-8.8]],
+[[116,-8.3],[119,-8.4],[119,-8.8],[116,-8.9]],
+[[109,1.8],[110.5,1.7],[111.5,2.8],[113,3.2],[115.5,5.3],[117,7],[119,5.2],[118,4.3],[117.6,1],[116.6,-1.2],[116,-3.8],[114.6,-3.6],[111.6,-3],[110.2,-2.9],[109,-0.5]],
+[[119.5,-5.5],[119.4,-3],[120,0.5],[121,1.2],[124.8,1.5],[121.2,0.4],[120.5,-1.4],[121.3,-1.8],[122.5,-4.6],[121,-2.8],[120.4,-5.6]],
+[[120,18.5],[122.3,18.5],[122,16],[121.6,14],[124,12.6],[120.6,13.8],[120,15.5]],
+[[122,7.5],[125.5,9.7],[126.5,7],[125.5,5.7],[124,6.5]],
+[[123,11.5],[125,11.2],[124.5,10],[122.5,10.4]],
+[[108.6,19.6],[110.6,20],[110.2,18.3],[109,18.5]]
+];
+const CT={
+th:{n:'Thailand',on:1,ll:[100.5,13.75],city:'Bangkok',lang:'Thai',sos:'1669',w:'Peanuts on pad thai and som tam, coconut milk in curries and desserts, shared woks at street stalls.'},
+vn:{n:'Vietnam',on:1,ll:[105.85,21],city:'Hanoi',lang:'Vietnamese',sos:'115',w:'Crushed peanuts on noodles and rolls, peanut dipping sauce, coconut in southern dishes.'},
+my:{n:'Malaysia',on:1,ll:[101.7,3.1],city:'Kuala Lumpur',lang:'Malay',sos:'999',w:'Nasi lemak is cooked in coconut milk. Satay comes with peanut sauce.'},
+id:{n:'Indonesia',on:1,ll:[115.2,-8.6],city:'Bali',lang:'Bahasa Indonesia',sos:'118',w:'Peanut sauce on gado-gado and satay, coconut milk in rendang and many curries.'},
+la:{n:'Laos',on:0,ll:[102.6,17.97],city:'Vientiane',lang:'Lao',sos:'1195',w:'Peanuts in dipping sauces and noodle soups, coconut in desserts.'},
+kh:{n:'Cambodia',on:0,ll:[104.9,11.55],city:'Phnom Penh',lang:'Khmer',sos:'119',w:'Fish amok is cooked in coconut milk. Peanuts top many salads.'},
+ph:{n:'Philippines',on:0,ll:[121,14.6],city:'Manila',lang:'Filipino',sos:'911',w:'Kare-kare uses peanut sauce, and ginataan dishes use coconut milk.'}
+};
+const ROUTE=['th','vn','my','id'];
+const mapSVG=(o)=>{const land=LAND.map(pts=>`<path d="${poly(pts)}" fill="${o.land}" stroke="${o.edge}" stroke-width="2" stroke-linejoin="round"/>`).join('');
+ const waves=Array.from({length:o.waves},(_,i)=>{const y=40+i*46,x=(i*137)%520;return `<path d="M${x} ${y} q8 -6 16 0 t16 0 t16 0" fill="none" stroke="${o.wave}" stroke-width="2" stroke-linecap="round"/>`}).join('');
+ const r=ROUTE.map(k=>P(...CT[k].ll));
+ const route=`M${r[0].join(' ')} Q ${+r[0][0]+60} ${+r[0][1]-120} ${r[1].join(' ')} Q ${+r[1][0]+90} ${(+r[1][1]+ +r[2][1])/2} ${r[2].join(' ')} Q ${+r[2][0]+40} ${+r[3][1]-60} ${r[3].join(' ')}`;
+ const pins=Object.entries(CT).map(([k,c])=>{const [x,y]=P(...c.ll),col=c.on?'#FF5A4E':'#A9BCC0';return `<g class="cpin" data-k="${k}" ${o.click?`role="button" tabindex="0" aria-label="${c.n}"`:''}>${c.on?`<circle class="pulse" cx="${x}" cy="${y}" r="7" fill="${col}"/>`:''}<circle class="dotc" cx="${x}" cy="${y}" r="7" fill="${col}" stroke="#fff" stroke-width="3"/>${o.labels?`<text x="${+x+12}" y="${+y+5}" font-family="Hanken Grotesk,sans-serif" font-weight="800" font-size="15" fill="${o.lab}" stroke="${o.halo}" stroke-width="4" paint-order="stroke" ${k==='ph'?'text-anchor="end" dx="-24"':''}>${c.n}</text>`:''}${o.click?`<circle cx="${x}" cy="${y}" r="22" fill="transparent"/>`:''}</g>`}).join('');
+ return `<svg viewBox="0 0 600 480" ${o.click?'':'aria-hidden="true"'}><g class="waves">${waves}</g>${land}<path id="rt${o.id}" d="${route}" fill="none" stroke="${o.fly}" stroke-width="2.5" class="fly" stroke-linecap="round"/><g><path d="M-9 0 L9 0 M0 -2 L-5 -8 M0 2 L-5 8 M-8 0 L-11 -4 M-8 0 L-11 4" stroke="${o.plane}" stroke-width="3" stroke-linecap="round" fill="none"/><animateMotion dur="14s" repeatCount="indefinite" rotate="auto"><mpath href="#rt${o.id}"/></animateMotion></g>${pins}</svg>`};
+$('sea1').innerHTML=mapSVG({id:1,land:'#17606F',edge:'#2A7A88',wave:'rgba(143,211,200,.35)',waves:10,fly:'#FFC857',plane:'#FFC857',labels:0,lab:'#fff'});
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(RM)document.querySelectorAll('animateMotion').forEach(a=>a.remove());
+/* countries map */
+$('cmapbox').innerHTML=mapSVG({id:2,land:'#FFF4EC',edge:'#FFF4EC',wave:'rgba(143,211,200,.45)',waves:10,fly:'#FFC857',plane:'#FFC857',labels:1,lab:'#0B2A33',halo:'#FFF4EC',click:1});
+if(RM)document.querySelectorAll('animateMotion').forEach(a=>a.remove());
+const cinfo=k=>{const c=CT[k];document.querySelectorAll('#cmapbox .cpin').forEach(g=>g.classList.toggle('sel',g.dataset.k===k));
+ $('cinfo').innerHTML=`<span class="chip ${c.on?'no':'gr'} tagl">${c.on?'At launch':'Wave two'}</span><h3>${esc(c.n)}</h3><dl><dt>Card in</dt><dd>${esc(c.lang)}</dd><dt>Ambulance</dt><dd style="font-family:var(--d);font-stretch:125%;font-weight:900;font-size:28px;color:var(--coraltxt)">${esc(c.sos)}</dd><dt>Start in</dt><dd>${esc(c.city)}</dd></dl><p class="w"><b style="color:var(--ink)">Watch out for:</b> ${esc(c.w)}</p>`};
+$('cmapbox').addEventListener('click',e=>{const g=e.target.closest('.cpin');if(g)cinfo(g.dataset.k)});
+$('cmapbox').addEventListener('keydown',e=>{const g=e.target.closest('.cpin');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();cinfo(g.dataset.k)}});
+cinfo('th');
+
+/* interactive phone */
+const IC={home:'M4 11l8-7 8 7v9h-5v-6H9v6H4z',card:'M3 6h18v12H3zM7 10h6M7 14h10',scan:'M4 8V5h3M17 5h3v3M20 16v3h-3M7 19H4v-3M8 12h8',guide:'M4 5h7a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H4zM20 5h-5a2 2 0 0 0-2 2',sos:'M12 4v16M4 12h16'};
+const TT={home:'Where to eat?',map:'Eat near me',card:'My allergy card',scan:'Scan a label',guide:'Food guide',sos:'Emergency'};
+const GD=[['Pad thai','Avoid','Crushed peanuts on top, often a shared wok.'],['Mango sticky rice','Avoid','Cooked and topped with coconut milk.'],['Som tam','Ask first','Usually has peanuts. Ask for a clean mortar.'],['Khao pad','Ask first','Ask for a clean wok.'],['Khao man gai','Lower risk','Check the sauce and the oil.']];
+const phone=(el,onNav)=>{let cur='home',vi=0,scanSt=0,open=-1,tmr;
+ const toast=t=>{const x=el.querySelector('.toast');x.textContent=t;x.classList.add('on');clearTimeout(tmr);tmr=setTimeout(()=>x.classList.remove('on'),2600)};
+ const body=()=>{
+  if(cur==='home')return `<button class="ahero" data-go="map"><b>Find food near me</b><span>Scan the area and get your top 3, checked for nuts and coconut.</span><i>Open the map</i></button><div class="atiles"><button class="atile" data-go="card" style="background:#FF5A4E"><b>My allergy card</b>Hand it to staff</button><button class="atile" data-go="scan" style="background:#FFC857"><b>Scan a label</b>Checks packaging</button><button class="atile" data-go="guide" style="background:#8FD3C8"><b>Food guide</b>What to avoid</button><button class="atile" data-go="sos" style="background:#fff"><b>Emergency</b>Ambulance 1669</button></div>`;
+  if(cur==='map'){const v=VB[vi];return `<div class="vch">${VB.map((x,i)=>`<button data-v="${i}" class="${i===vi?'on':''}">${esc(x.n)}</button>`).join('')}</div><div class="mm"><svg viewBox="0 0 200 150" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%" aria-hidden="true"><path d="M-5 40 L205 55 M-5 100 L205 85 M50 -5 L70 155 M150 -5 L135 155" stroke="#fff" stroke-width="8" fill="none"/></svg>${v.t.map((t,j)=>`<span class="mpin" style="left:${t[3][0]}%;top:${20+t[3][1]}%"><svg width="26" height="32" viewBox="0 0 44 50" aria-hidden="true"><path d="M22 48s-16-14-16-27a16 16 0 0 1 32 0c0 13-16 27-16 27z" fill="${pc[t[1]]}" stroke="#0B2A33" stroke-width="2.5"/></svg><b style="width:26px;top:5px">${j+1}</b></span>`).join('')}<span class="mme" style="top:55%"></span></div>${v.w?`<div class="mwarn">${esc(v.w)}</div>`:''}${v.t.map((t,j)=>`<button class="spot" data-spot="${j}"><span class="k">${j+1}</span><b>${esc(t[0])}</b><span class="chip ${chipFor(t[1])}">${esc(t[1])}</span><small>${esc(t[2])}</small></button>`).join('')}`}
+  if(cur==='card')return `<div class="pcard"><span class="chip no" style="align-self:flex-start">Show this to staff</span><div class="thai" style="font-size:15px;font-weight:700;line-height:1.45">ฉันแพ้ถั่วลิสง ถั่วทุกชนิด และมะพร้าวอย่างรุนแรง อาจถึงแก่ชีวิตได้</div><div style="font-size:11px;color:var(--muted)">Severe allergy to peanuts, all nuts and coconut. It can kill me.</div></div><button class="bigb" data-act="speak">&#9654; Play out loud</button><button class="bigb t" data-act="buddy">Send to my travel buddy</button>`;
+  if(cur==='scan')return `<div class="cam"><div class="pack"><b style="font-size:11px">ขนมอบกรอบ</b><br>ส่วนผสม: แป้งสาลี น้ำตาล น้ำมันถั่วลิสง เกลือ<br><br>อาจมีส่วนผสมของ ถั่วเปลือกแข็ง</div>${scanSt===1?'<span class="scanl"></span>':''}</div>${scanSt===2?`<div class="pcard"><span class="chip no" style="align-self:flex-start">Avoid</span><b>Contains peanut oil</b><span style="font-size:11px;color:var(--muted)">May contain tree nuts. Coconut not found.</span></div><button class="bigb t" data-act="rescan">Scan another</button>`:`<button class="bigb" data-act="scan">${scanSt===1?'Reading the label…':'Scan this sample label'}</button>`}`;
+  if(cur==='guide')return GD.map(([d,r,n],i)=>`<button class="mini dsh" data-d="${i}"><span style="display:flex;justify-content:space-between;gap:6px"><span>${d}</span><span class="chip ${chipFor(r)}">${r}</span></span>${open===i?`<small>${n}</small>`:''}</button>`).join('');
+  if(cur==='sos')return `<button class="sosb" data-act="call">Call 1669<div style="font-weight:500;font-size:11px">Thailand ambulance</div></button><button class="mini" data-act="hosp"><span>Nearest hospital, 1.2km</span><span class="chip ok">Directions</span></button><button class="mini" data-act="pen"><span>Use your pen</span><span class="chip mb">Steps</span></button><button class="mini" data-act="speak"><span>Help phrase in Thai</span><span class="chip mb">&#9654; Play</span></button>`;
+ };
+ const tab=cur==='map'?'home':cur;
+ const draw=()=>{const t=cur==='map'?'home':cur;
+  el.innerHTML=`<div class="scr"><div class="ahd"><div class="r">${cur==='home'?'<span>NutPass</span>':`<button class="back" data-go="home">&#8249; Home</button>`}<span class="pill">Thailand &#9662;</span></div><div class="t">${TT[cur]}</div></div><div class="abody" style="overflow-y:auto">${body()}</div><div class="abar">${['home','card','scan','guide','sos'].map(k=>`<button data-go="${k}" class="${t===k?'on':''}" aria-label="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${IC[k]}"/></svg>${k==='sos'?'SOS':k[0].toUpperCase()+k.slice(1)}</button>`).join('')}</div><div class="toast" role="status"></div></div>`};
+ const go=k=>{cur=k;if(k!=='scan')scanSt=0;draw();onNav&&onNav(k)};
+ el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;el.parentElement.classList.add('used');
+  if(b.dataset.go)return go(b.dataset.go);
+  if(b.dataset.v){vi=+b.dataset.v;draw();return}
+  if(b.dataset.d){open=open===+b.dataset.d?-1:+b.dataset.d;draw();return}
+  if(b.dataset.spot){toast('In the app this opens the place, with reviews and what to ask.');return}
+  const a=b.dataset.act;
+  if(a==='scan'){scanSt=1;draw();setTimeout(()=>{if(cur==='scan'&&scanSt===1){scanSt=2;draw()}},1300)}
+  if(a==='rescan'){scanSt=0;draw()}
+  if(a==='speak'){try{const u=new SpeechSynthesisUtterance('ฉันแพ้ถั่วลิสง ถั่วทุกชนิด และมะพร้าวอย่างรุนแรง');u.lang='th-TH';u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u);toast('Playing in Thai. No sound? Your device may not have a Thai voice.')}catch(x){toast('In the app this reads your card out loud in Thai.')}}
+  if(a==='buddy')toast('In the app this sends your card and pen steps to a friend.');
+  if(a==='call')toast('Demo only. In the app this calls 1669.');
+  if(a==='hosp')toast('In the app this shows directions, and the address in Thai for a taxi.');
+  if(a==='pen')toast('1. Pen in thigh. 2. Hold for the time on your pen. 3. Call 1669.');
+ });
+ draw();return {go};
+};
+phone($('ph1'));
+
+/* app page tabs drive phone 2 */
+const TABS=[
+{k:'home',n:'Home',h:'Find food near me, from the first screen',p:'One big button opens the full-screen map. Pick a vibe, scan the area and get three places ranked for nut and coconut risk.'},
+{k:'card',n:'Card',h:'A card staff can actually read',p:'Large text in Thai, Vietnamese, Bahasa Indonesia or Malay. Play it out loud for noisy stalls, or send it to a travel buddy.'},
+{k:'scan',n:'Scan',h:'Scan any label, in any language',p:'Point your camera at a packet. NutPass reads the ingredients, translates them and checks for nuts, coconut and "may contain" warnings.'},
+{k:'guide',n:'Guide',h:'Know your dishes before you order',p:'Common dishes for each country, how often they contain nuts or coconut, and what to ask the cook. Tap a dish to see why.'},
+{k:'sos',n:'SOS',h:'Help when every second counts',p:'The local ambulance number, the nearest hospital, step-by-step pen instructions and a help phrase read out loud.'}
+];
+const tl=$('tl'),tp=$('tp');
+tl.innerHTML=TABS.map((t,i)=>`<button role="tab" id="tab${i}" aria-selected="${i===0}" aria-controls="tp" tabindex="${i===0?0:-1}" data-i="${i}">${t.n}</button>`).join('');
+const sel=i=>{const t=TABS[i];[...tl.children].forEach((b,j)=>{b.setAttribute('aria-selected',j===i);b.tabIndex=j===i?0:-1});tp.setAttribute('aria-labelledby','tab'+i);tp.innerHTML=`<div class="panel"><h3>${esc(t.h)}</h3><p>${esc(t.p)}</p><a class="btn c" href="#join" style="margin-top:26px">Get early access</a></div>`};
+const ph2=phone($('ph2'),k=>{const i=TABS.findIndex(t=>t.k===(k==='map'?'home':k));if(i>=0)sel(i)});
+const show=i=>{sel(i);ph2.go(TABS[i].k)};
+tl.addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(+b.dataset.i)});
+tl.addEventListener('keydown',e=>{const c=[...tl.children].findIndex(b=>b.getAttribute('aria-selected')==='true');let n=null;if(e.key==='ArrowRight')n=(c+1)%TABS.length;if(e.key==='ArrowLeft')n=(c-1+TABS.length)%TABS.length;if(n!==null){e.preventDefault();show(n);tl.children[n].focus()}});
+sel(0);
+
+const yes='<svg width="22" height="22" viewBox="0 0 24 24" role="img" aria-label="Yes"><circle cx="12" cy="12" r="11" fill="#FF5A4E"/><path d="M7 12.5l3.2 3L17 9" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>';
+const no='<svg width="22" height="22" viewBox="0 0 24 24" role="img" aria-label="No"><circle cx="12" cy="12" r="11" fill="#EDE6DF"/><path d="M8 8l8 8M16 8l-8 8" stroke="#6F655D" stroke-width="2.2" stroke-linecap="round"/></svg>';
+const rows=[['Your top 3 places nearby, by vibe',1,0,0],['Cards checked by native speakers',1,0,0],['Reads food labels for nuts and coconut',1,0,0],['Country food guides',1,0,0],['Ambulance number and pen steps',1,0,0],['Works offline',1,1,1]];
+$('cmp').innerHTML=`<div class="r h"><span>What you get</span><span class="us c">NutPass</span><span class="c">Translation app</span><span class="c">Printed card</span></div>`+rows.map(([t,a,b,c])=>`<div class="r"><span>${t}</span><span class="us">${a?yes:no}</span><span class="c">${b?yes:no}</span><span class="c">${c?yes:no}</span></div>`).join('');
+
+/* countries */
+const ct=[['Thailand','TH','Thai',1,'#0F4C5C',-8],['Vietnam','VN','Vietnamese',1,'#C7362B',6],['Indonesia','ID','Bahasa Indonesia',1,'#0F4C5C',-4],['Malaysia','MY','Malay',1,'#C7362B',9],['Laos','LA','Lao',0,'#8A9BA0',-6],['Cambodia','KH','Khmer',0,'#8A9BA0',5],['Philippines','PH','Filipino',0,'#8A9BA0',-10]];
+const stamp=(c,code,on,col,r)=>`<svg viewBox="0 0 150 150" aria-hidden="true" style="transform:rotate(${r}deg)"><defs><path id="arc${code}" d="M75 75 m-52 0 a52 52 0 1 1 104 0 a52 52 0 1 1 -104 0"/></defs><circle cx="75" cy="75" r="68" fill="none" stroke="${col}" stroke-width="4" ${on?'':'stroke-dasharray="6 6"'}/><circle cx="75" cy="75" r="40" fill="none" stroke="${col}" stroke-width="2"/><text font-family="Hanken Grotesk,sans-serif" font-weight="800" font-size="12.5" letter-spacing="2" fill="${col}"><textPath href="#arc${code}" startOffset="2%">${c.toUpperCase()} · ${on?'AT LAUNCH':'WAVE TWO'} ·</textPath></text><text x="75" y="86" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="900" font-size="32" fill="${col}">${code}</text></svg>`;
+$('ctry').innerHTML=ct.map(([c,code,l,on,col,r])=>`<div class="st">${stamp(c,code,on,col,r)}<b>${c}</b><span>Card in ${l}</span><span class="chip ${on?'ok':'mb'}">${on?'At launch':'Wave two'}</span></div>`).join('');
+const ds=[['Pad thai','Avoid','Crushed peanuts on top, often a shared wok.'],['Massaman and green curry','Avoid','Coconut milk base. Massaman often has peanuts too.'],['Satay','Avoid','Peanut dipping sauce, sometimes in the marinade.'],['Som tam (papaya salad)','Ask first','Usually has peanuts but can be made without. Ask for a clean mortar.'],['Khao man gai (chicken rice)','Lower risk','Ask about the sauce and the frying oil.']];
+$('dishes').innerHTML=ds.map(([d,r,n])=>`<div class="dish"><strong>${d}</strong><span class="chip ${chipFor(r)}">${r}</span><small>${n}</small></div>`).join('');
+const ns=[['Thailand','1669'],['Vietnam','115'],['Indonesia','118'],['Malaysia','999'],['Laos','1195'],['Cambodia','119'],['Philippines','911']];
+$('nums').innerHTML=ns.map(([c,n])=>`<div class="num"><span>${c}</span><strong>${n}</strong></div>`).join('');
+
+/* faq */
+const fq=[['When does the app launch?','We are building it now and testing it on the road in Southeast Asia. Join the waitlist and you will be the first to know.'],['What are vibes?','Six moods for your meal: Play it safe, Local but careful, Street food adventure, Treat myself, Quick and cheap, and Breakfast and coffee. Each gives you a different top 3.'],['Will NutPass tell me a place is safe?','No, and on purpose. We use three labels, Avoid, Ask first and Lower risk, and never say safe or nut-free. It is a guide, not a guarantee. Always show your card and check with staff.'],['Does it work without internet?','Your card, food guides and emergency info work with no signal. The map and the label scanner need a connection.'],['Who checks the translations?','Every card is written and checked with native speakers in each country before launch.'],['Do you work with allergy charities?','Yes, that is where we are starting. Charities can partner with us for free to help check our guides and share NutPass with their members.'],['Is this medical advice?','No. NutPass helps you communicate and plan. Always carry your prescribed medication and follow your doctor\'s advice.']];
+$('faqs').innerHTML=fq.map(([q,a])=>`<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('');
+
+/* card maker */
+const L={
+th:{n:'Thai',c:'Thailand',h:'ฉันแพ้อาหารเหล่านี้อย่างรุนแรง:',a:{p:'ถั่วลิสง',t:'ถั่วเปลือกแข็ง (เม็ดมะม่วงหิมพานต์ อัลมอนด์ ฯลฯ)',c:'มะพร้าว และกะทิ'},d:'แม้เพียงเล็กน้อย หรืออาหารที่ทอดด้วยน้ำมันเหล่านี้ ก็อาจทำให้ฉันเสียชีวิตได้',k:'กรุณาอย่าใส่สิ่งเหล่านี้ และใช้กระทะและน้ำมันที่สะอาด',ty:'ขอบคุณมาก',cls:'lang-th'},
+vi:{n:'Vietnamese',c:'Vietnam',h:'Tôi bị dị ứng thực phẩm rất nặng với:',a:{p:'Đậu phộng',t:'Các loại hạt (hạt điều, hạnh nhân...)',c:'Dừa và nước cốt dừa'},d:'Chỉ một chút, hoặc món chiên bằng dầu của chúng, cũng có thể làm tôi tử vong.',k:'Xin đừng cho những thứ này vào món ăn, và hãy dùng chảo và dầu sạch.',ty:'Cảm ơn bạn!'},
+id:{n:'Bahasa Indonesia',c:'Indonesia',h:'Saya punya alergi makanan yang parah terhadap:',a:{p:'Kacang tanah',t:'Kacang-kacangan (mete, almond, dll.)',c:'Kelapa dan santan'},d:'Sedikit saja, atau makanan yang digoreng dengan minyaknya, bisa membunuh saya.',k:'Tolong jangan gunakan bahan ini, dan pakai wajan serta minyak yang bersih.',ty:'Terima kasih!'},
+ms:{n:'Malay',c:'Malaysia',h:'Saya mempunyai alahan makanan yang teruk terhadap:',a:{p:'Kacang tanah',t:'Kekacang (gajus, badam, dll.)',c:'Kelapa dan santan'},d:'Walaupun sedikit, atau makanan yang digoreng dengan minyaknya, boleh membawa maut kepada saya.',k:'Tolong jangan gunakan bahan ini, dan gunakan kuali serta minyak yang bersih.',ty:'Terima kasih!'},
+zh:{n:'Chinese (Simplified)',c:'Malaysia',h:'我对以下食物有严重过敏：',a:{p:'花生',t:'坚果（腰果、杏仁等）',c:'椰子和椰浆'},d:'即使一点点，或用这些油炸过的食物，都可能致命。',k:'请不要放这些食材，并使用干净的锅和油。',ty:'谢谢！'},
+fil:{n:'Filipino',c:'Philippines, wave two',h:'Mayroon akong malubhang allergy sa pagkain:',a:{p:'Mani',t:'Mga nuts (kasoy, almendras, atbp.)',c:'Niyog at gata'},d:'Kahit kaunti lang, o pagkaing piniprito sa mantika nito, ay maaaring ikamatay ko.',k:'Pakiusap, huwag itong ilagay sa pagkain ko, at gumamit ng malinis na kawali at mantika.',ty:'Salamat po!'}
+};
+const EN={h:'I have a severe food allergy to:',a:{p:'Peanuts',t:'Tree nuts (cashew, almond, etc.)',c:'Coconut and coconut milk'},d:'Even a tiny amount, or food fried in their oil, can kill me.',k:'Please leave these out, and use a clean pan and clean oil.'};
+const AL=[['p','Peanuts'],['t','Tree nuts'],['c','Coconut']];
+const lang=$('lang'),alg=$('alg'),who=$('who'),ac=$('acard'),cm=$('cardmsg');
+lang.innerHTML=Object.entries(L).map(([k,v])=>`<option value="${k}">${esc(v.n)} (${esc(v.c)})</option>`).join('');
+alg.innerHTML=AL.map(([k,n])=>`<label class="opt"><input type="checkbox" value="${k}" checked>${n}</label>`).join('');
+const pick=()=>[...alg.querySelectorAll('input:checked')].map(i=>i.value);
+const cardHTML=(l,sel,name)=>`<div class="bar"><span>Allergy pass</span><span>${name?esc(name):''}</span></div><div class="in"><p class="local ${l.cls||''}">${esc(l.h)}</p><ul class="${l.cls||''}">${sel.map(k=>`<li>&#9888; ${esc(l.a[k])}</li>`).join('')}</ul><p class="local ${l.cls||''}" style="font-size:19px;font-weight:500">${esc(l.d)}<br>${esc(l.k)}<br>${esc(l.ty)}</p><p class="en">${esc(EN.h)} ${sel.map(k=>EN.a[k]).join(', ')}. ${esc(EN.d)} ${esc(EN.k)}</p></div>`;
+const render=()=>{const sel=pick();ac.innerHTML=sel.length?cardHTML(L[lang.value],sel,who.value.trim()):'<div class="in"><p class="local">Pick at least one allergy.</p></div>'};
+[lang,alg,who].forEach(e=>e.addEventListener('input',render));render();
+const txt=()=>{const l=L[lang.value],sel=pick(),n=who.value.trim();return [n,l.h,...sel.map(k=>'- '+l.a[k]),l.d,l.k,l.ty,'',EN.h,...sel.map(k=>'- '+EN.a[k]),EN.d,EN.k].filter(x=>x!=='').join('\n')};
+$('cp').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(txt());cm.textContent='Copied. Paste it into your notes.'}catch(e){cm.textContent='Copy was blocked here. Select the card text and copy it instead.'}});
+let dlns=null;
+if(window.claude&&claude.use)claude.use('downloads').then(d=>{dlns=d}).catch(()=>{});
+$('dl').addEventListener('click',async()=>{const sel=pick();if(!sel.length){cm.textContent='Pick at least one allergy first.';return}
+ if(!dlns){cm.textContent='Downloads aren\'t available in this view. They will work on the live website.';return}
+ const l=L[lang.value],n=who.value.trim(),card=`<div class="c">${cardHTML(l,sel,n)}</div>`;
+ const doc=`<!DOCTYPE html><html><head><meta charset="utf-8"><title>Allergy card - ${esc(l.n)}</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@500;800&family=Noto+Sans+Thai:wght@500;700&display=swap"><style>body{font-family:'Hanken Grotesk',sans-serif;color:#0B2A33;margin:24px}.c{width:120mm;border:3px solid #FF5A4E;border-radius:14px;overflow:hidden;margin:0 0 16px;page-break-inside:avoid}.bar{background:#FF5A4E;color:#fff;font-weight:800;padding:8px 14px;display:flex;justify-content:space-between}.in{padding:14px}.local{font-size:16px;font-weight:700;line-height:1.45;margin:8px 0}ul{margin:0;padding:0;list-style:none}li{font-size:16px;font-weight:800;color:#C7362B}.en{border-top:1px dashed #ccc;padding-top:8px;font-size:12px}.lang-th{font-family:'Noto Sans Thai',sans-serif}.hint{font-size:13px;color:#555}@media print{.hint{display:none}}</style></head><body><p class="hint">Print this page, cut out the card and keep it in your wallet. Draft translation, not yet checked by a native speaker.</p>${card}${card}<script>setTimeout(()=>window.print(),600)<\/script></body></html>`;
+ try{await dlns.save({filename:`allergy-card-${lang.value}.html`,data:new Blob([doc],{type:'text/html'})});cm.textContent='Saved. Open the file and it will ask to print.'}catch(e){cm.textContent='The download was cancelled or blocked.'}});
+
+const f=$('f'),d=$('done');
+f.addEventListener('submit',e=>{e.preventDefault();d.textContent='Thanks! This is a demo, so nothing was saved yet.';f.reset()});
+go();
+}
+</script>
+</body>
+</html>

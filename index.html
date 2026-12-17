@@ -14,6 +14,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="robots" content="noindex,nofollow">
+<script src="gate.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700;800&family=Caveat:wght@600&family=Noto+Sans+Thai:wght@500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="vendor/leaflet.css">
@@ -277,7 +278,7 @@ const COUNTRIES={
 };
 
 // ================= settings and state =================
-const cfg=ls.get('cfg',{gkey:'',limit:25});
+const cfg=Object.assign({gkey:'',limit:25,akey:'',plimit:20},ls.get('cfg',{}));
 const usage=ls.get('usage',{day:'',scans:0,month:'',mscans:0});
 let notes=ls.get('notes',{});
 const st={tab:'home',mode:'find',phase:'idle',vibe:'safe',rad:600,fil:'all',sel:null,from:null,top:[],steps:[],me:null,center:null,places:[],lastScan:[],err:'',country:ls.get('country','th'),cardLang:'local',scanned:false,demo:0,page:'setup'};
@@ -620,27 +621,73 @@ const LABELS=[
  {fill:C.avoid,level:'CONTAINS NUTS',head:'Do not eat',prod:'Chilli paste in oil (น้ำพริกเผา)',r:['Label lists ถั่วลิสง (peanut) as the 4th ingredient.','Also lists น้ำมันถั่วลิสง (peanut oil).'],next:'Many chilli pastes in Thailand contain peanut. Avoid this one.'},
  {fill:C.ask,level:'MAY CONTAIN',head:'Ask before eating',prod:'Rice crackers (ข้าวเกรียบ)',r:['No nuts in the ingredients list.','"อาจมีถั่วลิสง" means "may contain peanut": made on shared equipment.'],next:'With anaphylaxis, treat "may contain" as a no unless you are sure.'},
  {fill:C.low,level:'NO NUTS FOUND ON LABEL',head:'Label looks clear',prod:'Plain rice noodles (เส้นหมี่)',r:['Ingredients: rice flour, water, salt.','No peanut, tree nut or coconut words, and no "may contain" warning.'],next:'This only covers the label. Cooking can still add nuts, so show your card.'}];
+// ================= live photo reading (Claude) =================
+// The key is pasted in Setup and stays on this phone. Rough guide only: never says safe.
+const RS={type:'object',additionalProperties:false,required:['readable','product','verdict','findings','advice','dishes'],properties:{
+ readable:{type:'boolean'},product:{type:'string'},
+ verdict:{type:'string',enum:['contains','may_contain','none_found','unclear']},
+ findings:{type:'array',items:{type:'string'}},advice:{type:'string'},
+ dishes:{type:'array',items:{type:'object',additionalProperties:false,required:['name','local','band','why'],properties:{name:{type:'string'},local:{type:'string'},band:{type:'string',enum:['avoid','ask','lower']},why:{type:'string'}}}}}};
+function readPrompt(mode){const co=COUNTRIES[st.country];const extra=st.country==='id'&&ls.get('kemiri',false)?' The traveller also avoids candlenut (kemiri).':'';
+ return `You help a traveller in ${co.name} with a severe peanut, tree nut and coconut allergy.${extra} Read the photo and reply in plain, short English.
+${mode==='menu'?`This is a MENU. List every dish you can read (up to 40). For each: name = short English name, local = the name as written, band = "avoid" if it usually contains peanut, tree nuts, coconut or their oils/milk/sauces in this country, "ask" if it sometimes does or you are unsure, "lower" only if it does not usually contain them. why = one short sentence naming the likely nut or coconut ingredient, or what to ask. Set verdict to "unclear" and findings to []. Product = the restaurant or menu title if visible, else "Menu".`:`This is a FOOD LABEL or packet. Product = the product name in English (and local name if shown). Read the ingredients and any warning lines. verdict: "contains" if any peanut, tree nut, coconut or derived ingredient (oil, milk, flour, butter, paste) is listed; "may_contain" if only a "may contain" or shared-equipment warning mentions them; "none_found" if you can read the whole ingredients list and none appear; "unclear" if the list is cut off, blurry or not visible. findings = up to 4 short lines quoting the exact words you found (local script plus English meaning). dishes = [].`}
+advice = one short sentence on what to do next. Be cautious: if in doubt, choose the more careful answer. Never use the words "safe" or "nut-free". If you cannot read the photo at all, set readable to false.`}
+function shrink(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file);const im=new Image();
+ im.onload=()=>{const k=Math.min(1,1600/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.85).split(',')[1])};
+ im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('img'))};im.src=u})}
+async function readPhoto(file){const mode=st.smode==='menu'?'menu':'label';
+ const t=today();if(pu.day!==t){pu.day=t;pu.n=0}
+ if(pu.n>=cfg.plimit){toast(`Daily limit of ${cfg.plimit} photos reached. You can raise it in Setup.`);return}
+ st.reading=true;st.live=null;st.scanned=true;render();
+ try{const b64=await shrink(file);
+  const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':cfg.akey,'anthropic-version':'2026-10-21','anthropic-dangerous-direct-browser-access':'true'},
+   body:JSON.stringify({model:'claude-opus-5-5',max_tokens:8000,output_config:{effort:'low',format:{type:'json_schema',schema:RS}},
+    messages:[{role:'user',content:[{type:'image',source:{type:'base64',media_type:'image/jpeg',data:b64}},{type:'text',text:readPrompt(mode)}]}]})});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(r.status===401?'Claude did not accept your key. Check it in Setup.':r.status===429||r.status===529?'Claude is busy. Try again in a minute.':(j.error?.message||'Could not read the photo.'));
+  if(j.stop_reason==='refusal')throw new Error('Could not read this photo. Try another.');
+  const txt=(j.content||[]).filter(c=>c.type==='text').map(c=>c.text).join('');
+  pu.n++;ls.set('pu',pu);st.live={mode,...JSON.parse(txt)};
+ }catch(e){st.scanned=false;toast(e.message==='img'?'Could not open that photo.':e instanceof SyntaxError?'Could not read the photo. Try again.':e.message||'No signal. Try again.')}
+ st.reading=false;render()}
+const pu=ls.get('pu',{day:'',n:0});
+const LV={contains:[C.avoid,'CONTAINS NUTS OR COCONUT','Do not eat'],may_contain:[C.ask,'MAY CONTAIN','Ask before eating'],none_found:[C.low,'NO NUTS FOUND ON LABEL','Nothing found, still check'],unclear:[C.none,'COULD NOT READ IT ALL','Treat it as a no']};
+const ROUGH=`<div class="err" style="border-color:#FFC857"><strong>Rough guide only.</strong> It can misread labels and menus, and recipes change. It never means a food is safe. Always check with staff and show your card.</div>`;
+function liveView(){const L=st.live;
+ if(st.reading)return `<div class="viewer">Reading your photo…</div><span class="small">This takes about 10 to 20 seconds.</span>`;
+ if(!L.readable)return `${ROUGH}<div class="res" style="background:${C.none}"><span>COULD NOT READ THE PHOTO</span><strong>Try again</strong></div><div class="sum">Get closer, hold steady and make sure the words are in focus.</div><div class="btns"><button class="ghost" id="rescan">Scan again</button></div>`;
+ if(L.mode==='menu'){const D=(L.dishes||[]).slice().sort((a,b)=>({avoid:0,ask:1,lower:2}[a.band])-({avoid:0,ask:1,lower:2}[b.band]));
+  return `${ROUGH}<div class="sum">${esc(L.product||'Menu')}: ${D.length} dishes read. <strong>${D.filter(d=>d.band==='avoid').length}</strong> usually contain nuts or coconut.</div>
+${D.map(d=>`<div class="dish"><div class="row"><span><strong style="font-size:16px;display:block">${esc(d.name)}</strong>${d.local&&d.local!==d.name?`<span class="loc">${esc(d.local)}</span>`:''}</span><span class="risk" style="background:${C[d.band==='lower'?'low':d.band]}">${d.band==='avoid'?'Avoid':d.band==='ask'?'Ask first':'Lower risk, still ask'}</span></div><span style="font-size:14px">${esc(d.why)}</span></div>`).join('')}
+${L.advice?`<div class="sum">${esc(L.advice)}</div>`:''}<div class="btns"><button class="ghost" id="rescan">Scan again</button><button class="ghost" data-tab="card">Show my card</button></div>`}
+ const v=LV[L.verdict]||LV.unclear;
+ return `${ROUGH}<div class="res" style="background:${v[0]}"><span>${v[1]}</span><strong>${v[2]}</strong></div>
+<div class="card"><strong>${esc(L.product||'This label')}</strong>${(L.findings||[]).map(x=>`<div class="step"><span style="flex:none;width:8px;height:8px;margin-top:8px;border-radius:50%;background:#0F4C5C"></span><span>${esc(x)}</span></div>`).join('')}</div>
+${L.advice?`<div class="sum">${esc(L.advice)}</div>`:''}${L.verdict==='none_found'?`<span class="small">This only covers the label. Cooking and shared equipment can still add nuts.</span>`:''}
+<div class="btns"><button class="ghost" id="rescan">Scan again</button><button class="ghost" data-tab="card">Show my card</button></div>`}
 function menuView(){const co=COUNTRIES[st.country];
   return `<div class="err" style="border-color:#FFC857"><strong>Translation aid only.</strong> This reads the menu and flags dishes that usually contain nuts or coconut. It can be wrong, and kitchens change recipes. Always ask staff and show your card.</div>
 <div class="sum">Example menu, ${esc(co.name)}: ${co.dishes.length} dishes read. <strong>${co.dishes.filter(d=>d[2]==='avoid').length}</strong> usually contain nuts or coconut.</div>
 ${co.dishes.slice().sort((a,b)=>({avoid:0,ask:1,low:2}[a[2]])-({avoid:0,ask:1,low:2}[b[2]])).map(d=>`<div class="dish"><div class="row"><span><strong style="font-size:16px;display:block">${esc(d[0])}</strong>${d[1]!==d[0]?`<span class="loc">${esc(d[1])}</span>`:''}</span><span class="risk" style="background:${C[d[2]]}">${d[2]==='avoid'?'Avoid':d[2]==='ask'?'Ask first':'Lower risk, still ask'}</span></div><span style="font-size:14px">${esc(d[3])}</span></div>`).join('')}
 <div class="btns"><button class="ghost" id="rescan">Scan again</button><button class="ghost" data-tab="card">Show my card</button></div>
-<span class="small">Example result. Live menu reading comes after the trial, and will never say a dish is safe.</span>`}
+<span class="small">Example result${cfg.akey?'':'. Add your Claude key in Setup to read your own menus'}. It will never say a dish is safe.</span>`}
 function scanLabelView(){
   const seg=`<div class="lang"><button data-smode="label" class="${st.smode!=='menu'?'on':''}">Label</button><button data-smode="menu" class="${st.smode==='menu'?'on':''}">Menu</button></div>`;
+  if(st.scanned&&(st.reading||st.live))return seg+liveView();
   if(st.scanned&&st.smode==='menu')return seg+menuView();
   return seg+scanLabelInner()}
 function scanLabelInner(){
   if(!st.scanned)return `<div class="viewer"><i style="left:40px;top:40px;border-right:0;border-bottom:0;border-radius:6px 0 0 0"></i><i style="right:40px;top:40px;border-left:0;border-bottom:0;border-radius:0 6px 0 0"></i><i style="left:40px;bottom:40px;border-right:0;border-top:0;border-radius:0 0 0 6px"></i><i style="right:40px;bottom:40px;border-left:0;border-top:0;border-radius:0 0 6px 0"></i>${st.smode==='menu'?'Point at the menu':'Point at the ingredients list'}</div>
 <label class="big" style="cursor:pointer">Take photo<input type="file" accept="image/*" capture="environment" id="photo" hidden></label>
+${cfg.akey?`<label class="ghost" style="flex:none;cursor:pointer;display:flex;align-items:center;justify-content:center">Choose a saved photo<input type="file" accept="image/*" id="photo2" hidden></label>`:''}
 <button class="ghost" id="example" style="flex:none">See an example result</button>
-<div class="warn"><strong>Trial note:</strong> reading your own photos switches on after the trial, when we add our server. For now, photos show an example result.</div>`;
+${cfg.akey?`<span class="small">Reads your real photo. A rough guide only, never a promise that food is safe.</span>`:`<button class="warn" data-go="setup" style="text-align:left"><strong>Showing examples.</strong> Add your Claude key in Setup to read your own photos. <strong style="color:#0F4C5C">Set it up</strong></button>`}`;
   const r=LABELS[st.demo%LABELS.length];
   return `<div class="res" style="background:${r.fill}"><span>${r.level}</span><strong>${r.head}</strong></div>
 <div class="card"><strong>${esc(r.prod)}</strong>${r.r.map(x=>`<div class="step"><span style="flex:none;width:8px;height:8px;margin-top:8px;border-radius:50%;background:#0F4C5C"></span><span>${esc(x)}</span></div>`).join('')}</div>
 <div class="sum">${esc(r.next)}</div>
 <div class="btns"><button class="ghost" id="nextEx">Another example</button><button class="ghost" id="rescan">Scan again</button></div>
-<span class="small">Example result. Live photo reading comes after the trial.</span>`}
+<span class="small">Example result${cfg.akey?'':'. Add your Claude key in Setup to read your own photos'}.</span>`}
 function guideView(){const co=COUNTRIES[st.country];
   return `<div class="intro"><strong>${esc(co.name)} at a glance</strong><span>${esc(co.intro)}</span></div>
 <div class="card" style="gap:4px"><span class="lbl">Words to look for</span><span style="font-family:'Noto Sans Thai','Hanken Grotesk',sans-serif;font-size:14.5px">${esc(co.words)}</span></div>
@@ -700,10 +747,14 @@ function setupView(){const g=!!cfg.gkey;const m=usage.month===today().slice(0,7)
 <div class="card"><h2><span class="num ${g?'ok':''}">${g?'✓':'1'}</span>Google key${g?'':' · about 10 min'}</h2>
 ${g?'<span class="small">Live places are on.</span>':`<ol><li>Go to <a class="lnk" href="https://console.cloud.google.com/google/maps-apis/start" target="_blank" rel="noopener">Google Maps Platform</a> and sign in with your own Google account.</li><li>Create a project called NutPass and add a card.</li><li>Turn on <strong>Maps JavaScript API</strong> and <strong>Places API (New)</strong>.</li><li>Create an API key. Under "Website restrictions" add <strong>${esc(location.host||'this site')}/*</strong>.</li><li>Paste the key below and tap Save.</li></ol>`}
 <input id="gkey" placeholder="Paste Google key" value="${esc(cfg.gkey)}" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
-<div class="card"><h2><span class="num">2</span>Put it on your home screen</h2><ol><li><strong>iPhone:</strong> in Safari, tap Share, then "Add to Home Screen".</li><li><strong>Android:</strong> in Chrome, tap ⋮, then "Add to Home screen".</li><li>Allow location when asked.</li></ol></div>
+<div class="card"><h2><span class="num ${cfg.akey?'ok':''}">${cfg.akey?'✓':'2'}</span>Claude key, for reading photos${cfg.akey?'':' · about 5 min'}</h2>
+${cfg.akey?`<span class="small">Label and menu photos are read for real. ${pu.day===today()?pu.n:0} of ${cfg.plimit} used today.</span>`:`<ol><li>Go to <a class="lnk" href="https://platform.claude.com/" target="_blank" rel="noopener">the Claude Console</a> and sign in. This is separate from your normal Claude account.</li><li>Under Billing, add $10 of credit.</li><li>Under Limits, set a monthly spend limit of $10.</li><li>Under API keys, create a key called NutPass.</li><li>Paste it below and tap Save. Each photo costs about 2p to 5p.</li></ol>`}
+<input id="akey" placeholder="Paste Claude key" value="${esc(cfg.akey)}" autocomplete="off" autocapitalize="off" spellcheck="false">
+<span class="small">Photos per day</span><input id="plimit" type="number" min="1" max="200" inputmode="numeric" value="${cfg.plimit}"></div>
+<div class="card"><h2><span class="num">3</span>Put it on your home screen</h2><ol><li><strong>iPhone:</strong> in Safari, tap Share, then "Add to Home Screen".</li><li><strong>Android:</strong> in Chrome, tap ⋮, then "Add to Home screen".</li><li>Allow location when asked.</li></ol></div>
 <div class="card"><h2><span class="num">£</span>Spending guard</h2><span class="small">Stops scans after this many a day. About 250 scans a month are free, then about 12p each. In Google Cloud, also set a budget alert of £20.</span><input id="limit" type="number" min="1" max="200" inputmode="numeric" value="${cfg.limit}"></div>
 <button class="big" id="save">Save</button>
-<span class="small">Your key stays on this phone only, never in the app's code. Tripadvisor is added after the trial if it's worth it.</span>`}
+<span class="small">Your keys stay on this phone only, never in the app's code. Never share them in a chat or email. Tripadvisor is added after the trial if it's worth it.</span>`}
 
 // ================= community (prototype) =================
 // Prototype: a pretend server that lives on this phone. Nothing is sent anywhere and no email goes out.
@@ -1018,7 +1069,7 @@ document.addEventListener('click',async e=>{if(e.target.id==='modal'){closeM();r
   if(d.thm){ls.set('thMale',d.thm==='1');render();return}
   if(d.kemiri){ls.set('kemiri',!ls.get('kemiri',false));render();return}
   if(d.say){speak([cardLines()[+d.say]],cardLang());return}
-  if(d.smode){st.smode=d.smode;st.scanned=false;render();return}
+  if(d.smode){if(st.reading)return;st.smode=d.smode;st.scanned=false;st.live=null;render();return}
   switch(b.id){
     case 'go':startScan();break;
     case 'back':st.sel=null;render();break;
@@ -1027,7 +1078,7 @@ document.addEventListener('click',async e=>{if(e.target.id==='modal'){closeM();r
     case 'gear':st.tab='more';render();break;
     case 'closeMap':st.tab='home';st.sel=null;render();break;
     case 'scanHere':$('scanHere').hidden=true;startScan(MAP.center());break;
-    case 'example':st.scanned=true;render();break;
+    case 'example':st.live=null;st.scanned=true;render();break;
     case 'hosp':findHospital();break;
     case 'sayAll':speak(cardLines().slice(1),cardLang());break;
     case 'saySos':{const s=COUNTRIES[st.country].sos;speak([st.country==='th'?thWords(s.phrase):s.phrase],VOICE[st.country]);break}
@@ -1038,14 +1089,16 @@ document.addEventListener('click',async e=>{if(e.target.id==='modal'){closeM();r
       try{await navigator.clipboard.writeText(txt);toast('Copied.')}catch{toast('Could not share on this phone.')}break}
     case 'saved':st.tab='saved';render();break;
     case 'nextEx':st.demo++;render();break;
-    case 'rescan':st.scanned=false;render();break;
-    case 'save':{const had=cfg.gkey;cfg.gkey=$('gkey').value.trim();cfg.limit=Math.max(1,Math.min(200,+$('limit').value||25));ls.set('cfg',cfg);
+    case 'rescan':st.scanned=false;st.live=null;render();break;
+    case 'save':{const had=cfg.gkey;cfg.gkey=$('gkey').value.trim();cfg.akey=$('akey').value.trim();cfg.plimit=Math.max(1,Math.min(200,+$('plimit').value||20));cfg.limit=Math.max(1,Math.min(200,+$('limit').value||25));ls.set('cfg',cfg);
       if(cfg.gkey!==had){toast('Saved. Loading…');setTimeout(()=>location.reload(),600)}else{toast('Saved.');render()}break}
     case 'copyNotes':{const txt='NutPass trial notes\n'+Object.values(notes).map(n=>`${n.d} | ${n.name} | ${n.v==='ok'?'ate fine':n.v==='bad'?'REACTION':'note'} | ${n.t||''} | ${(+n.lat).toFixed(5)},${(+n.lng).toFixed(5)}`).join('\n');
       try{await navigator.clipboard.writeText(txt);toast('Copied. Paste it into our chat.')}catch{toast('Could not copy on this phone.')}break}
   }
 });
-document.addEventListener('change',e=>{if(e.target.id==='photo'){st.scanned=true;st.demo++;render();toast('Example result: live photo reading comes after the trial.')}});
+document.addEventListener('change',e=>{const id=e.target.id;if(id!=='photo'&&id!=='photo2')return;const f=e.target.files?.[0];if(!f)return;
+  if(cfg.akey){readPhoto(f);return}
+  st.live=null;st.scanned=true;st.demo++;render();toast('Example result. Add your Claude key in Setup to read your own photos.')});
 const sel=$('country');sel.innerHTML=Object.entries(COUNTRIES).map(([k,c])=>`<option value="${k}">${c.name}</option>`).join('');sel.value=st.country;
 sel.addEventListener('change',()=>{st.country=sel.value;ls.set('country',st.country);st.cardLang='local';render()});
 
