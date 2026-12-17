@@ -14,6 +14,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="robots" content="noindex,nofollow">
+<script src="gate.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700;800&family=Caveat:wght@600&family=Noto+Sans+Thai:wght@500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="vendor/leaflet.css">
@@ -52,6 +53,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .mseg button.on{background:var(--mango);color:var(--ink)}
 .sample{position:absolute;left:50%;transform:translateX(-50%);z-index:640;border:0;border-radius:999px;background:var(--ink);color:#fff;font-size:12px;font-weight:700;padding:6px 12px;white-space:nowrap;box-shadow:0 4px 12px rgba(11,42,51,.25)}
 .sample b{color:var(--mango)}
+.dishf{display:flex;gap:6px}.dishf input{flex:1;font:inherit;font-size:16px;padding:12px 14px;border-radius:14px;border:1.5px solid #E6DCD3;background:#fff}.dishf button{font:inherit;font-weight:800;border:0;border-radius:14px;padding:0 18px;background:#FFC857;color:#0B2A33}
 .vrow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 .vchip{display:flex;align-items:center;gap:7px;min-height:48px;padding:4px 8px;border-radius:14px;border:2px solid var(--line);background:#fff;font-size:13.5px;font-weight:800;text-align:left;line-height:1.15}
 .vchip.on{border-color:var(--teal);background:var(--teal);color:#fff}
@@ -84,6 +86,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .handle span{width:48px;height:6px;border-radius:3px;background:#CFC3B8}
 @media(prefers-reduced-motion:reduce){.sheet{transition:none}}
 .sc{overflow-y:auto;padding:4px 16px 16px;display:flex;flex-direction:column;gap:11px}
+.sc>*{flex-shrink:0}
 .lbl{font-size:13px;font-weight:800;color:var(--muted)}
 .pick{display:flex;flex-wrap:wrap;gap:6px}
 .vibes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -305,7 +308,7 @@ const COUNTRIES={
 };
 
 // ================= settings and state =================
-const cfg=ls.get('cfg',{gkey:'',limit:25});
+const cfg=Object.assign({gkey:'',limit:25,akey:'',plimit:20},ls.get('cfg',{}));
 const usage=ls.get('usage',{day:'',scans:0,month:'',mscans:0});
 let notes=ls.get('notes',{});
 const st={tab:'home',mode:'find',phase:'idle',vibe:'safe',rad:600,fil:'all',sel:null,from:null,top:[],steps:[],me:null,center:null,places:[],lastScan:[],err:'',country:ls.get('country','th'),cardLang:'local',scanned:false,demo:0,page:'setup'};
@@ -465,7 +468,7 @@ const MAP={
     const topIds=st.top.map(t=>t.id);
     for(const p of st.places){if(!visible(p))continue;
       const k=st.mode==='find'?topIds.indexOf(p.id)+1:0;
-      const dim=st.mode==='find'&&st.phase==='done'&&topIds.length&&!k;
+      const dim=st.mode==='find'&&(st.phase==='done'||st.phase==='dish')&&topIds.length&&!k;
       const node=pinNode(p,k,dim,st.sel===p.id);const z=st.sel===p.id?999:(k?500:p.s);
       if(lmap)markers.push(L.marker([p.lat,p.lng],{icon:L.divIcon({className:'',html:node,iconSize:[40,46],iconAnchor:[20,46]}),zIndexOffset:z}).addTo(lmap));
       else if(gmap)markers.push(new Adv({map:gmap,position:{lat:p.lat,lng:p.lng},content:node,title:p.name,zIndex:z}))}
@@ -487,7 +490,7 @@ function locate(loud){
    ()=>{if(loud)toast('Could not get your location. Allow location for this site, or drag the map and press Scan here.')},{enableHighAccuracy:true,timeout:10000,maximumAge:60000});
 }
 function visible(p){
-  if(st.tab==='map'&&st.mode==='find')return st.phase!=='done'||st.lastScan.includes(p.id)||!DEMO();
+  if(st.tab==='map'&&st.mode==='find')return (st.phase!=='done'&&st.phase!=='dish')||st.lastScan.includes(p.id)||!DEMO();
   const f=st.fil;return f==='all'||(f==='low'&&p.risk==='low')||(f==='open'&&p.open===true)||(f==='noquick'&&!p.quick)||(f==='top'&&p.q>=4.5);
 }
 
@@ -548,13 +551,61 @@ function rankTop(){
   if(list.length<3&&!v.only){const ask=fit.filter(p=>p.risk==='ask').sort((a,b)=>val(b)-val(a));if(!list.length)fallback=ask.length>0;list=list.concat(ask)}
   return {list:list.slice(0,3),inR,fit,fallback,v};
 }
+// ================= find a dish nearby =================
+// Searches places that serve the dish, then scores them with the same nut rules. Never says safe.
+function dishInfo(q){const n=q.toLowerCase().replace(/nut[- ]?free|peanut[- ]?free|no nuts?|without nuts?|without peanuts?/g,'').replace(/\s+/g,' ').trim();if(n.length<3)return null;for(const co of [COUNTRIES[st.country],...Object.values(COUNTRIES)])for(const d of co.dishes){const names=(d[0]+' · '+d[1]).toLowerCase();if(names.includes(n)||d[0].toLowerCase().split(/[ (]/)[0]===n.split(' ')[0]&&n.length>3)return d}return null}
+async function findDish(q){q=q.trim().slice(0,60);if(!q)return;const qa=q.toLowerCase();
+  st.tab='map';st.mode='find';st.sel=null;st.top=[];st.err='';st.center=st.me||MAP.center();
+  st.dish={q,info:dishInfo(q),ids:[]};st.phase='dishing';render();if(snap<1)setSnap(1);
+  let list=[];
+  if(DEMO()){await wait(700);const words=qa.replace(/nut[- ]?free|no nuts?/g,'').split(/\s+/).filter(w=>w.length>2&&!/^(the|and|with|near|food)$/.test(w));
+    const txt=p=>(p.name+' '+p.primaryLabel+' '+p.finds.map(f=>f[2]).join(' ')+' '+p.ask).toLowerCase();
+    list=st.places.filter(p=>words.some(w=>txt(p).includes(w)));
+    if(!list.length&&st.dish.info){const cu={th:'thai',vn:'vietnam',id:'indones',my:'malay'}[st.country];list=st.places.filter(p=>p.primaryLabel.toLowerCase().includes(cu))}
+    list.forEach(p=>p.d=dist(st.center,p));list=list.filter(p=>p.d<=2000)}
+  else{if(!PlaceLib){toast('Map still loading. Try again in a moment.');st.phase='idle';render();return}
+    if(usage.day!==today()){usage.day=today();usage.scans=0}
+    const mo=today().slice(0,7);if(usage.month!==mo){usage.month=mo;usage.mscans=0}
+    if(usage.scans>=cfg.limit){toast(`Daily limit of ${cfg.limit} scans reached. You can raise it in Setup.`);st.phase='idle';render();return}
+    usage.scans++;usage.mscans++;ls.set('usage',usage);
+    try{const fields=['id','displayName','location','types','primaryType','primaryTypeDisplayName','rating','userRatingCount','priceLevel','reviews','editorialSummary','websiteURI','googleMapsURI','regularOpeningHours','utcOffsetMinutes','businessStatus'];
+      const {places}=await PlaceLib.Place.searchByText({textQuery:q,fields,locationBias:{center:st.center,radius:2000},maxResultCount:20,language:'en'});
+      for(const g of places||[]){if(g.businessStatus==='CLOSED_PERMANENTLY')continue;const ty=(g.types||[]).join(' ');
+        const p={id:g.id,name:g.displayName||'Unnamed',lat:g.location.lat(),lng:g.location.lng(),types:g.types||[],primary:g.primaryType||'',primaryLabel:g.primaryTypeDisplayName||'Food',gRating:g.rating||null,gCount:g.userRatingCount||0,price:PRICE[g.priceLevel]||'',summary:g.editorialSummary||'',web:g.websiteURI||'',gmaps:g.googleMapsURI||'',
+          quick:/food_court|meal_takeaway|fast_food/.test(ty)||/\b(stall|cart|market|street)\b/i.test(g.displayName||''),cafe:/cafe|coffee|bakery|breakfast|brunch/.test(ty),local:/thai|vietnamese|indonesian|malaysian|asian|noodle/.test(ty),
+          reviews:(g.reviews||[]).map(r=>({text:r.text||r.originalText||'',time:r.publishTime?+new Date(r.publishTime):0}))};
+        try{p.open=await g.isOpen()}catch{p.open=undefined}
+        scorePlace(p);p.d=dist(st.center,p);
+        const m=p.reviews.filter(r=>r.text.toLowerCase().includes(qa)).length;if(m)p.finds.unshift(['G','0',`${m} review${m>1?'s':''} mention ${q}`]);
+        list.push(p)}
+      list=list.filter(p=>p.d<=5000);
+      const all=new Map(st.places.map(p=>[p.id,p]));list.forEach(p=>all.set(p.id,p));st.places=[...all.values()];
+    }catch(e){console.warn(e);st.err='Could not reach Google. Check your signal and try again.';st.phase='idle';render();return}}
+  const order={low:0,ask:1,none:2,avoid:3};
+  list.sort((a,b)=>order[a.risk]-order[b.risk]||b.s-a.s||(a.d-b.d));
+  st.dish.ids=list.map(p=>p.id);st.lastScan=st.dish.ids;st.top=list.filter(p=>p.risk!=='avoid').slice(0,5);
+  st.phase='dish';render();
+  if(st.top.length)MAP.fit()}
+function dishView(){const D=st.dish||{q:''};
+  if(st.phase==='dishing')return `<span class="lbl">Looking for ${esc(D.q)} near you…</span><div class="prog"><span class="tick"></span>${tag('G')}<span>Places that serve it</span><b>checking…</b></div><div class="prog"><span class="tick"></span>${tag('i')}<span>Our nut and coconut rules</span><b></b></div>`;
+  const all=D.ids.map(id=>st.places.find(p=>p.id===id)).filter(Boolean);const out=all.filter(p=>p.risk==='avoid').length;
+  const i=D.info;
+  let h=`<button class="back" id="dishBack">← New search</button>
+<span class="lbl">${esc(D.q)} near you</span>
+${i?`<div class="warn"><strong>About ${esc(i[0].toLowerCase())}${i[1]!==i[0]?' ('+esc(i[1])+')':''}:</strong> ${esc(i[3])} ${i[2]==='avoid'?'Only order it if the kitchen can leave these out and use a clean pan. If they can\'t, pick something else.':'Ask about the oil and sauces.'}</div>`:''}`;
+  if(!st.top.length)h+=`<div class="warn"><strong>No places we'd suggest for ${esc(D.q)} nearby.</strong> ${out?out+' were ruled out as Avoid. ':''}Try another dish, or pick a vibe instead.</div>`;
+  else h+=st.top.map(topRow).join('')+(out?`<div class="sum"><strong>${out}</strong> other place${out>1?'s':''} ruled out as Avoid.</div>`:'');
+  h+=`<span class="small">Places that serve it, lower risk first. A rough guide, never a promise. Always ask staff and show your card.</span>`;
+  return h}
 function reasonFor(p){const f=p.finds.find(x=>x[1]==='+');return (f?f[2]:p.finds[0]?.[2]||'')}
 
 // ================= views: map tab =================
 const SRCN={G:'G',T:'T',M:'M',A:'A',C:'C',Y:'Y',i:'i'};
 const tag=k=>`<span class="tag t${k}">${SRCN[k]||k}</span>`;
 function idleView(){return `${st.err?`<div class="err">${esc(st.err)}</div>`:''}
-<span class="lbl">What's the vibe?</span>
+<span class="lbl">Craving a dish?</span>
+<form id="dishF" class="dishf"><input id="dishQ" type="search" enterkeyhint="search" placeholder="e.g. pad thai, pizza, pho" autocomplete="off" aria-label="Find a dish nearby"><button>Find</button></form>
+<span class="lbl">Or pick a vibe</span>
 <div class="vrow">${VIBES.map(v=>`<button class="vchip ${st.vibe===v.k?'on':''}" data-vibe="${v.k}"><span class="ic" style="background:${v.c}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0B2A33" stroke-width="2.4" stroke-linejoin="round"><path d="${v.ic}"/></svg></span>${v.n}</button>`).join('')}</div>
 <span class="vdesc">${esc(VIBES.find(v=>v.k===st.vibe).d)}</span>
 <span class="lbl">How far will you walk?</span><div class="pick">${RAD.map(([k,l])=>`<button data-rad="${k}" class="${st.rad===k?'on':''}">${l} · ${Math.round(k/80)} min</button>`).join('')}</div>
@@ -574,7 +625,7 @@ function doneView(){
   h+=`<div class="btns"><button class="ghost" data-mode="browse">See all ${inR.length} on map</button><button class="ghost" id="again">Change vibe</button></div>`;
   return h}
 function placeView(p){const mc=C[p.risk];const n=notes[p.id]||{};
-  return `<button class="back" id="back">← ${st.from==='done'?'Back to top 3':'Close'}</button>
+  return `<button class="back" id="back">← ${st.from==='done'?'Back to top 3':st.from==='dish'?'Back to '+esc(st.dish?.q||'results'):'Close'}</button>
 <div class="pc"><div class="row" style="align-items:flex-start"><div><h3>${esc(p.name)}</h3><span class="small">${esc(p.primaryLabel)} · ${walk(p.d??dist(st.me||p,p))} · ${p.open===true?'Open now':p.open===false?'Closed now':'Hours unknown'}</span></div><span class="risk" style="background:${mc}">${RL[p.risk]}</span></div>
 <div class="stats"><div><strong>${p.risk==='none'?'?':p.s+'%'}</strong><span>Safety est.</span></div><div><strong>${p.q?'★ '+p.q:'–'}</strong><span>Quality</span></div><div><strong>${esc(p.price||'–')}</strong><span>Price</span></div><div><strong>${p.nsrc}</strong><span>Sources</span></div></div>
 <div class="meter" aria-hidden="true"><div style="width:${p.risk==='none'?4:p.s}%;background:${mc}"></div></div>
@@ -648,27 +699,73 @@ const LABELS=[
  {fill:C.avoid,level:'CONTAINS NUTS',head:'Do not eat',prod:'Chilli paste in oil (น้ำพริกเผา)',r:['Label lists ถั่วลิสง (peanut) as the 4th ingredient.','Also lists น้ำมันถั่วลิสง (peanut oil).'],next:'Many chilli pastes in Thailand contain peanut. Avoid this one.'},
  {fill:C.ask,level:'MAY CONTAIN',head:'Ask before eating',prod:'Rice crackers (ข้าวเกรียบ)',r:['No nuts in the ingredients list.','"อาจมีถั่วลิสง" means "may contain peanut": made on shared equipment.'],next:'With anaphylaxis, treat "may contain" as a no unless you are sure.'},
  {fill:C.low,level:'NO NUTS FOUND ON LABEL',head:'Label looks clear',prod:'Plain rice noodles (เส้นหมี่)',r:['Ingredients: rice flour, water, salt.','No peanut, tree nut or coconut words, and no "may contain" warning.'],next:'This only covers the label. Cooking can still add nuts, so show your card.'}];
+// ================= live photo reading (Claude) =================
+// The key is pasted in Setup and stays on this phone. Rough guide only: never says safe.
+const RS={type:'object',additionalProperties:false,required:['readable','product','verdict','findings','advice','dishes'],properties:{
+ readable:{type:'boolean'},product:{type:'string'},
+ verdict:{type:'string',enum:['contains','may_contain','none_found','unclear']},
+ findings:{type:'array',items:{type:'string'}},advice:{type:'string'},
+ dishes:{type:'array',items:{type:'object',additionalProperties:false,required:['name','local','band','why'],properties:{name:{type:'string'},local:{type:'string'},band:{type:'string',enum:['avoid','ask','lower']},why:{type:'string'}}}}}};
+function readPrompt(mode){const co=COUNTRIES[st.country];const extra=st.country==='id'&&ls.get('kemiri',false)?' The traveller also avoids candlenut (kemiri).':'';
+ return `You help a traveller in ${co.name} with a severe peanut, tree nut and coconut allergy.${extra} Read the photo and reply in plain, short English.
+${mode==='menu'?`This is a MENU. List every dish you can read (up to 40). For each: name = short English name, local = the name as written, band = "avoid" if it usually contains peanut, tree nuts, coconut or their oils/milk/sauces in this country, "ask" if it sometimes does or you are unsure, "lower" only if it does not usually contain them. why = one short sentence naming the likely nut or coconut ingredient, or what to ask. Set verdict to "unclear" and findings to []. Product = the restaurant or menu title if visible, else "Menu".`:`This is a FOOD LABEL or packet. Product = the product name in English (and local name if shown). Read the ingredients and any warning lines. verdict: "contains" if any peanut, tree nut, coconut or derived ingredient (oil, milk, flour, butter, paste) is listed; "may_contain" if only a "may contain" or shared-equipment warning mentions them; "none_found" if you can read the whole ingredients list and none appear; "unclear" if the list is cut off, blurry or not visible. findings = up to 4 short lines quoting the exact words you found (local script plus English meaning). dishes = [].`}
+advice = one short sentence on what to do next. Be cautious: if in doubt, choose the more careful answer. Never use the words "safe" or "nut-free". If you cannot read the photo at all, set readable to false.`}
+function shrink(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file);const im=new Image();
+ im.onload=()=>{const k=Math.min(1,1600/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.85).split(',')[1])};
+ im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('img'))};im.src=u})}
+async function readPhoto(file){const mode=st.smode==='menu'?'menu':'label';
+ const t=today();if(pu.day!==t){pu.day=t;pu.n=0}
+ if(pu.n>=cfg.plimit){toast(`Daily limit of ${cfg.plimit} photos reached. You can raise it in Setup.`);return}
+ st.reading=true;st.live=null;st.scanned=true;render();
+ try{const b64=await shrink(file);
+  const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':cfg.akey,'anthropic-version':'2026-10-21','anthropic-dangerous-direct-browser-access':'true'},
+   body:JSON.stringify({model:'claude-opus-5-5',max_tokens:8000,output_config:{effort:'low',format:{type:'json_schema',schema:RS}},
+    messages:[{role:'user',content:[{type:'image',source:{type:'base64',media_type:'image/jpeg',data:b64}},{type:'text',text:readPrompt(mode)}]}]})});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(r.status===401?'Claude did not accept your key. Check it in Setup.':r.status===429||r.status===529?'Claude is busy. Try again in a minute.':(j.error?.message||'Could not read the photo.'));
+  if(j.stop_reason==='refusal')throw new Error('Could not read this photo. Try another.');
+  const txt=(j.content||[]).filter(c=>c.type==='text').map(c=>c.text).join('');
+  pu.n++;ls.set('pu',pu);st.live={mode,...JSON.parse(txt)};
+ }catch(e){st.scanned=false;toast(e.message==='img'?'Could not open that photo.':e instanceof SyntaxError?'Could not read the photo. Try again.':e.message||'No signal. Try again.')}
+ st.reading=false;render()}
+const pu=ls.get('pu',{day:'',n:0});
+const LV={contains:[C.avoid,'CONTAINS NUTS OR COCONUT','Do not eat'],may_contain:[C.ask,'MAY CONTAIN','Ask before eating'],none_found:[C.low,'NO NUTS FOUND ON LABEL','Nothing found, still check'],unclear:[C.none,'COULD NOT READ IT ALL','Treat it as a no']};
+const ROUGH=`<div class="err" style="border-color:#FFC857"><strong>Rough guide only.</strong> It can misread labels and menus, and recipes change. It never means a food is safe. Always check with staff and show your card.</div>`;
+function liveView(){const L=st.live;
+ if(st.reading)return `<div class="viewer">Reading your photo…</div><span class="small">This takes about 10 to 20 seconds.</span>`;
+ if(!L.readable)return `${ROUGH}<div class="res" style="background:${C.none}"><span>COULD NOT READ THE PHOTO</span><strong>Try again</strong></div><div class="sum">Get closer, hold steady and make sure the words are in focus.</div><div class="btns"><button class="ghost" id="rescan">Scan again</button></div>`;
+ if(L.mode==='menu'){const D=(L.dishes||[]).slice().sort((a,b)=>({avoid:0,ask:1,lower:2}[a.band])-({avoid:0,ask:1,lower:2}[b.band]));
+  return `${ROUGH}<div class="sum">${esc(L.product||'Menu')}: ${D.length} dishes read. <strong>${D.filter(d=>d.band==='avoid').length}</strong> usually contain nuts or coconut.</div>
+${D.map(d=>`<div class="dish"><div class="row"><span><strong style="font-size:16px;display:block">${esc(d.name)}</strong>${d.local&&d.local!==d.name?`<span class="loc">${esc(d.local)}</span>`:''}</span><span class="risk" style="background:${C[d.band==='lower'?'low':d.band]}">${d.band==='avoid'?'Avoid':d.band==='ask'?'Ask first':'Lower risk, still ask'}</span></div><span style="font-size:14px">${esc(d.why)}</span></div>`).join('')}
+${L.advice?`<div class="sum">${esc(L.advice)}</div>`:''}<div class="btns"><button class="ghost" id="rescan">Scan again</button><button class="ghost" data-tab="card">Show my card</button></div>`}
+ const v=LV[L.verdict]||LV.unclear;
+ return `${ROUGH}<div class="res" style="background:${v[0]}"><span>${v[1]}</span><strong>${v[2]}</strong></div>
+<div class="card"><strong>${esc(L.product||'This label')}</strong>${(L.findings||[]).map(x=>`<div class="step"><span style="flex:none;width:8px;height:8px;margin-top:8px;border-radius:50%;background:#0F4C5C"></span><span>${esc(x)}</span></div>`).join('')}</div>
+${L.advice?`<div class="sum">${esc(L.advice)}</div>`:''}${L.verdict==='none_found'?`<span class="small">This only covers the label. Cooking and shared equipment can still add nuts.</span>`:''}
+<div class="btns"><button class="ghost" id="rescan">Scan again</button><button class="ghost" data-tab="card">Show my card</button></div>`}
 function menuView(){const co=COUNTRIES[st.country];
   return `<div class="err" style="border-color:#FFC857"><strong>Translation aid only.</strong> This reads the menu and flags dishes that usually contain nuts or coconut. It can be wrong, and kitchens change recipes. Always ask staff and show your card.</div>
 <div class="sum">Example menu, ${esc(co.name)}: ${co.dishes.length} dishes read. <strong>${co.dishes.filter(d=>d[2]==='avoid').length}</strong> usually contain nuts or coconut.</div>
 ${co.dishes.slice().sort((a,b)=>({avoid:0,ask:1,low:2}[a[2]])-({avoid:0,ask:1,low:2}[b[2]])).map(d=>`<div class="dish"><div class="row"><span><strong style="font-size:16px;display:block">${esc(d[0])}</strong>${d[1]!==d[0]?`<span class="loc">${esc(d[1])}</span>`:''}</span><span class="risk" style="background:${C[d[2]]}">${d[2]==='avoid'?'Avoid':d[2]==='ask'?'Ask first':'Lower risk, still ask'}</span></div><span style="font-size:14px">${esc(d[3])}</span></div>`).join('')}
 <div class="btns"><button class="ghost" id="rescan">Scan again</button><button class="ghost" data-tab="card">Show my card</button></div>
-<span class="small">Example result. Live menu reading comes after the trial, and will never say a dish is safe.</span>`}
+<span class="small">Example result${cfg.akey?'':'. Add your Claude key in Setup to read your own menus'}. It will never say a dish is safe.</span>`}
 function scanLabelView(){
   const seg=`<div class="lang"><button data-smode="label" class="${st.smode!=='menu'?'on':''}">Label</button><button data-smode="menu" class="${st.smode==='menu'?'on':''}">Menu</button></div>`;
+  if(st.scanned&&(st.reading||st.live))return seg+liveView();
   if(st.scanned&&st.smode==='menu')return seg+menuView();
   return seg+scanLabelInner()}
 function scanLabelInner(){
   if(!st.scanned)return `<div class="viewer"><i style="left:40px;top:40px;border-right:0;border-bottom:0;border-radius:6px 0 0 0"></i><i style="right:40px;top:40px;border-left:0;border-bottom:0;border-radius:0 6px 0 0"></i><i style="left:40px;bottom:40px;border-right:0;border-top:0;border-radius:0 0 0 6px"></i><i style="right:40px;bottom:40px;border-left:0;border-top:0;border-radius:0 0 6px 0"></i>${st.smode==='menu'?'Point at the menu':'Point at the ingredients list'}</div>
 <label class="big" style="cursor:pointer">Take photo<input type="file" accept="image/*" capture="environment" id="photo" hidden></label>
+${cfg.akey?`<label class="ghost" style="flex:none;cursor:pointer;display:flex;align-items:center;justify-content:center">Choose a saved photo<input type="file" accept="image/*" id="photo2" hidden></label>`:''}
 <button class="ghost" id="example" style="flex:none">See an example result</button>
-<div class="warn"><strong>Trial note:</strong> reading your own photos switches on after the trial, when we add our server. For now, photos show an example result.</div>`;
+${cfg.akey?`<span class="small">Reads your real photo. A rough guide only, never a promise that food is safe.</span>`:`<button class="warn" data-go="setup" style="text-align:left"><strong>Showing examples.</strong> Add your Claude key in Setup to read your own photos. <strong style="color:#0F4C5C">Set it up</strong></button>`}`;
   const r=LABELS[st.demo%LABELS.length];
   return `<div class="res" style="background:${r.fill}"><span>${r.level}</span><strong>${r.head}</strong></div>
 <div class="card"><strong>${esc(r.prod)}</strong>${r.r.map(x=>`<div class="step"><span style="flex:none;width:8px;height:8px;margin-top:8px;border-radius:50%;background:#0F4C5C"></span><span>${esc(x)}</span></div>`).join('')}</div>
 <div class="sum">${esc(r.next)}</div>
 <div class="btns"><button class="ghost" id="nextEx">Another example</button><button class="ghost" id="rescan">Scan again</button></div>
-<span class="small">Example result. Live photo reading comes after the trial.</span>`}
+<span class="small">Example result${cfg.akey?'':'. Add your Claude key in Setup to read your own photos'}.</span>`}
 function guideView(){const co=COUNTRIES[st.country];
   return `<div class="intro"><strong>${esc(co.name)} at a glance</strong><span>${esc(co.intro)}</span></div>
 <div class="card" style="gap:4px"><span class="lbl">Words to look for</span><span style="font-family:'Noto Sans Thai','Hanken Grotesk',sans-serif;font-size:14.5px">${esc(co.words)}</span></div>
@@ -728,10 +825,14 @@ function setupView(){const g=!!cfg.gkey;const m=usage.month===today().slice(0,7)
 <div class="card"><h2><span class="num ${g?'ok':''}">${g?'✓':'1'}</span>Google key${g?'':' · about 10 min'}</h2>
 ${g?'<span class="small">Live places are on.</span>':`<ol><li>Go to <a class="lnk" href="https://console.cloud.google.com/google/maps-apis/start" target="_blank" rel="noopener">Google Maps Platform</a> and sign in with your own Google account.</li><li>Create a project called NutPass and add a card.</li><li>Turn on <strong>Maps JavaScript API</strong> and <strong>Places API (New)</strong>.</li><li>Create an API key. Under "Website restrictions" add <strong>${esc(location.host||'this site')}/*</strong>.</li><li>Paste the key below and tap Save.</li></ol>`}
 <input id="gkey" placeholder="Paste Google key" value="${esc(cfg.gkey)}" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
-<div class="card"><h2><span class="num">2</span>Put it on your home screen</h2><ol><li><strong>iPhone:</strong> in Safari, tap Share, then "Add to Home Screen".</li><li><strong>Android:</strong> in Chrome, tap ⋮, then "Add to Home screen".</li><li>Allow location when asked.</li></ol></div>
+<div class="card"><h2><span class="num ${cfg.akey?'ok':''}">${cfg.akey?'✓':'2'}</span>Claude key, for reading photos${cfg.akey?'':' · about 5 min'}</h2>
+${cfg.akey?`<span class="small">Label and menu photos are read for real. ${pu.day===today()?pu.n:0} of ${cfg.plimit} used today.</span>`:`<ol><li>Go to <a class="lnk" href="https://platform.claude.com/" target="_blank" rel="noopener">the Claude Console</a> and sign in. This is separate from your normal Claude account.</li><li>Under Billing, add $10 of credit.</li><li>Under Limits, set a monthly spend limit of $10.</li><li>Under API keys, create a key called NutPass.</li><li>Paste it below and tap Save. Each photo costs about 2p to 5p.</li></ol>`}
+<input id="akey" placeholder="Paste Claude key" value="${esc(cfg.akey)}" autocomplete="off" autocapitalize="off" spellcheck="false">
+<span class="small">Photos per day</span><input id="plimit" type="number" min="1" max="200" inputmode="numeric" value="${cfg.plimit}"></div>
+<div class="card"><h2><span class="num">3</span>Put it on your home screen</h2><ol><li><strong>iPhone:</strong> in Safari, tap Share, then "Add to Home Screen".</li><li><strong>Android:</strong> in Chrome, tap ⋮, then "Add to Home screen".</li><li>Allow location when asked.</li></ol></div>
 <div class="card"><h2><span class="num">£</span>Spending guard</h2><span class="small">Stops scans after this many a day. About 250 scans a month are free, then about 12p each. In Google Cloud, also set a budget alert of £20.</span><input id="limit" type="number" min="1" max="200" inputmode="numeric" value="${cfg.limit}"></div>
 <button class="big" id="save">Save</button>
-<span class="small">Your key stays on this phone only, never in the app's code. Tripadvisor is added after the trial if it's worth it.</span>
+<span class="small">Your keys stay on this phone only, never in the app's code. Never share them in a chat or email. Tripadvisor is added after the trial if it's worth it.</span>
 <button class="big" data-terms="1" style="background:#fff;color:#0F4C5C;border:2px solid #0F4C5C">Terms of use (draft)</button>`}
 
 // ================= community (prototype) =================
@@ -1000,7 +1101,7 @@ const TABS=[['home','Home','M4 11l8-7 8 7v9h-5v-6H9v6H4z'],['card','Card','M3 6h
 const TITLES={saved:'Trip pack',home:'Where to eat?',map:'Eat near me',card:'My allergy card',scan:'Scan a label',guide:'Food guide',sos:'Emergency',more:'Setup and notes',comm:'Community'};
 function renderSheet(){
   let h;const p=st.sel&&st.places.find(x=>x.id===st.sel);
-  if(p)h=placeView(p);else if(st.mode==='browse')h=browseView();else if(st.phase==='done')h=doneView();else if(st.phase==='scanning')h=scanView();else h=idleView();
+  if(p)h=placeView(p);else if(st.mode==='browse')h=browseView();else if(st.phase==='done')h=doneView();else if(st.phase==='dish'||st.phase==='dishing')h=dishView();else if(st.phase==='scanning')h=scanView();else h=idleView();
   $('sc').innerHTML=h;
 }
 function render(){if(st.buddy)return;
@@ -1025,7 +1126,7 @@ function render(){if(st.buddy)return;
   MAP.circle(st.mode==='find'&&st.phase!=='idle');
   renderSheet();MAP.pins();MAP.resize();
 }
-function openPlace(id){st.from=st.mode==='find'&&st.phase==='done'?'done':'list';st.sel=id;if(snap<1)setSnap(1);render();const p=st.places.find(x=>x.id===id);if(p)MAP.pan(p)}
+function openPlace(id){st.from=st.mode==='find'&&st.phase==='done'?'done':st.mode==='find'&&st.phase==='dish'?'dish':'list';st.sel=id;if(snap<1)setSnap(1);render();const p=st.places.find(x=>x.id===id);if(p)MAP.pan(p)}
 function saveNote(v){const p=st.places.find(x=>x.id===st.sel);if(!p)return;const t=($('noteText')?.value||'').trim();
   notes[p.id]={name:p.name,lat:p.lat,lng:p.lng,v,t,d:today()};ls.set('notes',notes);applyNote(p);render();toast(v==='bad'?'Saved. This place now shows as Avoid for you.':'Saved to My notes.')}
 
@@ -1047,16 +1148,17 @@ document.addEventListener('click',async e=>{if(e.target.id==='modal'){closeM();r
   if(d.thm){ls.set('thMale',d.thm==='1');render();return}
   if(d.kemiri){ls.set('kemiri',!ls.get('kemiri',false));render();return}
   if(d.say){speak([cardLines()[+d.say]],cardLang());return}
-  if(d.smode){st.smode=d.smode;st.scanned=false;render();return}
+  if(d.smode){if(st.reading)return;st.smode=d.smode;st.scanned=false;st.live=null;render();return}
   switch(b.id){
     case 'go':startScan();break;
+    case 'dishBack':st.phase='idle';st.top=[];st.dish=null;render();break;
     case 'back':st.sel=null;render();break;
     case 'again':st.phase='idle';st.top=[];render();break;
     case 'meBtn':MAP.home();break;
     case 'gear':st.tab='more';render();break;
     case 'closeMap':st.tab='home';st.sel=null;render();break;
     case 'scanHere':$('scanHere').hidden=true;startScan(MAP.center());break;
-    case 'example':st.scanned=true;render();break;
+    case 'example':st.live=null;st.scanned=true;render();break;
     case 'hosp':findHospital();break;
     case 'sayAll':speak(cardLines().slice(1),cardLang());break;
     case 'saySos':{const s=COUNTRIES[st.country].sos;speak([st.country==='th'?thWords(s.phrase):s.phrase],VOICE[st.country]);break}
@@ -1067,14 +1169,17 @@ document.addEventListener('click',async e=>{if(e.target.id==='modal'){closeM();r
       try{await navigator.clipboard.writeText(txt);toast('Copied.')}catch{toast('Could not share on this phone.')}break}
     case 'saved':st.tab='saved';render();break;
     case 'nextEx':st.demo++;render();break;
-    case 'rescan':st.scanned=false;render();break;
-    case 'save':{const had=cfg.gkey;cfg.gkey=$('gkey').value.trim();cfg.limit=Math.max(1,Math.min(200,+$('limit').value||25));ls.set('cfg',cfg);
+    case 'rescan':st.scanned=false;st.live=null;render();break;
+    case 'save':{const had=cfg.gkey;cfg.gkey=$('gkey').value.trim();cfg.akey=$('akey').value.trim();cfg.plimit=Math.max(1,Math.min(200,+$('plimit').value||20));cfg.limit=Math.max(1,Math.min(200,+$('limit').value||25));ls.set('cfg',cfg);
       if(cfg.gkey!==had){toast('Saved. Loading…');setTimeout(()=>location.reload(),600)}else{toast('Saved.');render()}break}
     case 'copyNotes':{const txt='NutPass trial notes\n'+Object.values(notes).map(n=>`${n.d} | ${n.name} | ${n.v==='ok'?'ate fine':n.v==='bad'?'REACTION':'note'} | ${n.t||''} | ${(+n.lat).toFixed(5)},${(+n.lng).toFixed(5)}`).join('\n');
       try{await navigator.clipboard.writeText(txt);toast('Copied. Paste it into our chat.')}catch{toast('Could not copy on this phone.')}break}
   }
 });
-document.addEventListener('change',e=>{if(e.target.id==='photo'){st.scanned=true;st.demo++;render();toast('Example result: live photo reading comes after the trial.')}});
+document.addEventListener('submit',e=>{if(e.target.id==='dishF'){e.preventDefault();$('dishQ').blur();findDish($('dishQ').value)}});
+document.addEventListener('change',e=>{const id=e.target.id;if(id!=='photo'&&id!=='photo2')return;const f=e.target.files?.[0];if(!f)return;
+  if(cfg.akey){readPhoto(f);return}
+  st.live=null;st.scanned=true;st.demo++;render();toast('Example result. Add your Claude key in Setup to read your own photos.')});
 const sel=$('country');sel.innerHTML=Object.entries(COUNTRIES).map(([k,c])=>`<option value="${k}">${c.name}</option>`).join('');sel.value=st.country;
 sel.addEventListener('change',()=>{st.country=sel.value;ls.set('country',st.country);st.cardLang='local';render()});
 
