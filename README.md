@@ -5,7 +5,7 @@ Private trial of NutPass, the travel app for nut and coconut allergies.
 - App: https://s4m0gle1708.github.io/nutpass/
 - Demo website: https://s4m0gle1708.github.io/nutpass/website/
 
-The app opens straight away (no passcode while Samuel is the only tester). The demo website still opens behind a simple passcode screen (`gate.js`). It keeps casual visitors and search engines out, but it is not strong security: this code is public on GitHub.
+The app and the demo website open behind a simple passcode screen (`gate.js`). It keeps casual visitors and search engines out, but it is not strong security: this code is public on GitHub.
 
 ## What's live
 - **Map and nearest hospital:** real places from Google Maps once a Google key is added in Setup.

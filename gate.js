@@ -8,8 +8,8 @@
   var d=document.createElement('div');d.id='npGate';
   d.innerHTML='<div style="max-width:320px;width:100%;display:flex;flex-direction:column;gap:14px;text-align:center">'+
    '<img src="'+(document.currentScript.getAttribute('data-icon')||'icon-192.png')+'" alt="" width="72" height="72" style="margin:0 auto;border-radius:18px">'+
-   '<strong style="font-size:26px">NutPass</strong><span style="color:#D7ECEA">Private trial. Enter the passcode.</span>'+
-   '<form id="npGf" style="display:flex;flex-direction:column;gap:10px"><input id="npGi" type="password" autocomplete="current-password" aria-label="Passcode" placeholder="Passcode" style="font:inherit;font-size:18px;padding:14px;border-radius:14px;border:0;text-align:center">'+
+   '<strong style="font-size:26px">NutPass</strong><span style="color:#D7ECEA">Private trial. Enter the passcode once on this device.</span>'+
+   '<form id="npGf" style="display:flex;flex-direction:column;gap:10px"><input id="npGi" type="password" autocomplete="current-password" aria-label="Passcode" placeholder="Passcode" style="font:inherit;font-size:18px;padding:14px;border-radius:14px;border:0;text-align:center;background:#fff;color:#0B2A33;-webkit-text-fill-color:#0B2A33;color-scheme:light">'+
    '<button style="font:inherit;font-weight:800;font-size:17px;padding:14px;border-radius:14px;border:0;background:#FFC857;color:#0B2A33">Open</button></form>'+
    '<span id="npGe" aria-live="polite" style="color:#FFB4AC;min-height:20px"></span></div>';
   d.setAttribute('style','position:fixed;inset:0;z-index:2147483647;background:#0F4C5C;color:#fff;display:flex;align-items:center;justify-content:center;padding:24px;font-family:"Hanken Grotesk",system-ui,sans-serif');
