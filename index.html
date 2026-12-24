@@ -146,6 +146,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .toast{position:absolute;left:16px;right:16px;bottom:16px;z-index:900;background:var(--ink);color:#fff;border-radius:12px;padding:10px 14px;font-size:14px;display:none}
 .verdict{display:flex;gap:6px;flex-wrap:wrap}
 .verdict button{flex:1;min-height:42px;border-radius:10px;border:2px solid var(--line);background:#fff;font-size:13px;font-weight:800}
+.verdict.v4 button{flex:1 1 45%}
 .verdict button.on{border-color:var(--ink)}
 .tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding:6px 8px calc(8px + env(safe-area-inset-bottom));background:#fff;box-shadow:0 -1px 0 var(--line);position:relative;z-index:800}
 .tabs button{border:0;background:transparent;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;font-weight:800;color:var(--muted)}
@@ -607,8 +608,8 @@ ${p.finds.map(f=>`<div class="find">${tag(f[0])}<span class="s" style="color:${f
 <div class="btns"><button class="big" style="flex:1;min-height:46px;font-size:15px" data-tab="card">Show my card</button>${p.gmaps?`<a class="big" style="flex:1;min-height:46px;font-size:15px;background:#8FD3C8" href="${esc(p.gmaps)}" target="_blank" rel="noopener">Directions</a>`:`<button class="big" style="flex:1;min-height:46px;font-size:15px;background:#8FD3C8" data-toast="With your Google key this opens walking directions.">Directions</button>`}</div>
 ${p.web?`<a class="lnk" href="${esc(p.web)}" target="_blank" rel="noopener">Website and menu</a>`:''}
 ${commBlock(p)}
-<span class="lbl">Private notes · only on this phone, changes the score for you</span>
-<div class="verdict"><button data-verdict="ok" class="${n.v==='ok'?'on':''}" style="background:#8FD3C8">Ate here, fine</button><button data-verdict="bad" class="${n.v==='bad'?'on':''}" style="background:#FF5A4E">Had a reaction</button><button data-verdict="note" class="${n.v==='note'?'on':''}">Just a note</button></div>
+<span class="lbl">How did it go? · saved only on this phone</span>
+<div class="verdict v4"><button data-verdict="ok" class="${n.v==='ok'?'on':''}" style="background:#8FD3C8">Ate here, fine</button><button data-verdict="bad" class="${n.v==='bad'?'on':''}" style="background:#FF5A4E">Had a reaction</button><button data-verdict="wrong" style="background:#FFC857">App got it wrong</button><button data-verdict="note" class="${n.v==='note'?'on':''}">Just a note</button></div>
 <input class="note-in" id="noteText" placeholder="Optional note, e.g. chef checked the oil" value="${esc(n.t||'')}">
 </div>`}
 function browseView(){const v=st.places.filter(visible);const c={low:0,ask:0,avoid:0,none:0};v.forEach(p=>c[p.risk]++);
@@ -688,7 +689,7 @@ function shrink(file){return new Promise((res,rej)=>{const u=URL.createObjectURL
 async function readPhoto(file){const mode=st.smode==='menu'?'menu':'label';
  const t=today();if(pu.day!==t){pu.day=t;pu.n=0}
  if(pu.n>=cfg.plimit){toast(`Daily limit of ${cfg.plimit} photos reached. You can raise it in Setup.`);return}
- st.reading=true;st.live=null;st.scanned=true;render();
+ st.reading=true;st.live=null;st.scanErr=null;st.scanned=true;render();
  try{const b64=await shrink(file);
   const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':cfg.akey,'anthropic-version':'2026-10-21','anthropic-dangerous-direct-browser-access':'true'},
    body:JSON.stringify({model:'claude-opus-5-5',max_tokens:8000,output_config:{effort:'low',format:{type:'json_schema',schema:RS}},
@@ -698,23 +699,23 @@ async function readPhoto(file){const mode=st.smode==='menu'?'menu':'label';
   if(j.stop_reason==='refusal')throw new Error('Could not read this photo. Try another.');
   const txt=(j.content||[]).filter(c=>c.type==='text').map(c=>c.text).join('');
   pu.n++;ls.set('pu',pu);st.live={mode,...JSON.parse(txt)};
- }catch(e){st.scanned=false;toast(e.message==='img'?'Could not open that photo.':e instanceof SyntaxError?'Could not read the photo. Try again.':e.message||'No signal. Try again.')}
+ }catch(e){st.scanned=false;const msg=e.message==='img'?'Could not open that photo.':e instanceof SyntaxError?'Could not read the photo. Try again.':e.message||'No signal. Try again.';st.scanErr={mode,msg};toast(msg)}
  st.reading=false;render()}
 const pu=ls.get('pu',{day:'',n:0});
 const LV={contains:[C.avoid,'CONTAINS NUTS OR COCONUT','Do not eat'],may_contain:[C.ask,'MAY CONTAIN','Ask before eating'],none_found:[C.low,'NO NUTS FOUND ON LABEL','Nothing found, still check'],unclear:[C.none,'COULD NOT READ IT ALL','Treat it as a no']};
 const ROUGH=`<div class="err" style="border-color:#FFC857"><strong>Rough guide only.</strong> It can misread labels and menus, and recipes change. It never means a food is safe. Always check with staff and show your card.</div>`;
 function liveView(){const L=st.live;
  if(st.reading)return `<div class="viewer">Reading your photo…</div><span class="small">This takes about 10 to 20 seconds.</span>`;
- if(!L.readable)return `${ROUGH}<div class="res" style="background:${C.none}"><span>COULD NOT READ THE PHOTO</span><strong>Try again</strong></div><div class="sum">Get closer, hold steady and make sure the words are in focus.</div><div class="btns"><button class="ghost" id="rescan">Scan again</button></div>`;
+ if(!L.readable)return `${ROUGH}<div class="res" style="background:${C.none}"><span>COULD NOT READ THE PHOTO</span><strong>Try again</strong></div><div class="sum">Get closer, hold steady and make sure the words are in focus.</div><div class="btns"><button class="ghost" id="rescan">Scan again</button></div>${logBar()}`;
  if(L.mode==='menu'){const D=(L.dishes||[]).slice().sort((a,b)=>({avoid:0,ask:1,lower:2}[a.band])-({avoid:0,ask:1,lower:2}[b.band]));
   return `${ROUGH}<div class="sum">${esc(L.product||'Menu')}: ${D.length} dishes read. <strong>${D.filter(d=>d.band==='avoid').length}</strong> usually contain nuts or coconut.</div>
 ${D.map(d=>`<div class="dish"><div class="row"><span><strong style="font-size:16px;display:block">${esc(d.name)}</strong>${d.local&&d.local!==d.name?`<span class="loc">${esc(d.local)}</span>`:''}</span><span class="risk" style="background:${C[d.band==='lower'?'low':d.band]}">${d.band==='avoid'?'Avoid':d.band==='ask'?'Ask first':'Lower risk, still ask'}</span></div><span style="font-size:14px">${esc(d.why)}</span></div>`).join('')}
-${L.advice?`<div class="sum">${esc(L.advice)}</div>`:''}<div class="btns"><button class="ghost" id="rescan">Scan again</button><button class="ghost" data-tab="card">Show my card</button></div>`}
+${L.advice?`<div class="sum">${esc(L.advice)}</div>`:''}${logBar()}<div class="btns"><button class="ghost" id="rescan">Scan again</button><button class="ghost" data-tab="card">Show my card</button></div>`}
  const v=LV[L.verdict]||LV.unclear;
  return `${ROUGH}<div class="res" style="background:${v[0]}"><span>${v[1]}</span><strong>${v[2]}</strong></div>
 <div class="card"><strong>${esc(L.product||'This label')}</strong>${(L.findings||[]).map(x=>`<div class="step"><span style="flex:none;width:8px;height:8px;margin-top:8px;border-radius:50%;background:#0F4C5C"></span><span>${esc(x)}</span></div>`).join('')}</div>
 ${L.advice?`<div class="sum">${esc(L.advice)}</div>`:''}${L.verdict==='none_found'?`<span class="small">This only covers the label. Cooking and shared equipment can still add nuts.</span>`:''}
-<div class="btns"><button class="ghost" id="rescan">Scan again</button><button class="ghost" data-tab="card">Show my card</button></div>`}
+${logBar()}<div class="btns"><button class="ghost" id="rescan">Scan again</button><button class="ghost" data-tab="card">Show my card</button></div>`}
 function menuView(){const co=COUNTRIES[st.country];
   return `<div class="err" style="border-color:#FFC857"><strong>Translation aid only.</strong> This reads the menu and flags dishes that usually contain nuts or coconut. It can be wrong, and kitchens change recipes. Always ask staff and show your card.</div>
 <div class="sum">Example menu, ${esc(co.name)}: ${co.dishes.length} dishes read. <strong>${co.dishes.filter(d=>d[2]==='avoid').length}</strong> usually contain nuts or coconut.</div>
@@ -727,7 +728,7 @@ function scanLabelView(){
   if(st.scanned&&st.smode==='menu')return seg+menuView();
   return seg+scanLabelInner()}
 function scanLabelInner(){
-  if(!st.scanned)return `<div class="viewer"><i style="left:40px;top:40px;border-right:0;border-bottom:0;border-radius:6px 0 0 0"></i><i style="right:40px;top:40px;border-left:0;border-bottom:0;border-radius:0 6px 0 0"></i><i style="left:40px;bottom:40px;border-right:0;border-top:0;border-radius:0 0 0 6px"></i><i style="right:40px;bottom:40px;border-left:0;border-top:0;border-radius:0 0 6px 0"></i>${st.smode==='menu'?'Point at the menu':'Point at the ingredients list'}</div>
+  if(!st.scanned)return `${st.scanErr?`<div class="err row"><span>${esc(st.scanErr.msg)}</span><button class="lnk" data-lg="err" style="border:0;background:none;flex:none;min-height:44px">Log it</button></div>`:''}<div class="viewer"><i style="left:40px;top:40px;border-right:0;border-bottom:0;border-radius:6px 0 0 0"></i><i style="right:40px;top:40px;border-left:0;border-bottom:0;border-radius:0 6px 0 0"></i><i style="left:40px;bottom:40px;border-right:0;border-top:0;border-radius:0 0 0 6px"></i><i style="right:40px;bottom:40px;border-left:0;border-top:0;border-radius:0 0 6px 0"></i>${st.smode==='menu'?'Point at the menu':'Point at the ingredients list'}</div>
 <label class="big" style="cursor:pointer">Take photo<input type="file" accept="image/*" capture="environment" id="photo" hidden></label>
 ${cfg.akey?`<label class="ghost" style="flex:none;cursor:pointer;display:flex;align-items:center;justify-content:center">Choose a saved photo<input type="file" accept="image/*" id="photo2" hidden></label>`:''}
 <button class="ghost" id="example" style="flex:none">See an example result</button>
@@ -777,14 +778,17 @@ ${hospView()}
 <div class="card"><strong style="font-size:18px">Using your adrenaline pen</strong>
 ${['Use the pen at the first sign of a serious reaction. Do not wait.','Remove the safety cap and press firmly into the outer thigh, through clothes if needed.','Hold for the time shown on your pen, then remove.','Call '+s.num+'. Lie down with legs raised, or sit up if breathing is hard.','No better after 5 minutes? Use your second pen.'].map((t,i)=>`<div class="step"><b>${i+1}</b><span>${esc(t)}</span></div>`).join('')}
 <span class="small">Follow the instructions on your own pen and your doctor's plan.</span></div>
+<button class="ghost" data-tab="pens" style="flex:none">My pens and pharmacy</button>
 <div class="intro"><span style="font-size:12px;font-weight:800;color:#8FD3C8">SHOW THIS TO SOMEONE NEARBY</span><strong style="font-family:'Noto Sans Thai',sans-serif;font-weight:600;line-height:1.45">${esc(st.country==='th'?thWords(s.phrase):s.phrase)}</strong><span>${esc(s.en)}</span><button class="big" id="saySos" style="margin-top:6px">Play out loud</button></div>
 ${buddyForm()}
 <span class="small">Numbers to be double-checked against official sources before launch.</span>`}
 function homeView(){const co=COUNTRIES[st.country];
   const T=[['card','My allergy card','Hand it to staff, in '+co.lang,'#FF5A4E'],['scan','Scan a label or menu','Flags nuts and coconut','#FFC857'],['guide','Food guide','What to avoid in '+co.name,'#8FD3C8'],['sos','Emergency','Ambulance '+co.sos.num+', nearest hospital','#FFFFFF']];
-  return `<button class="hero" data-tab="map"><svg width="150" height="150" viewBox="0 0 44 50" style="position:absolute;right:-20px;top:-14px;opacity:.9" aria-hidden="true"><path d="M22 48s-16-14-16-27a16 16 0 0 1 32 0c0 13-16 27-16 27z" fill="#8FD3C8"/><circle cx="22" cy="21" r="7" fill="#0F4C5C"/></svg><strong>Find food near me</strong><span>Scan the area and get your top 3, checked for nuts and coconut.</span><span class="go">Open the map</span></button>
+  return penHome()+`<button class="hero" data-tab="map"><svg width="150" height="150" viewBox="0 0 44 50" style="position:absolute;right:-20px;top:-14px;opacity:.9" aria-hidden="true"><path d="M22 48s-16-14-16-27a16 16 0 0 1 32 0c0 13-16 27-16 27z" fill="#8FD3C8"/><circle cx="22" cy="21" r="7" fill="#0F4C5C"/></svg><strong>Find food near me</strong><span>Scan the area and get your top 3, checked for nuts and coconut.</span><span class="go">Open the map</span></button>
 ${DEMO()?`<button class="warn" data-go="setup" style="text-align:left">Showing <strong>sample places</strong> until you add your Google key. <strong style="color:#0F4C5C">Set it up</strong></button>`:''}
 <div class="tiles">${T.map(t=>`<button class="tile" data-tab="${t[0]}" style="background:${t[3]}"><strong>${t[1]}</strong><span>${esc(t[2])}</span></button>`).join('')}</div>
+<button class="top" data-tab="pens"><span class="rank" style="background:#FF5A4E"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0B2A33" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6v4H9zM8 7h8v10H8zM12 17v4M8 12h8"/></svg></span><span><span class="nm">My pens and pharmacy</span><span class="mt">${penSet()?'Expiry, heat and allergy tablets in '+esc(co.name):'Add your pens to get expiry warnings'}</span></span></button>
+<button class="top" data-tab="log"><span class="rank" style="background:#FFC857"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0B2A33" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h14v18H5zM9 8h6M9 12h6M9 16h3"/></svg></span><span><span class="nm">Trip log</span><span class="mt">${LOG.length?LOG.length+' saved · what you ate and what to fix':'Save what you ate and what the app got wrong'}</span></span></button>
 <button class="top" data-tab="saved"><span class="rank" style="background:#0F4C5C"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFC857" stroke-width="2.4"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></svg></span><span><span class="nm">Trip pack</span><span class="mt">${st.offline?'Ready offline: card, guide, emergency and saved places':'Saving for offline use…'}</span></span></button>
 <button class="top" data-tab="comm"><span class="rank" style="background:#FF5A4E"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21v-1a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v1"/></svg></span><span><span class="nm">Community</span><span class="mt">Notes from other travellers and card tips by area</span></span></button>
 <span class="hand">A guide, not a guarantee. Carry your pens.</span>`}
@@ -973,6 +977,7 @@ function renderModal(){const el=$('modal');const m=st.modal;el.hidden=!m;if(!m){
 const mHead=t=>`<div class="row"><strong id="mTitle" class="mt1">${t}</strong><button class="mx" data-cm="close" aria-label="Close">×</button></div>`;
 const mErr=m=>m.err?`<div class="merr" role="alert">${esc(m.err)}</div>`:'';
 function modalBody(m){
+  if(m.k==='log')return logModal(m);
   if(m.k==='signin'){
     if(m.step==='code')return mHead('Check your email')+`<span class="small">We sent a 6-digit code to <strong>${esc(m.email)}</strong>. It lasts 10 minutes.</span>
 <div class="inbox"><span class="small" style="color:#0B2A33;font-weight:800">PROTOTYPE INBOX · no email is sent yet</span><span>Your NutPass code is <strong style="font-size:22px;letter-spacing:3px">${esc(m.code)}</strong></span></div>
@@ -1045,6 +1050,7 @@ function commClick(b){const d=b.dataset;
       const r=COMM.create(m.email,m.nick||'',m.alg);if(r.err){m.err=r.err;renderModal();break}toast('You\'re in, '+meU().nick+'.');afterSignin(m);break}
     case 'savenote':{const r=COMM.saveNote(m);if(r.err){m.err=r.err;renderModal();break}
       const pl=st.places.find(x=>x.id===m.place.id);
+      if(m.priv&&pl)logPlace(pl,'bad','',placeSaid(pl));
       if(m.priv){notes[m.place.id]={name:m.place.name,lat:pl?.lat,lng:pl?.lng,v:'bad',t:notes[m.place.id]?.t||'',d:today()};ls.set('notes',notes)}
       else if(notes[m.place.id]?.v==='bad'){delete notes[m.place.id];ls.set('notes',notes)}
       if(pl)applyNote(pl);closeM();render();toast(r.pending?'Thanks. Tick boxes are live. Your comment shows after a quick check.':'Thanks. Your note is live.');break}
@@ -1067,9 +1073,153 @@ document.addEventListener('change',e=>{const t=e.target;
   if(t.dataset&&t.dataset.m&&st.modal&&(t.type==='radio'||t.tagName==='SELECT')){st.modal[t.dataset.m]=t.value;if(t.dataset.m==='line'){st.modal.noFocus=true;renderModal()}}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&st.modal)closeM();if(e.key==='Enter'&&st.modal&&e.target.tagName==='INPUT'&&e.target.type!=='checkbox'){const b=$('modal').querySelector('.big');if(b){e.preventDefault();b.click()}}});
 
+// ================= trip log =================
+// Kept on this phone only (np_log). Never sent anywhere unless the person shares it themselves.
+const WRONG=[['missed','Missed a nut or coconut'],['over','Flagged food that was fine'],['misread','Misread the words'],['noread','Couldn\'t read the photo'],['place','Wrong place details'],['card','Staff didn\'t get my card'],['app','App broke or was slow']];
+const WR=Object.fromEntries(WRONG);
+const OUT={ok:['All good',C.low],wrong:['App got it wrong',C.ask],bad:['Had a reaction',C.avoid],note:['Note',C.none]};
+let LOG=ls.get('log',[]);if(!Array.isArray(LOG))LOG=[];
+function saveLog(){ls.set('log',LOG);const ok=(ls.get('log',[])||[]).length===LOG.length;if(!ok)toast('This phone is out of space, so that was not saved. Share your log, then delete old entries.');return ok}
+const nowT=()=>new Date().toTimeString().slice(0,5);
+const niceD=d=>new Date(d+'T12:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+function logPut(e){const old=e.id&&LOG.find(x=>x.id===e.id);
+  if(old){Object.assign(old,e);saveLog();return old}
+  const n=Object.assign({id:'l_'+rid(),d:today(),t:nowT(),c:st.country,kind:'meal',name:'',said:'',out:'ok',wrong:[],note:''},e);n.id=n.id||'l_'+rid();LOG.push(n);saveLog();return n}
+// one entry per place per day: tapping again corrects it, and keeps what the app said first
+function logPlace(p,v,note,said){if(p.demo)return null;const old=LOG.find(x=>x.pid===p.id&&x.d===today());
+  const e={out:v,...(note?{note}:{})};
+  return old?logPut({id:old.id,...e}):logPut({pid:p.id,kind:'place',name:p.name,said,...e})}
+const placeSaid=p=>p.risk==='none'?RL.none:`${RL[p.risk]}, ${p.s}%`;
+function scanSaid(L){if(!L.readable)return 'Could not read the photo';
+  if(L.mode==='menu'){const g=b=>(L.dishes||[]).filter(d=>d.band===b).map(d=>d.name).join(', ');
+    return [['Avoid','avoid'],['Ask first','ask'],['Lower risk','lower']].map(([l,b])=>g(b)&&l+': '+g(b)).filter(Boolean).join('. ').slice(0,700)||'No dishes found'}
+  return ((LV[L.verdict]||LV.unclear)[1].toLowerCase().replace(/^./,c=>c.toUpperCase())+((L.findings||[]).length?': '+L.findings.join(' '):'')).slice(0,700)}
+function logScan(v){const L=st.live;if(!L)return null;
+  const e=logPut({id:L.lid,out:v,...(L.lid?{}:{kind:L.mode==='menu'?'menu':'label',name:L.product||(L.mode==='menu'?'Menu':'Label'),said:scanSaid(L)})});
+  L.lid=e.id;return e}
+function logBar(){const L=st.live;const cur=L.lid&&LOG.find(x=>x.id===L.lid);
+  return `<div class="card"><strong>Save to my trip log</strong><div class="verdict">${[['ok','All good'],['wrong','App got it wrong'],['bad','Had a reaction']].map(([k,l])=>`<button data-lg="scan" data-v="${k}" class="${cur&&cur.out===k?'on':''}" aria-pressed="${!!(cur&&cur.out===k)}" style="background:${OUT[k][1]}">${l}</button>`).join('')}</div>${cur?`<span class="small">✓ Saved. Tap another to change it.</span>`:''}</div>`}
+const openLog=e=>openM({k:'log',id:e.id,name:e.name,said:e.said,out:e.out,wrong:e.wrong.slice(),note:e.note,noFocus:true});
+const FACE={place:'Place',label:'Label',menu:'Menu',meal:'Meal',app:'App'};
+function logText(){const F=fixList();const S=LOG.slice().sort((a,b)=>(a.d+a.t).localeCompare(b.d+b.t));
+  return 'NutPass trip log, '+S.length+' entries\n\nTO FIX\n'+(F.length?F.map(([k,a])=>`${a.length} x ${WR[k]}`).join('\n'):'Nothing yet')+'\n\nEVERYTHING\n'+
+  S.map(e=>[`${e.d} ${e.t}`,COUNTRIES[e.c]?.name||e.c,FACE[e.kind]||e.kind,e.name||'No name',(e.out==='bad'?'HAD A REACTION':OUT[e.out][0]),e.said&&'App said: '+e.said,e.wrong.length&&'Wrong: '+e.wrong.map(w=>WR[w]).join(', '),e.note&&'Note: '+e.note].filter(Boolean).join(' | ')).join('\n')}
+function fixList(){return WRONG.map(([k])=>[k,LOG.filter(e=>e.wrong.includes(k))]).filter(x=>x[1].length)}
+function logView(){const S=LOG.slice().reverse().sort((a,b)=>(b.d+b.t).localeCompare(a.d+a.t));const F=fixList();const bad=LOG.filter(e=>e.out==='bad').length;
+  const shared=ls.get('logShared',null),stale=LOG.length&&LOG.some(e=>!shared||e.d>shared)&&(Date.now()-new Date((shared||S[S.length-1].d)+'T12:00'))/864e5>=7;
+  let day='';
+  return `<div class="statrow"><div><strong>${LOG.length}</strong><span>saved</span></div><div><strong>${LOG.filter(e=>e.wrong.length||e.out==='wrong').length}</strong><span>to fix</span></div><div><strong>${bad}</strong><span>reactions</span></div></div>
+<button class="big" data-lg="add">Add a meal</button>
+${stale?`<div class="warn"><strong>Time to back up.</strong> This log is only on this phone. Tap Share below to send yourself a copy.</div>`:''}
+${F.length?`<div class="card"><strong style="font-size:18px">What to fix</strong>${F.map(([k,a])=>`<div class="step"><b>${a.length}</b><span><strong>${esc(WR[k])}</strong><br><span class="small">${esc(a.slice(-3).map(e=>e.name||'No name').join(', '))}</span></span></div>`).join('')}</div>`:''}
+${S.length?S.map(e=>{const h=e.d!==day?`<span class="lbl">${niceD(e.d)} · ${esc(COUNTRIES[e.c]?.name||'')}</span>`:'';day=e.d;
+  return h+`<button class="top" data-lg="open" data-id="${esc(e.id)}"><span style="flex:none;width:14px;height:14px;border-radius:50%;border:1.5px solid #0B2A33;background:${OUT[e.out][1]}"></span><span><span class="nm">${esc(e.name||'No name')}</span><span class="mt">${FACE[e.kind]||''} · ${e.t} · ${OUT[e.out][0]}</span>${e.said?`<span class="mt">App said: ${esc(e.said.length>70?e.said.slice(0,67)+'…':e.said)}</span>`:''}${e.wrong.length||e.note?`<span class="why">${esc([...e.wrong.map(w=>WR[w]),e.note].filter(Boolean).join(' · '))}</span>`:''}</span></button>`}).join('')
+ :`<div class="warn"><strong>Nothing saved yet.</strong> After a real scan, or on any real place, tap how it went. The app fills in the date, the place and what it told you.</div>`}
+${S.length?`<div class="btns"><button class="big" data-lg="share" style="flex:1">Share my log</button><button class="ghost" data-lg="copy">Copy</button></div>`:''}
+<span class="small">Only on this phone. Nobody sees it unless you share it.</span>`}
+function logModal(m){return mHead(m.id?'How did it go?':'Add a meal')+
+`${m.out==='bad'?`<div class="err"><strong>Is it happening now?</strong> Use your pen first, then call <a class="lnk" href="tel:${COUNTRIES[st.country].sos.num}">${COUNTRIES[st.country].sos.num}</a>. Log it later.</div>`:''}
+${m.said?`<span class="small">App said: ${esc(m.said)}</span>`:''}
+<input data-m="name" maxlength="80" placeholder="Where or what did you eat?" value="${esc(m.name||'')}" aria-label="Where or what did you eat">
+<div class="chips2">${['ok','wrong','bad'].map(k=>`<button class="tg ${m.out===k?'on':''}" data-lg="out" data-v="${k}" aria-pressed="${m.out===k}">${OUT[k][0]}</button>`).join('')}</div>
+<span class="lbl">What went wrong? (optional)</span><div class="chips2">${WRONG.map(([k,l])=>`<button class="tg ${m.wrong.includes(k)?'on':''}" data-lg="wrong" data-v="${k}" aria-pressed="${m.wrong.includes(k)}">${l}</button>`).join('')}</div>
+<textarea data-m="note" maxlength="400" rows="2" placeholder="Anything else? (optional)" aria-label="Note">${esc(m.note||'')}</textarea>${mErr(m)}
+<button class="big" data-lg="save">Save</button>${m.id?`<button class="rep" data-lg="del">Delete this entry</button>`:''}`}
+
+// ================= pens and pharmacy =================
+// Facts checked 23 Dec 2026. Sources are listed on the screen (PSRC). Kept on this phone only (np_pens).
+let PENS=Object.assign({list:[{t:'',exp:''},{t:'',exp:''}],end:'',ok:'',clear:''},ls.get('pens',{}));
+const savePens=()=>ls.set('pens',PENS);
+const PTYPE={epipen:['EpiPen','Hold for 3 seconds.'],jext:['Jext','Hold for 10 seconds.'],other:['Other','Hold for the time printed on it.']};
+const isMon=s=>/^\d{4}-(0[1-9]|1[0-2])$/.test(s||'');
+const niceM=s=>new Date(s+'-15T12:00').toLocaleDateString('en-GB',{month:'short',year:'numeric'});
+const addMon=(s,n)=>{const [y,m]=s.split('-').map(Number);const d=new Date(y,m-1+n,15);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
+// expiry is counted to the end of the month printed on the pen
+function penState(p){const cur=today().slice(0,7);
+  if(!isMon(p.exp))return ['none','Add the expiry month printed on the pen.'];
+  if(p.exp<cur)return ['bad','Expired '+niceM(p.exp)+'. Replace it now.'];
+  if(isMon(PENS.end)&&p.exp<PENS.end)return ['warn','Runs out '+niceM(p.exp)+', before your trip ends. Get a new one before then.'];
+  if(p.exp<addMon(cur,3))return ['warn','Runs out '+niceM(p.exp)+'. Ask for a new one now.'];
+  return ['ok','In date until the end of '+niceM(p.exp)+'.']}
+const penSet=()=>PENS.list.some(p=>isMon(p.exp));
+const PCOL={ok:C.low,warn:C.ask,bad:C.avoid,none:C.none};
+const penLine=(p,i)=>{const s=penState(p);return `<span class="tick" style="background:${PCOL[s[0]]}">${s[0]==='ok'?'✓':s[0]==='none'?'?':'!'}</span><span>${esc(s[1])}${p.t?' '+PTYPE[p.t][1]:''}</span>`};
+const clearDue=()=>!PENS.clear||(Date.now()-new Date(PENS.clear+'T12:00'))/864e5>=30;
+function penHome(){if(!penSet())return '';const S=PENS.list.map(penState);const b=S.findIndex(s=>s[0]==='bad'),w=S.findIndex(s=>s[0]==='warn'),i=b>=0?b:w;
+  return (i>=0?`<button class="err" data-tab="pens" style="text-align:left;${b>=0?'':'border-color:#FFC857'}"><strong>Pen ${i+1}:</strong> ${esc(S[i][1])}</button>`:'')+
+  (PENS.ok===today()?'':`<div class="warn row"><span><strong>Both pens with you?</strong><br>Out of the sun, not in the car.</span><button class="big" data-lg="penok" style="flex:none;min-height:44px;font-size:15px">Yes, both</button></div>`)}
+const PHARM={
+ th:{shop:'ร้านขายยา',rows:[['Cetirizine','เซทิริซีน','','Ask the pharmacist'],['Loratadine','ลอราทาดีน','Clarityne','Ask the pharmacist'],['Fexofenadine','เฟกโซเฟนาดีน','','Ask the pharmacist']],
+  pen:'Branded pens are rare and need a prescription. Some clinics give pre-filled adrenaline syringes instead.',
+  say:['ฉันแพ้ถั่วลิสง ถั่วเปลือกแข็ง และมะพร้าวอย่างรุนแรง','ขอยาแก้แพ้ เซทิริซีน (cetirizine) หรือ ลอราทาดีน (loratadine) ครับ/ค่ะ','กรุณาตรวจสอบว่ายาไม่มีน้ำมันถั่วลิสง น้ำมันถั่วอื่นๆ หรือมะพร้าว'],ask:'cetirizine or loratadine'},
+ vn:{shop:'Nhà thuốc',rows:[['Loratadine','','Clarityne','No prescription'],['Fexofenadine','','Telfast','No prescription'],['Cetirizine','','Zyrtec','May need a prescription']],
+  pen:'Pharmacies don\'t reliably stock pens.',
+  say:['Tôi bị dị ứng rất nặng với đậu phộng (lạc), các loại hạt và dừa.','Tôi muốn mua thuốc dị ứng loratadine hoặc fexofenadine.','Xin kiểm tra giúp thuốc không có dầu đậu phộng, dầu hạt hoặc dừa.'],ask:'loratadine or fexofenadine'},
+ id:{shop:'Apotek',rows:[['Cetirizine','','Incidal-OD, Ryvel','Pharmacy medicine (blue circle on the box)'],['Loratadine','','Claritin','Needs a prescription']],
+  pen:'The adrenaline sold here is for doctors to inject. Pens aren\'t listed for sale.',
+  say:['Saya alergi berat terhadap kacang tanah, kacang pohon dan kelapa.','Saya mau beli obat alergi cetirizine.','Tolong pastikan obatnya tidak mengandung minyak kacang tanah, minyak kacang pohon atau kelapa.'],ask:'cetirizine'},
+ my:{shop:'Farmasi',rows:[['Cetirizine','','Zyrtec','No prescription'],['Loratadine','','Clarityne','No prescription'],['Fexofenadine','','Telfast','No prescription']],
+  pen:'Pens aren\'t always in stock and often have to be ordered in.',
+  say:['Saya alah teruk kepada kacang tanah, kacang pokok dan kelapa.','Saya mahu beli ubat alahan cetirizine atau loratadine.','Tolong pastikan ubat itu tidak mengandungi minyak kacang tanah, minyak kacang pokok atau kelapa.'],ask:'cetirizine or loratadine'}};
+const PSRC=[['Carry two, how to lie, second pen after 5 minutes: GOV.UK (MHRA)','https://www.gov.uk/drug-safety-update/adrenaline-auto-injectors-aais-new-guidance-and-resources-for-safe-use'],['EpiPen storage and 3 second hold: UK leaflet','https://www.medicines.org.uk/emc/product/4289/smpc'],['Jext storage and 10 second hold: UK leaflet','https://www.medicines.org.uk/emc/product/5748/smpc'],['Pens in the heat: Anaphylaxis UK','https://www.anaphylaxis.org.uk/?p=76177'],['Pens on flights: Anaphylaxis UK','https://www.anaphylaxis.org.uk/?p=36688'],['Allergy tablets are not for serious reactions: 2021 guideline review','https://pubmed.ncbi.nlm.nih.gov/33895231/']];
+const PSRC2={
+ th:[['Tablet names: Mahidol University','https://pharmacy.mahidol.ac.th/knowledge/files/0522.pdf'],['Clarityne: MIMS Thailand','https://www.mims.com/thailand/news-updates/topic/th-product-highlight-clarityne'],['Pens: Doctor Lamai Clinic, May 2026','https://www.doctorlamai.com/blog/16294/epi-pen-availability-thailand']],
+ vn:[['Clarityne: Pharmacity','https://www.pharmacity.vn/clarityne-h10vien.html'],['Telfast: Pharmacity','https://www.pharmacity.vn/telfast-hd-180mg-hop30-vien.html'],['Zyrtec: Long Chau','https://nhathuoclongchau.com.vn/thuoc/zyrtec-10mg-1631.html'],['Pens: Nomedic travel guide','https://nomedic.co/travel/vietnam/food-allergies-travel-guide']],
+ id:[['Cetirizine: Halodoc','https://www.halodoc.com/obat-dan-vitamin/cetirizine-10-mg-10-tablet'],['Cetirizine brands: Alodokter','https://www.alodokter.com/cetirizine'],['Loratadine: Halodoc','https://www.halodoc.com/obat-dan-vitamin/loratadine-10-mg-10-tablet'],['Adrenaline: Alomedika','https://reset.alomedika.com/obat/antialergi-dan-obat-untuk-anafilaksis/obat-untuk-anafilaksis/epinefrin/formulasi']],
+ my:[['Tablets: DoctorOnCall','https://www.doctoroncall.com.my/pharmacy/category/non-prescription-medicines/npm-allergy-immune-system/'],['Pens: Dr Kent Woo, May 2026','https://drkentwoo.com/epipen-in-malaysia-what-allergy-patients-must-know/']]};
+const pharmSay=()=>PHARM[st.country].say.map(t=>st.country==='th'?thWords(t):t);
+function pensView(){const co=COUNTRIES[st.country],P=PHARM[st.country];const done=PENS.ok===today();
+  return `<div class="card"><strong style="font-size:18px">Today's check</strong>
+<div class="step"><b>2</b><span><strong>Carry both pens, always.</strong> One may not be enough.</span></div>
+<button class="big" data-lg="penok" ${done?'style="background:#8FD3C8"':''} aria-pressed="${done}">${done?'✓ Both with me today':'Yes, both are with me'}</button></div>
+<div class="card"><strong style="font-size:18px">My pens</strong>
+${PENS.list.map((p,i)=>`<div class="row"><strong>Pen ${i+1}</strong><select class="rsel" data-pen="${i}" data-pf="t" aria-label="Pen ${i+1} brand"><option value="">Which brand?</option>${Object.entries(PTYPE).map(([k,v])=>`<option value="${k}" ${p.t===k?'selected':''}>${v[0]}</option>`).join('')}</select></div>
+<label class="small" for="penE${i}">Expiry month printed on it</label><input type="month" id="penE${i}" data-pen="${i}" data-pf="exp" value="${esc(p.exp)}" placeholder="YYYY-MM"><div class="step" id="penS${i}">${penLine(p,i)}</div>`).join('')}
+<label class="small" for="penEnd">Month your trip ends</label><input type="month" id="penEnd" data-pf="end" value="${esc(PENS.end)}" placeholder="YYYY-MM">
+<span class="small">Warnings show here and on Home when you open the app. It can't send alerts while closed.</span></div>
+<div class="card"><strong style="font-size:18px">Heat</strong>
+${['Keep pens below 25°C. '+co.name+' is often hotter, so use an insulated medicine pouch.','Never in the sun or a parked car.','Not in the fridge or freezer. If the pouch has an ice pack, wrap it in cloth so it never touches the pens.','Flying? Keep them on you, not in the hold or overhead locker.'].map((t,i)=>`<div class="step"><b>${i+1}</b><span>${esc(t)}</span></div>`).join('')}
+<div class="warn"><strong>Look in the pen's window.</strong> The liquid should be clear and colourless. If it's cloudy, coloured or has bits, replace the pen.</div>
+<button class="ghost" data-lg="clear" style="flex:none">${PENS.clear&&!clearDue()?'✓ Looked clear on '+niceD(PENS.clear):PENS.clear?'Last checked '+niceD(PENS.clear)+'. Check again':'I checked, both are clear'}</button></div>
+<div class="err"><strong>Tablets never treat a serious reaction.</strong> Trouble breathing, throat or tongue swelling, or feeling faint: pen first, then call ${co.sos.num}.</div>
+<div class="card"><strong style="font-size:18px">Allergy tablets in ${esc(co.name)}</strong><span class="small">For mild itching or hives only. Ask for the ingredient name, not the brand. Stick to one your doctor or pharmacist has already said is OK for you.</span>
+${P.rows.map(r=>`<div class="ask"><div class="row"><strong>${esc(r[0])}</strong>${r[1]?`<span class="loc2">${esc(r[1])}</span>`:''}</div>${r[2]?`<div>Brand: ${esc(r[2])}</div>`:''}<span class="small">${esc(r[3])}</span></div>`).join('')}
+<span class="small">Check the box shows one ingredient only. Names ending in "D" add a decongestant. Some tablets make you sleepy.</span></div>
+<div class="intro"><span style="font-size:12px;font-weight:800;color:#8FD3C8">SHOW THIS AT THE PHARMACY · ${esc(P.shop)}</span><strong style="font-family:'Noto Sans Thai','Hanken Grotesk',sans-serif;font-weight:600;line-height:1.5">${pharmSay().map(esc).join('<br>')}</strong><span>I have a severe allergy to peanuts, tree nuts and coconut. I would like ${P.ask}. Please check it has no peanut oil, nut oil or coconut.</span><button class="big" data-lg="pharm" style="margin-top:6px">Play out loud</button></div>
+<div class="draft"><span><strong>Draft wording, not yet checked</strong> by a native speaker.</span></div>
+<div class="card"><strong style="font-size:18px">Lost or used a pen in ${esc(co.name)}?</strong><span>Don't count on buying one here. ${esc(P.pen)}</span><span class="small">After using a pen, go to hospital and ask the doctor there about a replacement.</span><button class="ghost" data-tab="sos" style="flex:none">Find the nearest hospital</button></div>
+<details class="card"><summary><strong>Where this comes from</strong></summary><span class="small">Checked 23 Dec 2026. Tablet and pen stock comes from pharmacy and clinic sites and can change.</span>${[...PSRC,...PSRC2[st.country]].map(s=>`<div><a class="lnk" href="${s[1]}" target="_blank" rel="noopener">${esc(s[0])}</a></div>`).join('')}</details>
+<span class="small">A guide, not medical advice. Follow your doctor's plan and the leaflet in your own pen.</span>`}
+document.addEventListener('change',e=>{const d=e.target.dataset;if(!d||!d.pf)return;const v=e.target.value;
+  if(d.pf==='end')PENS.end=v;else PENS.list[+d.pen][d.pf]=v;savePens();
+  PENS.list.forEach((p,i)=>{const el=$('penS'+i);if(el)el.innerHTML=penLine(p,i)})});
+
+// ---- clicks for the trip log and pens ----
+async function shareText(title,text){
+  try{if(navigator.share){await navigator.share({title,text});return true}}catch(e){if(e.name==='AbortError')return false}
+  try{await navigator.clipboard.writeText(text);toast('Copied. Paste it anywhere to keep it.');return true}catch{toast('Could not share on this phone.');return false}}
+function logClick(b){const a=b.dataset.lg;if(!a)return false;const v=b.dataset.v,m=st.modal;
+  switch(a){
+    case 'scan':{const e=logScan(v);if(!e)break;const y=$('page').scrollTop;render();$('page').scrollTop=y;v==='ok'?toast('Saved to your trip log.'):openLog(e);break}
+    case 'err':{const e=logPut({kind:'app',name:st.scanErr.mode==='menu'?'Menu photo':'Label photo',said:st.scanErr.msg,out:'wrong',wrong:['app']});st.scanErr=null;render();openLog(e);break}
+    case 'add':openM({k:'log',name:'',said:'',out:'ok',wrong:[],note:''});break;
+    case 'open':{const e=LOG.find(x=>x.id===b.dataset.id);if(e)openLog(e);break}
+    case 'out':m.out=v;m.noFocus=true;renderModal();break;
+    case 'wrong':{const i=m.wrong.indexOf(v);i<0?m.wrong.push(v):m.wrong.splice(i,1);if(m.wrong.length&&m.out!=='bad')m.out='wrong';m.noFocus=true;renderModal();break}
+    case 'save':{if(!m.id&&!(m.name||'').trim()){m.err='Add where or what you ate.';renderModal();break}
+      logPut({...(m.id?{id:m.id}:{}),name:(m.name||'').trim(),out:m.out,wrong:m.wrong,note:(m.note||'').trim()});closeM();render();toast('Saved to your trip log.');break}
+    case 'del':if(m.sure){LOG=LOG.filter(x=>x.id!==m.id);saveLog();if(st.live&&st.live.lid===m.id)st.live.lid=null;closeM();render();toast('Deleted.')}else{m.sure=true;m.noFocus=true;m.err='Tap Delete again to remove it for good.';renderModal()}break;
+    case 'share':shareText('My NutPass trip log',logText()).then(ok=>{if(ok){ls.set('logShared',today());if(st.tab==='log')render()}});break;
+    case 'copy':navigator.clipboard.writeText(logText()).then(()=>toast('Copied.'),()=>toast('Could not copy on this phone.'));break;
+    case 'penok':PENS.ok=PENS.ok===today()?'':today();savePens();render();break;
+    case 'clear':{PENS.clear=today();savePens();const y=$('page').scrollTop;render();$('page').scrollTop=y;break}
+    case 'pharm':speak(pharmSay(),VOICE[st.country]);break;
+  }
+  return true}
+
 // ================= render =================
 const TABS=[['home','Home','M4 11l8-7 8 7v9h-5v-6H9v6H4z'],['card','Card','M3 6h18v12H3zM7 10h6M7 14h10'],['scan','Scan','M4 8V5h3M17 5h3v3M20 16v3h-3M7 19H4v-3M8 12h8'],['guide','Guide','M4 5h7a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H4zM20 5h-5a2 2 0 0 0-2 2'],['sos','SOS','M12 4v16M4 12h16'],['comm','People','M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21v-1a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v1M16 3.5a4 4 0 0 1 0 7.5M22 21v-1a6 6 0 0 0-4-5.6']];
-const TITLES={saved:'Trip pack',home:'Where to eat?',map:'Eat near me',card:'My allergy card',scan:'Scan a label',guide:'Food guide',sos:'Emergency',more:'Settings and notes',comm:'Community'};
+const TITLES={log:'Trip log',pens:'My pens',saved:'Trip pack',home:'Where to eat?',map:'Eat near me',card:'My allergy card',scan:'Scan a label',guide:'Food guide',sos:'Emergency',more:'Settings and notes',comm:'Community'};
 function renderSheet(){
   let h;const p=st.sel&&st.places.find(x=>x.id===st.sel);
   if(p)h=placeView(p);else if(st.mode==='browse')h=browseView();else if(st.phase==='done')h=doneView();else if(st.phase==='dish'||st.phase==='dishing')h=dishView();else if(st.phase==='scanning')h=scanView();else h=idleView();
@@ -1085,7 +1235,7 @@ function render(){if(st.buddy)return;
   if(cseg)$('seg').innerHTML=cseg.map(([k,l])=>`<button data-cpage="${k}" class="${(st.cpage||'places')===k?'on':''}">${l}</button>`).join('');
   $('page').hidden=onMap;$('sheet').hidden=!onMap;$('mtop').hidden=!onMap;
   if(!onMap){$('banner').hidden=true;$('chips').hidden=true;$('scanHere').hidden=true;
-    $('page').innerHTML=st.tab==='saved'?savedView():st.tab==='home'?homeView():st.tab==='card'?cardView():st.tab==='scan'?scanLabelView():st.tab==='guide'?guideView():st.tab==='sos'?sosView():st.tab==='comm'?commView():st.page==='notes'?notesView():setupView();$('page').scrollTop=0;return}
+    $('page').innerHTML=st.tab==='log'?logView():st.tab==='pens'?pensView():st.tab==='saved'?savedView():st.tab==='home'?homeView():st.tab==='card'?cardView():st.tab==='scan'?scanLabelView():st.tab==='guide'?guideView():st.tab==='sos'?sosView():st.tab==='comm'?commView():st.page==='notes'?notesView():setupView();$('page').scrollTop=0;return}
   $('mseg').innerHTML=[['find','Top picks'],['browse','All places']].map(([k,l])=>`<button data-mode="${k}" class="${st.mode===k?'on':''}">${l}</button>`).join('');
   const demo=DEMO();const y=66;
   $('banner').hidden=!demo;$('banner').style.top=`calc(${y}px + env(safe-area-inset-top))`;
@@ -1099,11 +1249,14 @@ function render(){if(st.buddy)return;
 }
 function openPlace(id){st.from=st.mode==='find'&&st.phase==='done'?'done':st.mode==='find'&&st.phase==='dish'?'dish':'list';st.sel=id;if(snap<1)setSnap(1);render();const p=st.places.find(x=>x.id===id);if(p)MAP.pan(p)}
 function saveNote(v){const p=st.places.find(x=>x.id===st.sel);if(!p)return;const t=($('noteText')?.value||'').trim();
-  notes[p.id]={name:p.name,lat:p.lat,lng:p.lng,v,t,d:today()};ls.set('notes',notes);applyNote(p);render();toast(v==='bad'?'Saved. This place now shows as Avoid for you.':'Saved to My notes.')}
+  const said=placeSaid(p);
+  if(v==='wrong'){const e=logPlace(p,'wrong',t,said);e?openLog(e):toast('This is a sample place, so there is nothing to log.');return}
+  const e=logPlace(p,v,t,said);
+  notes[p.id]={name:p.name,lat:p.lat,lng:p.lng,v,t,d:today()};ls.set('notes',notes);applyNote(p);render();toast(v==='bad'?'Saved. This place now shows as Avoid for you.':e?'Saved to your notes and trip log.':'Saved to My notes.');if(v==='bad'&&e)openLog(e)}
 
 // ================= events =================
 document.addEventListener('click',async e=>{if(e.target.id==='modal'){closeM();return}const b=e.target.closest('button,[data-tab]');if(!b)return;const d=b.dataset;
-  if(commClick(b))return;
+  if(logClick(b)||commClick(b))return;
   if(d.tab&&st.modal)closeM();
   if(d.tab){st.tab=d.tab;st.sel=null;render();if(d.tab==='map')setSnap(1);return}
   if(d.go==='setup'){st.tab='more';st.page='setup';render();return}
@@ -1175,6 +1328,7 @@ if(location.hash.startsWith('#buddy-')){st.buddy=dec(location.hash.slice(7));}
 if(st.buddy){document.querySelector('.tabs').hidden=true;$('seg').hidden=true;document.querySelector('.hdr-r').hidden=true;$('ttl').textContent='How to help';$('page').hidden=false;$('page').innerHTML=buddyView(st.buddy);$('sheet').hidden=true;}
 else{render();boot();}
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{st.offline=true;if(st.tab==='home')render()}).catch(()=>{})}
+try{navigator.storage?.persist?.()}catch{} // ask the phone not to clear the saved keys, notes and log
 addEventListener('offline',()=>{if(st.tab==='map'&&!DEMO())toast('No signal. Your last top picks are in Trip pack on the Home screen.')});
 }
 </script>

@@ -10,6 +10,8 @@ The app opens straight away (no passcode while Samuel is the only tester). The d
 ## What's live
 - **Map and nearest hospital:** real places from Google Maps once a Google key is added in Setup.
 - **Label and menu photos:** read for real by Claude once a Claude key is added in Setup. Rough guide only: it never says a food is safe.
+- **Trip log:** one tap after a real scan or on a real place saves what the app said and what went wrong. Kept on the phone only, never in this repository.
+- **Pens and pharmacy:** pen expiry and heat reminders, a daily carry-two check, and allergy tablet names by country. Sources are listed on the screen (checked 23 Dec 2026).
 
 No API keys are stored in this code. Each person pastes their own keys in the app's Setup screen; they are kept on that phone only. Restrict the Google key to this site's address and set a monthly spend limit on the Claude key.
 
