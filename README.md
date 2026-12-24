@@ -1,6 +1,6 @@
-# NutPass trial app
+# NutEase trial app
 
-Private trial of NutPass, the travel app for nut and coconut allergies.
+Private trial of NutEase (called NutPass until Dec 2026), the travel app for nut and coconut allergies.
 
 - App: https://s4m0gle1708.github.io/nutpass/
 - Demo website: https://s4m0gle1708.github.io/nutpass/website/
