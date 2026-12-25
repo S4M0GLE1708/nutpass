@@ -319,6 +319,13 @@ button:active{opacity:.75}
 .fold>summary::-webkit-details-marker{display:none}
 .fold>summary::after{content:"";flex:none;width:9px;height:9px;border:solid var(--muted);border-width:0 2.2px 2.2px 0;transform:rotate(45deg) translate(-2px,-2px);transition:transform .18s}
 .fold[open]>summary::after{transform:rotate(225deg) translate(-2px,-2px)}
+.wtop{display:flex;align-items:center;gap:18px;background:var(--teal);color:#fff;border-radius:var(--r2);padding:18px 20px;font-size:15px;line-height:1.4}
+.wtop svg{flex:none}.wtop strong{display:block;font-size:21px;line-height:1.15;margin-bottom:8px}
+.wlist{display:flex;flex-direction:column;gap:8px}
+.wstep{display:flex;gap:14px;align-items:flex-start;width:100%;text-align:left;border:0;background:var(--soft);color:var(--ink);border-radius:var(--r1);padding:16px;font:inherit;font-size:15px;line-height:1.4;cursor:pointer}
+.wstep strong{display:block;font-size:17px;margin-bottom:3px}
+.wstep i{flex:none;width:28px;height:28px;border-radius:8px;border:2px solid var(--teal);background:#fff;display:grid;place-items:center;font-style:normal;font-weight:800}
+.wstep[aria-pressed=true] i{background:var(--teal);color:#fff}
 .fold>.fb{display:flex;flex-direction:column;gap:14px;padding:4px 20px 20px}
 .how summary{color:var(--act);font-size:15px;font-weight:700;min-height:44px;display:flex;align-items:center;cursor:pointer}
 .page>#sayAll{position:sticky;bottom:0;z-index:2;box-shadow:0 34px 0 var(--bg),0 -10px 0 var(--bg)}
@@ -963,9 +970,10 @@ ${['Use the pen at the first sign of a serious reaction. Do not wait.','Remove t
 <div class="intro"><span style="font-size:15px;font-weight:600;color:#8FD3C8">Show this to someone nearby</span><strong style="font-family:'Noto Sans Thai',sans-serif;font-weight:600;line-height:1.45">${esc(st.country==='th'?thWords(s.phrase):s.phrase)}</strong><span>${esc(s.en)}</span><button class="big" id="saySos" style="margin-top:6px">Play out loud</button></div>
 ${hospView()}
 <button class="ghost" data-tab="pens" style="flex:none">My pens and pharmacy</button>
+<button class="ghost" data-tab="watch" style="flex:none">Set up iPhone and Apple Watch SOS</button>
 ${buddyForm()}
 <span class="small">Numbers to be double-checked against official sources before launch.</span>`}
-const IC={"eat": "M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11zM12 12.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z", "card": "M3 6h18v12H3zM7 10h6M7 14h10", "scan": "M4 8V5h3M17 5h3v3M20 16v3h-3M7 19H4v-3M8 12h8", "guide": "M12 7v13M12 7a3 3 0 0 0-3-3H3v13h6a3 3 0 0 1 3 3 3 3 0 0 1 3-3h6V4h-6a3 3 0 0 0-3 3z", "sos": "M5 4h4l2 5-2.500 1.500a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2", "pens": "M9 3h6v4H9zM8 7h8v10H8zM12 17v4M8 12h8", "log": "M5 3h14v18H5zM9 8h6M9 12h6M9 16h3", "saved": "M12 3v12M7 10l5 5 5-5M5 20h14", "comm": "M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21v-1a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v1M16 3.500a4 4 0 0 1 0 7.500M22 21v-1a6 6 0 0 0-4-5.600"};
+const IC={"eat": "M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11zM12 12.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z", "card": "M3 6h18v12H3zM7 10h6M7 14h10", "scan": "M4 8V5h3M17 5h3v3M20 16v3h-3M7 19H4v-3M8 12h8", "guide": "M12 7v13M12 7a3 3 0 0 0-3-3H3v13h6a3 3 0 0 1 3 3 3 3 0 0 1 3-3h6V4h-6a3 3 0 0 0-3 3z", "sos": "M5 4h4l2 5-2.500 1.500a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2", "pens": "M9 3h6v4H9zM8 7h8v10H8zM12 17v4M8 12h8", "log": "M5 3h14v18H5zM9 8h6M9 12h6M9 16h3", "watch": "M8 7h8a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2zM9 7V3h6v4M9 17v4h6v-4", "saved": "M12 3v12M7 10l5 5 5-5M5 20h14", "comm": "M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21v-1a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v1M16 3.500a4 4 0 0 1 0 7.500M22 21v-1a6 6 0 0 0-4-5.600"};
 const ico=(k,s=24)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${IC[k]}"/></svg>`;
 const CHEV='<svg class="ch" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
 const LANGN={th:'Thai',vn:'Vietnamese',id:'Indonesian',my:'Malay'};
@@ -979,7 +987,7 @@ function homeView(){const co=COUNTRIES[st.country];
 <button class="mapcard" data-tab="map"><svg viewBox="0 0 350 212" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="#D3E4DE">${[[12,10,40,34],[70,8,52,30],[136,12,38,26],[12,72,34,40],[62,84,30,28],[150,58,44,34],[222,10,46,22],[284,8,54,18],[222,66,34,26],[272,108,60,30],[150,108,50,28],[12,128,60,26]].map(r=>`<rect x="${r[0]}" y="${r[1]}" width="${r[2]}" height="${r[3]}" rx="5"/>`).join('')}</g><path d="M0 54h350M128 0v212M208 0v212M0 122h128M208 100h142" stroke="#fff" stroke-width="9" fill="none"/><circle cx="172" cy="82" r="56" fill="#0F4C5C" opacity=".10"/><circle cx="172" cy="82" r="8" fill="#2563EB" stroke="#fff" stroke-width="3"/>${P.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="8" fill="${p[2]}" stroke="#fff" stroke-width="2.5"/>`).join('')}</svg><span class="go">${ico('eat',22)}Find food near me</span></button>
 <button class="wide2" data-tab="card"><span class="ic1">${ico('card')}</span><span><strong>Show my allergy card</strong>Hand it to staff, in ${LANGN[st.country]}</span>${CHEV}</button>
 ${DEMO()?`<button class="warn" data-go="setup" style="text-align:left">Showing <strong>sample places</strong> until you add your Google key. <strong style="color:var(--act)">Set it up</strong></button>`:''}
-<div class="list">${li('guide','Food guide','What to avoid in '+esc(co.name))}${li('comm','Community','Notes from other travellers')}${li('pens','My pens and pharmacy',penT())}${li('log','Trip log',logT())}${li('saved','Trip pack',st.offline?'Ready with no signal':'Saving for offline use…')}</div>`+FOOT}
+<div class="list">${li('guide','Food guide','What to avoid in '+esc(co.name))}${li('comm','Community','Notes from other travellers')}${li('pens','My pens and pharmacy',penT())}${li('watch','iPhone and Apple Watch SOS',watchT())}${li('log','Trip log',logT())}${li('saved','Trip pack',st.offline?'Ready with no signal':'Saving for offline use…')}</div>`+FOOT}
 function notesView(){const list=Object.entries(notes).sort((a,b)=>(b[1].d||'').localeCompare(a[1].d||''));
   return `<div class="statrow"><div><strong>${list.length}</strong><span>places noted</span></div><div><strong>${list.filter(x=>x[1].v==='ok').length}</strong><span>ate fine</span></div><div><strong>${list.filter(x=>x[1].v==='bad').length}</strong><span>reactions</span></div></div>
 ${list.length?list.map(([id,n])=>`<div class="top"><span style="flex:none;width:14px;height:14px;border-radius:50%;border:1.5px solid #0E2A32;background:${n.v==='ok'?C.low:n.v==='bad'?C.avoid:C.none}"></span><span><span class="nm">${esc(n.name)}</span><span class="mt">${esc(n.d)} · ${n.v==='ok'?'Ate here, fine':n.v==='bad'?'Had a reaction':'Note'}${n.t?' · '+esc(n.t):''}</span></span></div>`).join(''):`<div class="warn">No notes yet. After you eat somewhere, open it on the map and tap <strong>Ate here, fine</strong>. Your notes change that place's score next time.</div>`}
@@ -1381,6 +1389,38 @@ document.addEventListener('change',e=>{const d=e.target.dataset;if(!d||!d.pf)ret
   if(d.pf==='end')PENS.end=v;else PENS.list[+d.pen][d.pf]=v;savePens();
   PENS.list.forEach((p,i)=>{const el=$('penS'+i);if(el)el.innerHTML=penLine(p,i)})});
 
+// ================= iPhone and Apple Watch set-up =================
+// Steps checked against Apple's support pages on 25 Dec 2026 (WSRC). Ticks are kept on this phone only (np_watch).
+// This screen only points to Apple's own features. It never reads health data or says whether someone is having a reaction.
+let WATCH=ls.get('watch',[]);
+const WTEXT='Severe allergy (anaphylaxis) to peanuts, tree nuts and coconut. I carry adrenaline pens.';
+const WSTEPS=[
+ ['id','Add your allergy to Medical ID','iPhone','Open the Health app, tap your profile picture, then Medical ID. No picture? Tap Browse, then Profile. Add your allergy and your pens.'],
+ ['lock','Let helpers see it','iPhone','On the same screen, turn on Show When Locked and Share During Emergency Call.'],
+ ['ice','Add an emergency contact','iPhone','Also in Medical ID. Pick someone who will answer while you are away.'],
+ ['side','Turn on the side button call','Watch','In the Watch app on your iPhone, tap My Watch, then Emergency SOS. Turn on Hold Side Button to Dial.'],
+ ['see','Check it on your wrist','Watch','On the watch, open Settings, SOS, then Medical ID. Your allergy should be there.'],
+];
+const WSRC=[['Apple: set up Medical ID','https://support.apple.com/105072'],['Apple: Medical ID on Apple Watch','https://support.apple.com/en-ie/guide/watch/apd58cd0b3f4/watchos'],['Apple: Emergency SOS on Apple Watch','https://support.apple.com/108374']];
+const watchN=()=>WSTEPS.filter(s=>WATCH.includes(s[0])).length;
+const watchT=()=>watchN()===WSTEPS.length?'All set up':watchN()?watchN()+' of '+WSTEPS.length+' steps done':'Put your allergy on your lock screen and wrist';
+function watchView(){const co=COUNTRIES[st.country];
+  const row=([k,n,,t])=>{const on=WATCH.includes(k);return `<button class="wstep" data-lg="watch" data-v="${k}" aria-pressed="${on}"><i aria-hidden="true">${on?'✓':''}</i><span><strong>${n}</strong>${t}</span></button>`};
+  const part=w=>WSTEPS.filter(s=>s[2]===w).map(row).join('');
+  return `<div class="wtop"><svg width="96" height="132" viewBox="0 0 96 132" aria-hidden="true"><path d="M26 34l5-32h34l5 32M26 98l5 32h34l5-32" fill="#8FD3C8"/><rect x="88" y="52" width="5" height="22" rx="2.5" fill="#FF7A6E"/><rect x="8" y="24" width="80" height="84" rx="24" fill="#06181D" stroke="#DCE6E5" stroke-width="5"/><text x="48" y="62" text-anchor="middle" fill="#FF7A6E" font-size="21" font-weight="800">SOS</text><text x="48" y="82" text-anchor="middle" fill="#fff" font-size="12.500" font-weight="700">Nut allergy</text></svg><span><strong>Help can read your allergy, even if you can't speak</strong>About 5 minutes, using features Apple already gives you.</span></div>
+<span class="lbl">On your iPhone</span>
+<div class="wlist">${part('iPhone')}</div>
+<div class="card"><span class="small">Text for your Medical ID. Change it if your allergies are different.</span><strong>${esc(WTEXT)}</strong><button class="ghost" data-lg="watchcopy" style="flex:none">Copy this text</button></div>
+<span class="lbl">If you have an Apple Watch</span>
+<div class="wlist">${part('Watch')}</div>
+<div class="err"><strong>In a reaction, use your pen first.</strong> Then hold the watch's side button and keep holding. It calls local emergency services after a countdown. Don't practise this, because the call is real.</div>
+<details class="card fold"><summary>Will it work in ${esc(co.name)}?</summary><div class="fb"><span>Usually, but don't rely on it alone. Know the number too: <strong>${co.sos.num}</strong>.</span>
+<div class="step"><b>1</b><span><strong>Watch with its own mobile signal:</strong> Series 5, SE, Ultra or newer can call abroad.</span></div>
+<div class="step"><b>2</b><span><strong>Any other watch:</strong> it needs your iPhone close by.</span></div>
+<div class="step"><b>3</b><span>Abroad, it may not be able to text your location to your contacts. Sharing Medical ID on a call doesn't work in every country either.</span></div></div></details>
+<details class="card fold"><summary>Where this comes from</summary><div class="fb"><span class="small">Checked 25 Dec 2026. Menu names can change when Apple updates.</span>${WSRC.map(s=>`<div><a class="lnk" href="${s[1]}" target="_blank" rel="noopener">${esc(s[0])}</a></div>`).join('')}</div></details>
+<span class="small">Neither NutEase nor your watch can tell if you're having a reaction. Go by how you feel and your doctor's plan.</span>`}
+
 // ---- clicks for the trip log and pens ----
 async function shareText(title,text){
   try{if(navigator.share){await navigator.share({title,text});return true}}catch(e){if(e.name==='AbortError')return false}
@@ -1400,13 +1440,15 @@ function logClick(b){const a=b.dataset.lg;if(!a)return false;const v=b.dataset.v
     case 'copy':navigator.clipboard.writeText(logText()).then(()=>toast('Copied.'),()=>toast('Could not copy on this phone.'));break;
     case 'penok':PENS.ok=PENS.ok===today()?'':today();savePens();render();break;
     case 'clear':{PENS.clear=today();savePens();const y=$('page').scrollTop;render();$('page').scrollTop=y;break}
+    case 'watch':{const i=WATCH.indexOf(v);i<0?WATCH.push(v):WATCH.splice(i,1);ls.set('watch',WATCH);const y=$('page').scrollTop;render();$('page').scrollTop=y;const el=document.querySelector(`[data-lg="watch"][data-v="${v}"]`);if(el)el.focus({preventScroll:true});break}
+    case 'watchcopy':navigator.clipboard.writeText(WTEXT).then(()=>toast('Copied. Paste it into Medical ID.'),()=>toast('Could not copy on this phone.'));break;
     case 'pharm':speak(pharmSay(),VOICE[st.country]);break;
   }
   return true}
 
 // ================= render =================
 const TABS=[['home','Home','M4 11l8-7 8 7v9h-5v-6H9v6H4z'],['map','Eat',IC.eat],['card','Card',IC.card],['scan','Scan',IC.scan],['sos','SOS',IC.sos]];
-const TITLES={log:'Trip log',pens:'My pens',saved:'Trip pack',home:'Where to eat?',map:'Eat near me',card:'My allergy card',scan:'Scan',guide:'Food guide',sos:'Emergency',more:'Settings',comm:'Community'};
+const TITLES={log:'Trip log',pens:'My pens',watch:'SOS set-up',saved:'Trip pack',home:'Where to eat?',map:'Eat near me',card:'My allergy card',scan:'Scan',guide:'Food guide',sos:'Emergency',more:'Settings',comm:'Community'};
 function renderSheet(){$('app').toggleAttribute('data-vibe-on',vibeOn());$('app').style.setProperty('--vb',vibeNow().c);
   let h;const p=st.sel&&st.places.find(x=>x.id===st.sel);
   if(p)h=placeView(p);else if(st.mode==='browse')h=browseView();else if(st.phase==='done')h=doneView();else if(st.phase==='dish'||st.phase==='dishing')h=dishView();else if(st.phase==='scanning')h=scanView();else h=idleView();
@@ -1425,7 +1467,7 @@ function render(){if(st.buddy)return;const pg=$('page');if(lastK)SCR[lastK]=pg.s
   if(cseg)$('seg').innerHTML=cseg.map(([k,l])=>`<button data-cpage="${k}" class="${(st.cpage||'places')===k?'on':''}">${l}</button>`).join('');
   $('page').hidden=onMap;$('sheet').hidden=!onMap;$('mtop').hidden=!onMap;
   if(!onMap){$('banner').hidden=true;$('chips').hidden=true;$('scanHere').hidden=true;
-    $('page').innerHTML=st.tab==='log'?logView():st.tab==='pens'?pensView():st.tab==='saved'?savedView():st.tab==='home'?homeView():st.tab==='card'?cardView():st.tab==='scan'?scanLabelView():st.tab==='guide'?guideView():st.tab==='sos'?sosView():st.tab==='comm'?commView():st.page==='notes'?notesView():setupView();if(open)[...pg.querySelectorAll('details')].forEach((x,i)=>{if(i in open)x.open=open[i]});pg.scrollTop=same||st.goingBack?SCR[K]||0:0;lastK=K;st.goingBack=false;return}
+    $('page').innerHTML=st.tab==='log'?logView():st.tab==='pens'?pensView():st.tab==='watch'?watchView():st.tab==='saved'?savedView():st.tab==='home'?homeView():st.tab==='card'?cardView():st.tab==='scan'?scanLabelView():st.tab==='guide'?guideView():st.tab==='sos'?sosView():st.tab==='comm'?commView():st.page==='notes'?notesView():setupView();if(open)[...pg.querySelectorAll('details')].forEach((x,i)=>{if(i in open)x.open=open[i]});pg.scrollTop=same||st.goingBack?SCR[K]||0:0;lastK=K;st.goingBack=false;return}
   lastK='';
   $('mseg').innerHTML=[['find','Top picks'],['browse','All places']].map(([k,l])=>`<button data-mode="${k}" class="${st.mode===k?'on':''}">${l}</button>`).join('');
   const demo=DEMO();const y=66;
