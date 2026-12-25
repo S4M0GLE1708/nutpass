@@ -125,6 +125,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .stats div{background:var(--cream);border-radius:10px;padding:7px 4px;text-align:center}
 .stats strong{display:block;font-size:16px;line-height:1.15}
 .stats span{font-size:10.5px;font-weight:700;color:var(--muted)}
+.eat{border-radius:12px;padding:12px 14px;font-size:15px;line-height:1.5;display:flex;flex-direction:column;gap:8px}.eat b{display:block}.eat.good{background:var(--r-good)}.eat.ask{background:var(--r-ask)}.eat.avoid{background:var(--r-avoid)}
 .meter{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.meter div{height:100%;border-radius:4px}
 .find{display:flex;gap:9px;align-items:flex-start;font-size:13.5px;line-height:1.4}
 .find .s{flex:none;font-weight:800;width:14px;text-align:center}
@@ -217,7 +218,7 @@ details.card summary{cursor:pointer;min-height:28px}
 
 /* ---- shared by all three looks: calmer spacing, fewer sizes, colour means risk only ---- */
 :root{--bg:#fff;--card:#fff;--soft:#F3F6F5;--act:#0F4C5C;--act-ink:#fff;--b2:#E3EFEE;--b2-ink:#0F4C5C;--hd:var(--bg);--hd-ink:var(--ink);--r1:14px;--r2:18px;
---r-avoid:#FFDFDB;--rt-avoid:#8E1F16;--r-ask:#FFEDC4;--rt-ask:#6B4300;--r-low:#D5EEE8;--rt-low:#0C4F41;--r-none:#E6EBEC;--rt-none:#3F545B;--alarm:#C7362B}
+--r-avoid:#FFDFDB;--rt-avoid:#8E1F16;--r-ask:#FFEDC4;--rt-ask:#6B4300;--r-low:#D5EEE8;--rt-low:#0C4F41;--r-good:#E5F1CB;--rt-good:#3C5410;--r-none:#E6EBEC;--rt-none:#3F545B;--alarm:#C7362B}
 html,body{background:var(--hd)}
 .app{background:var(--bg)}
 body,button,input,select{font-family:var(--font)}
@@ -406,10 +407,10 @@ button:active{opacity:.75}
 <script src="vendor/leaflet.js"></script>
 <script>
 {
-const C={low:'#8FD3C8',ask:'#FFC857',avoid:'#FF5A4E',none:'#C9D3D6'};
+const C={low:'#8FD3C8',ask:'#FFC857',avoid:'#FF5A4E',none:'#C9D3D6',good:'#B5D67A'};
 const B=k=>`var(--r-${k});color:var(--rt-${k})`;
-const PINC={low:'#2FAE90',ask:'#F4B545',avoid:'#F0605A',none:'#A9B7BB'};
-const RL={low:'Lower risk',ask:'Ask first',avoid:'Avoid',none:'Not enough info'};
+const PINC={low:'#2FAE90',ask:'#F4B545',avoid:'#F0605A',none:'#A9B7BB',good:'#7FA83A'};
+const RL={low:'Lower risk',good:'Good options',ask:'Ask first',avoid:'Avoid',none:'Not enough info'};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const ls={get(k,d){try{const v=localStorage.getItem('np_'+k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem('np_'+k,JSON.stringify(v))}catch{}}};
@@ -455,7 +456,7 @@ const DEMO=()=>!cfg.gkey||st.demoForced;
 
 // Vibe colours stay clear of red, amber and green: those only ever mean the nut risk.
 const VIBES=[
- {k:'safe',n:'Play it safe',d:'Lower risk only. Places used to allergies.',c:'#0B6B7E',ic:'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z',
+ {k:'safe',n:'Play it safe',d:'Lower risk and good options only.',c:'#0B6B7E',ic:'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z',
   groups:[[['restaurant'],'POPULARITY'],[['restaurant'],'DISTANCE']],only:['low'],w:[1.6,.6,.6]},
  {k:'local',n:'Local but careful',d:'Local food, from the more careful kitchens.',c:'#5C6812',ic:'M4 11h16M6 11a6 6 0 0 0 12 0M9 7c0-2 1-3 3-3s3 1 3 3',
   groups:[[['restaurant'],'POPULARITY'],[['restaurant'],'DISTANCE']],test:p=>p.local&&!p.quick,w:[1.2,.6,.8]},
@@ -486,14 +487,47 @@ const GOOD=/(careful|accommodat|knowledgeable|understood|took (it|my allergy) se
 const BAD=/(reaction|hospital|ambulance|epi ?pen|ignored|didn'?t understand|did not understand|still (had|contained|came with)|cross[- ]contam|got sick)/i;
 const sentences=t=>String(t||'').split(/(?<=[.!?])\s+|\n+/).filter(Boolean);
 const clip=s=>s.length>140?s.slice(0,137)+'…':s;
+// UK chains whose own allergen pages we have read (checked 25 Dec 2026). Each one lists allergens item by item,
+// and each one also says shared equipment means nothing is guaranteed allergen-free.
+// Nearly every kitchen says that, so the notice is shown as cross-contact and does not lower the score.
+// A chain with an item-by-item menu below can reach Good options. No chain reaches Lower risk. Coconut is not one of the UK's 14 listed allergens.
+const CHAINS=[
+ {n:'Costa',re:/^costa coffee\b/,bare:/^costa$/,site:/(^|\.)costa\.co\.uk$/,url:'https://www.costa.co.uk/sustainability/nutrition/allergens'},
+ {n:'Starbucks',re:/^starbucks\b/,url:'https://www.starbucks.co.uk/sites/starbucks-uk-pwa/files/2026-05/SUM26_UK_AllergenBook_CORE_FOOD_v02.pdf'},
+ {n:'Pret',re:/^pret( a manger)?\b/,url:'https://www.pret.co.uk/en-GB/allergenguide'},
+ {n:'Caffè Nero',re:/^caffe nero\b/,url:'https://caffenero.com/uk/menu'},
+ {n:'Greggs',re:/^greggs\b/,url:'https://www.greggs.com/nutrition'},
+];
+// Read from each chain's own guide and checked row by row on 25 Dec 2026.
+// eat: guide lists no peanut or tree nut, as an ingredient or a may-contain. trace: may contain. no: a nut is an ingredient.
+// After "until" the list is ignored and the chain drops back to Ask first, so an old menu is never shown as current.
+const MENUS={"Costa":{"from":"Costa store allergen guide, 22 Oct 2026 to 6 Jan 2027","until":"2027-01-06","eat":[["Toasties and paninis",["Ham & cheese toastie","Wiltshire ham & cheddar toastie","Cheddar & roasted tomato toastie","Heinz Beanz & cheese toastie","Four cheese toastie","Nacho chilli cheese & chicken toastie","Philly cheesesteak toastie","Vegan ham & cheeze toastie","Festive feast toastie","Pigs & blankets toastie","Tuna melt panini","Brie, bacon & cranberry panini"]],["Sandwiches and wraps",["BLT","Free range egg mayo","Prawn mayo","Roast chicken salad","All day breakfast wrap","Chicken fajita wrap","Festive flatbread"]],["Breakfast",["Smoked bacon bap","Pork sausage bap","Egg & mushroom bap","Ham & cheddar croissant","White toast","Jumbo oats porridge"]],["Hot meals and snacks",["Mac & cheese","Sausage roll","Cheese bites","Apple slices","Watermelon"]],["Sweet",["Cinnamon bun","Milk chocolate cookie","Double chocolate cookie","All butter sultana scone","Caramel waffles","Ginger biscuits"]],["Drinks, with dairy or oat milk",["Americano","Latte","Flat white","Cappuccino","Mocha","Hot chocolate","English breakfast tea"]]],
+  "trace":["All butter croissant","Pain au chocolat","Blueberry muffin","Triple chocolate muffin","Chocolate brownie","Lemon drizzle loaf cake","Millionaire’s shortbread","Fruited teacake","All butter mince pie","Instant porridge","Gingerbread latte","Terry’s Chocolate Orange hot chocolate"],
+  "no":["Almond croissant","Bakewell tart","Raspberry & almond bake","Carrot & walnut cake","Sticky pecan mini loaf","Dubai style pistachio tiffin","Chocolate & pistachio cookie sandwich","Gluten free brownie bar","Gluten free mince tart","Fruit & nut mix","Golden hazel latte with Ferrero Rocher","Any drink with coconut milk"]},
+ "Greggs":{"from":"Greggs allergen guide, version 15, 27 Oct 2026","until":"2027-01-31","eat":[["Bakes and pizza",["Sausage Roll","Steak Bake","Chicken Bake","Cheese & Onion Bake","Vegetable Bake","Sausage, Bean & Cheese Melt","Margherita Pizza","Pepperoni Pizza","Spicy Chicken Pizza"]],["Breakfast",["Bacon Breakfast Roll","Sausage Breakfast Roll","Omelette with cheese Breakfast Roll"]],["Sandwiches and toasties",["Ham & Cheese Toastie","Ham & Cheese Baguette","Tuna Crunch Baguette","Roast Chicken Mayonnaise Baguette","Mexican Chicken Flatbread","BLT"]],["Hot food",["Mac & Cheese","Southern Fried Potato Wedges","Southern Fried Chicken Goujons","Tomato Soup (GF)"]],["Sweet",["Jam Doughnut","Triple Chocolate Doughnut","Triple Chocolate Muffin","Yum Yum","Apple Danish","Cream Éclair"]],["Drinks",["Americano","Latte","Flat White","Cappuccino","Mocha","Hot Chocolate","White Tea"]]],
+  "trace":["All Butter Croissant","Pain au Chocolat","Milk Chocolate Cookie","Triple Chocolate Cookie","Gingerbread Man","Fruity Flapjack","Vanilla Custard Slice","Sweet Mince Pie Roll"],
+  "no":["Christmas Cake Slice"]}};
+const countryOf=g=>((g.addressComponents||[]).find(c=>(c.types||[]).includes('country'))||{}).shortText||'';
+function chainOf(p){
+  if(p.country!=='GB')return null;
+  const n=String(p.name||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+  if(/\bexpress\b|vending|self[- ]serve/.test(n))return null; // machines have no staff to ask
+  let host='';try{host=new URL(p.web).hostname}catch{}
+  return CHAINS.find(c=>c.re.test(n)||(c.bare&&c.bare.test(n)&&c.site.test(host)))||null;
+}
 function scorePlace(p){
+  const chain=chainOf(p),listed=chain&&MENUS[chain.n],menu=listed&&today()<=listed.until?listed:null;p.guide=chain?chain.url:'';
   const finds=[];const srcs=new Set();
   const typeStr=(p.types||[]).join(' ')+' '+(p.primary||'');
   let base=50,why='we could not tell the cuisine';
   for(const [re,b,w] of CUISINE)if(re.test(typeStr)){base=b;why=w;break}
   finds.push(['i','0',(p.primaryLabel||'This place')+': '+why]);
   let s=base,good=0,hard=false;
-  if(p.quick){s-=10;finds.push(['i','-','Street and quick food often shares woks, fryers and oil'])}
+  if(chain){srcs.add('M');s+=15;
+    finds.push(['M','+',`${chain.n} publishes which items contain nuts. Staff can show you the guide`]);
+    finds.push(['M','0',`${chain.n} uses shared equipment and can't promise anything is allergen-free. Most kitchens say this, so it doesn't lower the score`]);
+    finds.push(['i','-','Coconut is not one of the 14 allergens UK guides must list. Ask about it separately'])}
+  if(p.quick&&!chain){s-=10;finds.push(['i','-','Street and quick food often shares woks, fryers and oil'])}
   const items=p.reviews||[];const nutHits=new Set();let pos=0,posQ='',negQ='',n=0;
   for(const r of items){const t=(r.text||'').toLowerCase();if(!t)continue;n++;
     const w=r.time&&(Date.now()-r.time)>2*365*864e5?.5:1;
@@ -504,20 +538,31 @@ function scorePlace(p){
   if(n){srcs.add('G');
     if(negQ)finds.push(['G','-','A review reports a nut or coconut problem',clip(negQ)]);
     if(pos){good+=pos;s+=Math.min(25,pos*12);finds.push(['G','+',(pos>=1.5?Math.round(pos)+' reviews say':'A review says')+' allergies were handled well',clip(posQ)])}
-    if(nutHits.size){s-=Math.min(24,nutHits.size*6);finds.push(['G','-','Reviews mention '+[...nutHits].slice(0,4).join(', ')])}
+    if(nutHits.size){s-=Math.min(chain?6:24,nutHits.size*6);finds.push(['G','-','Reviews mention '+[...nutHits].slice(0,4).join(', ')])}
     if(!pos&&!negQ&&!nutHits.size)finds.push(['G','0',`Read ${n} Google reviews: nothing about nuts or allergies`])}
-  if(p.summary){const t=p.summary.toLowerCase();const h=NUTS.filter(k=>t.includes(k));if(h.length){s-=6*h.length;finds.push(['G','-','Google description mentions '+h.join(', ')])}}
+  if(p.summary){const t=p.summary.toLowerCase();const h=NUTS.filter(k=>t.includes(k));if(h.length){s-=chain?0:6*h.length;finds.push(['G','-','Google description mentions '+h.join(', ')])}}
   const note=notes[p.id];
   if(note){srcs.add('Y');if(note.v==='bad'){hard=true;finds.push(['Y','-','You had a reaction here on '+note.d])}
     else if(note.v==='ok'){s+=15;good+=1;finds.push(['Y','+','You ate here with no problems on '+note.d])}
     else finds.push(['Y','0','Your note: '+(note.t||'saved')])}
   if(p.gRating)finds.push(['G','0',`${p.gRating} stars from ${(p.gCount||0).toLocaleString()} Google ratings`]);
+  // Nuts on the menu are not a reason to avoid a place. Avoid needs a reported nut problem, a cuisine built on nuts or coconut, or street food.
+  if(base>=42&&!p.quick)s=Math.max(s,50);
+  if(chain)s=Math.max(50,Math.min(74,s));
+  // With a real menu, score what you can eat (up to 40), how allergies are handled (up to 40) and cross-contact (10 of 20: shared equipment, like most kitchens).
+  if(menu){const c=menu.eat.reduce((a,g)=>a+g[1].length,0);s=Math.min(40,c*2)+Math.min(40,25+pos*5)+10}
   s=Math.max(1,Math.min(97,Math.round(s)));
   let risk=s>=75?'low':s>=50?'ask':'avoid';
   if(hard){risk='avoid';s=Math.min(s,10)}
-  else if(risk==='low'&&((srcs.size<2&&good<2)||good<1)){risk='ask';s=Math.min(s,74);finds.push(['i','0','Needs 2 good allergy reports, or 2 sources, before we say Lower risk'])}
-  if(!hard&&!note&&n<3&&risk!=='avoid')risk='none';
-  Object.assign(p,{s,risk,finds,nsrc:srcs.size,q:p.gRating||null,ask:risk==='avoid'?'nothing here. Choose somewhere else.':'no nuts, no nut oil, no coconut or coconut milk, and a clean pan.'});
+  else if(!menu&&risk==='low'&&((srcs.size<2&&good<2)||good<1)){risk='ask';s=Math.min(s,74);finds.push(['i','0','Needs 2 good allergy reports, or 2 sources, before we say Lower risk'])}
+  else if(menu)risk=s>=70?'good':'ask';
+  if(!hard&&!note&&!chain&&n<3&&risk!=='avoid')risk='none';
+  const count=menu?menu.eat.reduce((a,g)=>a+g[1].length,0):0;
+  p.menu=hard?null:menu||null;
+  p.tiles=[['Choice',menu?count+' items':'Not checked',menu?'good':'none'],
+    ['Allergy care',hard?'Problem reported':pos>=2?'Good reviews':chain?'Has a guide':pos?'1 good review':'Unknown',hard?'avoid':pos>=2||chain?'good':pos?'ask':'none'],
+    ['Cross-contact',hard||p.quick&&!chain||base===30?'High':'Medium',hard||p.quick&&!chain||base===30?'avoid':'ask']];
+  Object.assign(p,{s,risk,finds,nsrc:srcs.size,q:p.gRating||null,ask:risk==='avoid'?'nothing here. Choose somewhere else.':chain?'the allergen guide, then a freshly cleaned jug, blender and utensils. Wrapped items are better than loose cakes. If staff seem unsure, leave it.':'no nuts, no nut oil, no coconut or coconut milk, and a clean pan.'});
 }
 // a saved note changes a demo place too
 function applyNote(p){if(!p.demo)return scorePlace(p);const n=notes[p.id];p.finds=p.baseFinds.filter(f=>f[0]!=='Y');p.s=p.baseS;p.risk=p.baseRisk;
@@ -658,12 +703,12 @@ function visible(p){
 // ================= scanning =================
 async function googleSearch(center,radius,groups){
   const {Place,SearchNearbyRankPreference:R}=PlaceLib;const found=new Map();let errors=0;
-  const fields=['id','displayName','location','types','primaryType','primaryTypeDisplayName','rating','userRatingCount','priceLevel','reviews','editorialSummary','websiteURI','googleMapsURI','regularOpeningHours','utcOffsetMinutes','businessStatus'];
+  const fields=['id','displayName','location','types','primaryType','primaryTypeDisplayName','rating','userRatingCount','priceLevel','reviews','editorialSummary','websiteURI','googleMapsURI','regularOpeningHours','utcOffsetMinutes','businessStatus','addressComponents'];
   for(const [types,rank] of groups){
     try{const {places}=await Place.searchNearby({fields,locationRestriction:{center,radius},includedTypes:types,maxResultCount:20,rankPreference:R[rank]});
       for(const g of places||[]){if(found.has(g.id)||g.businessStatus==='CLOSED_PERMANENTLY')continue;
         const ty=(g.types||[]).join(' ');
-        const p={id:g.id,name:g.displayName||'Unnamed',lat:g.location.lat(),lng:g.location.lng(),types:g.types||[],primary:g.primaryType||'',primaryLabel:g.primaryTypeDisplayName||'Food',gRating:g.rating||null,gCount:g.userRatingCount||0,price:PRICE[g.priceLevel]||'',summary:g.editorialSummary||'',web:g.websiteURI||'',gmaps:g.googleMapsURI||'',
+        const p={id:g.id,name:g.displayName||'Unnamed',lat:g.location.lat(),lng:g.location.lng(),types:g.types||[],primary:g.primaryType||'',primaryLabel:g.primaryTypeDisplayName||'Food',gRating:g.rating||null,gCount:g.userRatingCount||0,price:PRICE[g.priceLevel]||'',summary:g.editorialSummary||'',web:g.websiteURI||'',country:countryOf(g),gmaps:g.googleMapsURI||'',
           quick:/food_court|meal_takeaway|fast_food/.test(ty)||/\b(stall|cart|market|street)\b/i.test(g.displayName||''),cafe:/cafe|coffee|bakery|breakfast|brunch/.test(ty),local:/thai|vietnamese|indonesian|malaysian|asian|noodle/.test(ty),
           reviews:(g.reviews||[]).map(r=>({text:r.text||r.originalText||'',time:r.publishTime?+new Date(r.publishTime):0}))};
         try{p.open=await g.isOpen()}catch{p.open=undefined}
@@ -708,7 +753,7 @@ function rankTop(){
   const inR=st.places.filter(p=>ids.has(p.id));
   const fit=inR.filter(p=>!v.test||v.test(p));
   const [ws,wq,wd]=v.w;const val=p=>p.s*ws+((p.q||4)-4)*10*wq-(p.d||0)/100*wd*3+(p.open===false?-30:0);
-  let list=fit.filter(p=>p.risk==='low').sort((a,b)=>val(b)-val(a));let fallback=false;
+  let list=fit.filter(p=>p.risk==='low'||p.risk==='good').sort((a,b)=>val(b)-val(a));let fallback=false;
   if(list.length<3&&!v.only){const ask=fit.filter(p=>p.risk==='ask').sort((a,b)=>val(b)-val(a));if(!list.length)fallback=ask.length>0;list=list.concat(ask)}
   return {list:list.slice(0,3),inR,fit,fallback,v};
 }
@@ -729,10 +774,10 @@ async function findDish(q){q=q.trim().slice(0,60);if(!q)return;const qa=q.toLowe
     const mo=today().slice(0,7);if(usage.month!==mo){usage.month=mo;usage.mscans=0}
     if(usage.scans>=cfg.limit){toast(`Daily limit of ${cfg.limit} scans reached. You can raise it in Setup.`);st.phase='idle';render();return}
     usage.scans++;usage.mscans++;ls.set('usage',usage);
-    try{const fields=['id','displayName','location','types','primaryType','primaryTypeDisplayName','rating','userRatingCount','priceLevel','reviews','editorialSummary','websiteURI','googleMapsURI','regularOpeningHours','utcOffsetMinutes','businessStatus'];
+    try{const fields=['id','displayName','location','types','primaryType','primaryTypeDisplayName','rating','userRatingCount','priceLevel','reviews','editorialSummary','websiteURI','googleMapsURI','regularOpeningHours','utcOffsetMinutes','businessStatus','addressComponents'];
       const {places}=await PlaceLib.Place.searchByText({textQuery:q,fields,locationBias:{center:st.center,radius:2000},maxResultCount:20,language:'en'});
       for(const g of places||[]){if(g.businessStatus==='CLOSED_PERMANENTLY')continue;const ty=(g.types||[]).join(' ');
-        const p={id:g.id,name:g.displayName||'Unnamed',lat:g.location.lat(),lng:g.location.lng(),types:g.types||[],primary:g.primaryType||'',primaryLabel:g.primaryTypeDisplayName||'Food',gRating:g.rating||null,gCount:g.userRatingCount||0,price:PRICE[g.priceLevel]||'',summary:g.editorialSummary||'',web:g.websiteURI||'',gmaps:g.googleMapsURI||'',
+        const p={id:g.id,name:g.displayName||'Unnamed',lat:g.location.lat(),lng:g.location.lng(),types:g.types||[],primary:g.primaryType||'',primaryLabel:g.primaryTypeDisplayName||'Food',gRating:g.rating||null,gCount:g.userRatingCount||0,price:PRICE[g.priceLevel]||'',summary:g.editorialSummary||'',web:g.websiteURI||'',country:countryOf(g),gmaps:g.googleMapsURI||'',
           quick:/food_court|meal_takeaway|fast_food/.test(ty)||/\b(stall|cart|market|street)\b/i.test(g.displayName||''),cafe:/cafe|coffee|bakery|breakfast|brunch/.test(ty),local:/thai|vietnamese|indonesian|malaysian|asian|noodle/.test(ty),
           reviews:(g.reviews||[]).map(r=>({text:r.text||r.originalText||'',time:r.publishTime?+new Date(r.publishTime):0}))};
         try{p.open=await g.isOpen()}catch{p.open=undefined}
@@ -742,7 +787,7 @@ async function findDish(q){q=q.trim().slice(0,60);if(!q)return;const qa=q.toLowe
       list=list.filter(p=>p.d<=5000);
       const all=new Map(st.places.map(p=>[p.id,p]));list.forEach(p=>all.set(p.id,p));st.places=[...all.values()];
     }catch(e){console.warn(e);st.err='Could not reach Google. Check your signal and try again.';st.phase='idle';render();return}}
-  const order={low:0,ask:1,none:2,avoid:3};
+  const order={low:0,good:1,ask:2,none:3,avoid:4};
   list.sort((a,b)=>order[a.risk]-order[b.risk]||b.s-a.s||(a.d-b.d));
   st.dish.ids=list.map(p=>p.id);st.lastScan=st.dish.ids;st.top=list.filter(p=>p.risk!=='avoid').slice(0,5);
   st.phase='dish';render();
@@ -780,31 +825,41 @@ function doneView(){
   let h=`<div class="sum">Checked <strong>${inR.length} places</strong>. <strong>${out}</strong> ruled out as Avoid${unk?`, <strong>${unk}</strong> with not enough info`:''}.</div>`;
   if(v.warn)h+=`<div class="warn">${esc(v.warn)}</div>`;
   if(!inR.length)h+=`<div class="warn"><strong>No food places found.</strong> Try a wider scan.</div>`;
-  else if(!list.length)h+=`<div class="warn"><strong>Nothing we'd recommend for "${esc(v.n)}" here.</strong> ${v.only?'Play it safe only shows Lower risk places. ':''}Try a wider scan or another vibe.</div>`;
-  else{if(fallback)h+=`<div class="warn"><strong>No Lower risk places for this vibe.</strong> These are the least risky. Ask first and show your card.</div>`;
+  else if(!list.length)h+=`<div class="warn"><strong>Nothing we'd recommend for "${esc(v.n)}" here.</strong> ${v.only?'Play it safe only shows Lower risk and Good options. ':''}Try a wider scan or another vibe.</div>`;
+  else{if(fallback)h+=`<div class="warn"><strong>No Lower risk or Good options for this vibe.</strong> These are the least risky. Ask first and show your card.</div>`;
     h+=`<span class="lbl">Your top ${list.length} · <span class="vname">${esc(v.n)}</span></span>`+list.map(topRow).join('')}
   h+=`<div class="btns"><button class="ghost" data-mode="browse">See all ${inR.length} on map</button><button class="ghost" id="again">Change vibe</button></div>`;
   return h}
+function eatBlock(p){const m=p.menu;
+  if(!m)return p.demo||p.risk==='avoid'?'':`<span class="lbl">What can I eat here?</span><span class="small">We haven't checked this menu yet. Photograph it and we'll sort the dishes for you.</span><button class="ghost" data-photomenu>Photograph the menu</button>`;
+  const li=a=>a.map(esc).join(' · ');
+  return `<span class="lbl">What you can go for</span><span class="small">No peanut or tree nut in the ingredients, and no may-contain nut warning. Shared equipment still applies.</span>
+<div class="eat good">${m.eat.map(g=>`<div><b>${esc(g[0])}</b>${li(g[1])}</div>`).join('')}</div>
+<span class="lbl">Your call: may contain nuts</span><div class="eat ask">${li(m.trace)}</div>
+<span class="lbl">Avoid</span><div class="eat avoid">${li(m.no)}</div>
+<span class="small">Source: ${esc(m.from)}. Main items only. Menus change and coconut isn't tracked, so check today's guide in store.</span>`}
 function placeView(p){const mc=B(p.risk);const n=notes[p.id]||{};
   return `<button class="back" id="back">← ${st.from==='done'?'Back to top 3':st.from==='dish'?'Back to '+esc(st.dish?.q||'results'):'Close'}</button>
 <div class="pc"><div class="row" style="align-items:flex-start"><div><h3>${esc(p.name)}</h3><span class="small">${esc(p.primaryLabel)} · ${walk(p.d??dist(st.me||p,p))} · ${p.open===true?'Open now':p.open===false?'Closed now':'Hours unknown'}</span></div><span class="risk" style="background:${mc}">${RL[p.risk]}</span></div>
-<div class="stats"><div><strong>${p.risk==='none'?'?':p.s}</strong><span>Our score</span></div><div><strong>${p.q?'★ '+p.q:'–'}</strong><span>Quality</span></div><div><strong>${esc(p.price||'–')}</strong><span>Price</span></div><div><strong>${p.nsrc}</strong><span>Sources</span></div></div>
+${p.tiles?`<div class="stats"><div><strong>${p.risk==='none'?'?':p.s}</strong><span>Our score</span></div>${p.tiles.map(x=>`<div style="background:${B(x[2])}"><strong style="font-size:14px">${esc(x[1])}</strong><span style="color:inherit">${esc(x[0])}</span></div>`).join('')}</div>`:`<div class="stats"><div><strong>${p.risk==='none'?'?':p.s}</strong><span>Our score</span></div><div><strong>${p.q?'★ '+p.q:'–'}</strong><span>Quality</span></div><div><strong>${esc(p.price||'–')}</strong><span>Price</span></div><div><strong>${p.nsrc}</strong><span>Sources</span></div></div>`}
 <div class="meter" aria-hidden="true"><div style="width:${p.risk==='none'?4:p.s}%;background:${C[p.risk]}"></div></div>
+${eatBlock(p)}
 <span class="lbl">What we found</span>
 ${p.finds.map(f=>`<div class="find">${tag(f[0])}<span class="s" style="color:${f[1]==='+'?'#14734F':f[1]==='-'?'#C7362B':'#4F666D'}">${f[1]==='+'?'+':f[1]==='-'?'−':'•'}</span><span>${esc(f[2])}${f[3]?`<q>${esc(f[3])}</q>`:''}</span></div>`).join('')}
 <div class="ask"><strong>Ask for: </strong>${esc(p.ask)}</div>
 <div class="btns acts"><button class="big" style="flex:1;min-height:50px;font-size:16px" data-tab="card">Show my card</button>${p.gmaps?`<a class="big" style="flex:1;min-height:46px;font-size:15px;background:var(--b2);color:var(--b2-ink)" href="${esc(p.gmaps)}" target="_blank" rel="noopener">Directions</a>`:`<button class="big" style="flex:1;min-height:46px;font-size:15px;background:var(--b2);color:var(--b2-ink)" data-toast="With your Google key this opens walking directions.">Directions</button>`}</div>
+${p.guide?`<a class="lnk" href="${esc(p.guide)}" target="_blank" rel="noopener">Official allergen information</a>`:''}
 ${p.web?`<a class="lnk" href="${esc(p.web)}" target="_blank" rel="noopener">Website and menu</a>`:''}
 ${commBlock(p)}
 <span class="lbl">How did it go? · saved only on this phone</span>
 <div class="verdict v4"><button data-verdict="ok" class="${n.v==='ok'?'on':''}" style="background:var(--r-low);color:var(--rt-low)">Ate here, fine</button><button data-verdict="bad" class="${n.v==='bad'?'on':''}" style="background:var(--r-avoid);color:var(--rt-avoid)">Had a reaction</button><button data-verdict="wrong" style="background:var(--r-ask);color:var(--rt-ask)">App got it wrong</button><button data-verdict="note" class="${n.v==='note'?'on':''}">Just a note</button></div>
 <input class="note-in" id="noteText" placeholder="Optional note, e.g. chef checked the oil" value="${esc(n.t||'')}">
 </div>`}
-function browseView(){const v=st.places.filter(visible);const c={low:0,ask:0,avoid:0,none:0};v.forEach(p=>c[p.risk]++);
+function browseView(){const v=st.places.filter(visible);const c={low:0,good:0,ask:0,avoid:0,none:0};v.forEach(p=>c[p.risk]++);
   if(!st.places.length)return `<div class="warn"><strong>No places yet.</strong> Drag the map to where you want to eat and press <strong>Scan here</strong>.</div>`;
   const me=st.center||st.me;v.forEach(p=>{if(me)p.d=dist(me,p)});
   return `<span class="lbl">${v.length} food places · tap any pin</span>
-<div class="stats">${['low','ask','avoid','none'].map(k=>`<div style="background:${B(k)}"><strong>${c[k]}</strong><span style="color:inherit">${RL[k]}</span></div>`).join('')}</div>
+<div class="stats"${c.good?' style="grid-template-columns:repeat(3,minmax(0,1fr))"':''}>${['low','good','ask','avoid','none'].filter(k=>k!=='good'||c.good).map(k=>`<div style="background:${B(k)}"><strong>${c[k]}</strong><span style="color:inherit">${RL[k]}</span></div>`).join('')}</div>
 ${v.slice().sort((a,b)=>(a.risk==='none')-(b.risk==='none')||b.s-a.s).map(p=>`<button class="top" data-open="${esc(p.id)}"><span style="flex:none;width:14px;height:14px;border-radius:50%;border:1.5px solid #0E2A32;background:${C[p.risk]}"></span><span><span class="nm">${esc(p.name)}</span><span class="mt">${esc(p.primaryLabel)}${p.price?' · '+esc(p.price):''}${p.q?' · ★ '+p.q:''} · ${walk(p.d||0)}</span>${commCount(p.id)?`<span class="tv">${commCount(p.id)} community note${commCount(p.id)>1?'s':''}</span>`:''}</span><span class="score" style="background:${B(p.risk)};font-size:15px">${p.risk==='none'?'?':p.s}<small>${RL[p.risk]}</small></span></button>`).join('')}`}
 
 // ================= views: other tabs =================
@@ -1509,6 +1564,7 @@ document.addEventListener('click',async e=>{if(e.target.id==='modal'){closeM();r
   if(d.thm){ls.set('thMale',d.thm==='1');render();return}
   if(d.kemiri){ls.set('kemiri',!ls.get('kemiri',false));render();return}
   if(d.say){speak([cardLines()[+d.say]],cardLang());return}
+  if('photomenu' in d){if(st.reading)return;st.smode='menu';st.scanned=false;st.live=null;st.prev=null;st.tab='scan';st.sel=null;render();return}
   if(d.smode){if(st.reading)return;st.smode=d.smode;st.scanned=false;st.live=null;render();return}
   switch(b.id){
     case 'go':startScan();break;
