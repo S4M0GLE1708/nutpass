@@ -491,16 +491,15 @@ const CHAINS=[
  {n:'Caffè Nero',re:/^caffe nero\b/,url:'https://caffenero.com/uk/menu'},
  {n:'Greggs',re:/^greggs\b/,url:'https://www.greggs.com/nutrition'},
 ];
-// Read from Costa's own store allergen guide, issue dated Jul to Sep 2025. Update MENUS when a newer issue is read.
-// eat: peanut and tree nut columns both "N". trace: nuts not an ingredient but flagged at the factory ("C"). no: a nut is an ingredient.
-const MENUS={Costa:{from:'Costa store allergen guide, Jul to Sep 2025',
- eat:[['Toasties and paninis',['Ham & cheese toastie','Wiltshire ham & cheddar toastie','Cheddar & roasted tomato toastie','Heinz Beanz & cheese toastie','Roast chicken & bacon toastie','Vegan ham & cheese toastie','Tuna melt panini','Mozzarella & tomato panini','Brie, bacon & chilli jam panini','Roast chicken & chorizo panini']],
-  ['Sandwiches and wraps',['Egg mayo','Prawn mayo','BLT','Cajun chicken wrap','All day breakfast wrap']],
-  ['Breakfast',['Smoked bacon bap','Pork sausage bap','Egg & mushroom bap','White toast','Seeded brown toast']],
-  ['Snacks',['Sausage roll','Mac & cheese','Cheese bites','Sea salted crisps','Sweet & salty popcorn','Caramel waffles','Ginger biscuits']],
-  ['Drinks',['Americano','Latte with dairy or oat','Hot chocolate','English breakfast tea','Coffee frappé']]],
- trace:['Butter croissant','Pain au chocolat','Blueberry muffin','Triple chocolate muffin','Milk chocolate cookie','Lemon drizzle loaf',"Millionaire's shortbread",'Fruited teacake','Porridge (instant)'],
- no:['Almond croissant','Bakewell tart','Raspberry & almond bake','Carrot & walnut cake','Banana & pecan loaf','Chocolate & pistachio cookie','Gluten free brownie (almond)','Any drink with coconut milk']}};
+// Read from each chain's own guide and checked row by row on 25 Dec 2026.
+// eat: guide lists no peanut or tree nut, as an ingredient or a may-contain. trace: may contain. no: a nut is an ingredient.
+// After "until" the list is ignored and the chain drops back to Ask first, so an old menu is never shown as current.
+const MENUS={"Costa":{"from":"Costa store allergen guide, 22 Oct 2026 to 6 Jan 2027","until":"2027-01-06","eat":[["Toasties and paninis",["Ham & cheese toastie","Wiltshire ham & cheddar toastie","Cheddar & roasted tomato toastie","Heinz Beanz & cheese toastie","Four cheese toastie","Nacho chilli cheese & chicken toastie","Philly cheesesteak toastie","Vegan ham & cheeze toastie","Festive feast toastie","Pigs & blankets toastie","Tuna melt panini","Brie, bacon & cranberry panini"]],["Sandwiches and wraps",["BLT","Free range egg mayo","Prawn mayo","Roast chicken salad","All day breakfast wrap","Chicken fajita wrap","Festive flatbread"]],["Breakfast",["Smoked bacon bap","Pork sausage bap","Egg & mushroom bap","Ham & cheddar croissant","White toast","Jumbo oats porridge"]],["Hot meals and snacks",["Mac & cheese","Sausage roll","Cheese bites","Apple slices","Watermelon"]],["Sweet",["Cinnamon bun","Milk chocolate cookie","Double chocolate cookie","All butter sultana scone","Caramel waffles","Ginger biscuits"]],["Drinks, with dairy or oat milk",["Americano","Latte","Flat white","Cappuccino","Mocha","Hot chocolate","English breakfast tea"]]],
+  "trace":["All butter croissant","Pain au chocolat","Blueberry muffin","Triple chocolate muffin","Chocolate brownie","Lemon drizzle loaf cake","Millionaire’s shortbread","Fruited teacake","All butter mince pie","Instant porridge","Gingerbread latte","Terry’s Chocolate Orange hot chocolate"],
+  "no":["Almond croissant","Bakewell tart","Raspberry & almond bake","Carrot & walnut cake","Sticky pecan mini loaf","Dubai style pistachio tiffin","Chocolate & pistachio cookie sandwich","Gluten free brownie bar","Gluten free mince tart","Fruit & nut mix","Golden hazel latte with Ferrero Rocher","Any drink with coconut milk"]},
+ "Greggs":{"from":"Greggs allergen guide, version 15, 27 Oct 2026","until":"2027-01-31","eat":[["Bakes and pizza",["Sausage Roll","Steak Bake","Chicken Bake","Cheese & Onion Bake","Vegetable Bake","Sausage, Bean & Cheese Melt","Margherita Pizza","Pepperoni Pizza","Spicy Chicken Pizza"]],["Breakfast",["Bacon Breakfast Roll","Sausage Breakfast Roll","Omelette with cheese Breakfast Roll"]],["Sandwiches and toasties",["Ham & Cheese Toastie","Ham & Cheese Baguette","Tuna Crunch Baguette","Roast Chicken Mayonnaise Baguette","Mexican Chicken Flatbread","BLT"]],["Hot food",["Mac & Cheese","Southern Fried Potato Wedges","Southern Fried Chicken Goujons","Tomato Soup (GF)"]],["Sweet",["Jam Doughnut","Triple Chocolate Doughnut","Triple Chocolate Muffin","Yum Yum","Apple Danish","Cream Éclair"]],["Drinks",["Americano","Latte","Flat White","Cappuccino","Mocha","Hot Chocolate","White Tea"]]],
+  "trace":["All Butter Croissant","Pain au Chocolat","Milk Chocolate Cookie","Triple Chocolate Cookie","Gingerbread Man","Fruity Flapjack","Vanilla Custard Slice","Sweet Mince Pie Roll"],
+  "no":["Christmas Cake Slice"]}};
 const countryOf=g=>((g.addressComponents||[]).find(c=>(c.types||[]).includes('country'))||{}).shortText||'';
 function chainOf(p){
   if(p.country!=='GB')return null;
@@ -510,7 +509,7 @@ function chainOf(p){
   return CHAINS.find(c=>c.re.test(n)||(c.bare&&c.bare.test(n)&&c.site.test(host)))||null;
 }
 function scorePlace(p){
-  const chain=chainOf(p),menu=chain&&MENUS[chain.n];p.guide=chain?chain.url:'';
+  const chain=chainOf(p),listed=chain&&MENUS[chain.n],menu=listed&&today()<=listed.until?listed:null;p.guide=chain?chain.url:'';
   const finds=[];const srcs=new Set();
   const typeStr=(p.types||[]).join(' ')+' '+(p.primary||'');
   let base=50,why='we could not tell the cuisine';
@@ -827,11 +826,11 @@ function doneView(){
 function eatBlock(p){const m=p.menu;
   if(!m)return p.demo||p.risk==='avoid'?'':`<span class="lbl">What can I eat here?</span><span class="small">We haven't checked this menu yet. Photograph it and we'll sort the dishes for you.</span><button class="ghost" data-photomenu>Photograph the menu</button>`;
   const li=a=>a.map(esc).join(' · ');
-  return `<span class="lbl">What you can go for</span><span class="small">No peanut or tree nut in the ingredients, and no factory nut warning. Shared equipment still applies.</span>
+  return `<span class="lbl">What you can go for</span><span class="small">No peanut or tree nut in the ingredients, and no may-contain nut warning. Shared equipment still applies.</span>
 <div class="eat good">${m.eat.map(g=>`<div><b>${esc(g[0])}</b>${li(g[1])}</div>`).join('')}</div>
-<span class="lbl">Your call: factory nut warning</span><div class="eat ask">${li(m.trace)}</div>
+<span class="lbl">Your call: may contain nuts</span><div class="eat ask">${li(m.trace)}</div>
 <span class="lbl">Avoid</span><div class="eat avoid">${li(m.no)}</div>
-<span class="small">Source: ${esc(m.from)}. Menus change and coconut isn't tracked, so check today's guide in store.</span>`}
+<span class="small">Source: ${esc(m.from)}. Main items only. Menus change and coconut isn't tracked, so check today's guide in store.</span>`}
 function placeView(p){const mc=B(p.risk);const n=notes[p.id]||{};
   return `<button class="back" id="back">← ${st.from==='done'?'Back to top 3':st.from==='dish'?'Back to '+esc(st.dish?.q||'results'):'Close'}</button>
 <div class="pc"><div class="row" style="align-items:flex-start"><div><h3>${esc(p.name)}</h3><span class="small">${esc(p.primaryLabel)} · ${walk(p.d??dist(st.me||p,p))} · ${p.open===true?'Open now':p.open===false?'Closed now':'Hours unknown'}</span></div><span class="risk" style="background:${mc}">${RL[p.risk]}</span></div>
