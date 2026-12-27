@@ -473,18 +473,56 @@ const RAD=[[300,'300 m'],[600,'600 m'],[1000,'1 km'],[2000,'2 km']];
 const FIL=[['all','All'],['low','Lower risk only'],['open','Open now'],['noquick','Hide street food'],['top','Rated 4.5+']];
 
 // ================= scoring rules (live data) =================
+// How much of a cuisine uses nuts or coconut. First match wins, most cautious first.
+// high: many dishes. some: a few dishes, or lots of nut milks and desserts. few: rare.
 const CUISINE=[
- [/thai|indonesian|malaysian|vietnamese|burmese|indian|sri_lankan|african/,30,'peanuts, cashews or coconut are common in this cuisine'],
- [/chinese|asian|korean|middle_eastern|lebanese|turkish|persian|dessert|ice_cream|bakery|confectionery|chocolate/,42,'nuts are often used in this cuisine'],
- [/cafe|coffee|brunch|vegan|vegetarian|health/,45,'nut milks, nut butters and granola are common'],
- [/japanese|sushi|ramen/,64,'nuts and coconut are rare in this cuisine, sesame is common'],
- [/italian|pizza/,60,'mostly nut-free, but pesto and desserts can contain nuts'],
- [/american|hamburger|steak|mexican|british|french|spanish|greek|seafood|barbecue|fast_food|breakfast|mediterranean|hotel/,60,'nuts are not a usual base ingredient'],
+ [/thai|indonesian|javanese|balinese|malay|vietnamese|burmese|cambodian|khmer|lao_|laotian|filipino|singaporean|peranakan|indian|sri_lankan|african/,'high','many dishes use peanuts, cashews or coconut, and many do not'],
+ [/chinese|asian|taiwanese|korean|middle_eastern|lebanese|turkish|persian|dessert|ice_cream|bakery|confectionery|chocolate/,'some','some dishes use nuts'],
+ [/cafe|coffee|brunch|vegan|vegetarian|health/,'some','nut milks, nut butters and granola are common'],
+ [/japanese|sushi|ramen/,'few','nuts and coconut are rare in this cuisine, sesame is common'],
+ [/italian|pizza/,'few','mostly nut-free, but pesto and desserts can contain nuts'],
+ [/american|hamburger|steak|mexican|british|french|spanish|greek|seafood|barbecue|fast_food|breakfast|mediterranean|hotel/,'few','nuts are not a usual base ingredient'],
 ];
+// Dishes we recognise in reviews. no: nuts or coconut are normally in it. ask: depends on the kitchen. ok: normally made without.
+// "ok" is about the usual recipe only. A dish marked solo can be a whole shop, such as a pho counter.
+const DISHES=[
+ ['no','Pad thai','pad ?thai|padthai|phad thai'],['no','Satay','satays?|sate'],['no','Massaman curry','massaman|mussaman'],['no','Panang curry','panang|phanaeng'],
+ ['no','Khao soi','khao ?soi'],['no','Coconut curry','(green|red|yellow|coconut) curry|curry in coconut'],['no','Mango sticky rice','mango (sticky|with sticky) rice'],['no','Tom kha','tom kha'],
+ ['no','Gado gado','gado[ -]?gado'],['no','Nasi lemak','nasi lemak'],['no','Rendang','rendang'],['no','Gudeg','gudeg'],['no','Lontong','lontong'],['no','Pecel','pecel'],['no','Rojak','rojak|rujak'],
+ ['no','Laksa','laksa'],['no','Amok','amok'],['no','Kare-kare','kare[ -]?kare'],['no','Coconut stew (ginataan, laing)','ginataan|laing|bicol express'],['no','Cendol, halo-halo','cendol|chendol|halo[ -]?halo'],
+ ['no','Kaya toast','kaya'],['no','Banh xeo','banh xeo'],['no','Mi quang','mi quang'],['no','Bun bo nam bo','bun bo nam bo'],['no','Cha ca','cha ca'],['no','Nom banh chok','nom banh chok'],['no','Popiah','popiah'],['no','Cashew dishes','(chicken|tofu|beef|pork|prawns?|shrimp) (with |and )?cashews?( nuts?)?|cashew (chicken|tofu)'],['no','Pineapple fried rice','pineapple fried rice'],
+ ['no','Korma','korma'],['no','Baklava','baklava'],['no','Nutella','nutella'],['no','Praline, marzipan','praline|marzipan'],['no','Dan dan noodles','dan ?dan'],
+ ['ask','Papaya salad (som tam)','som ?tam|som ?tum|papaya salad'],['ask','Mango or herb salads','mango salad|banana blossom salad'],['ask','Pesto','pesto'],['ask','Other curries','curry|curries'],['ask','Hung lay curry','hung ?lay|hang ?lay'],
+ ['ask','Banh mi (check pate and sauce)','banh ?mi'],['ask','Bun cha','bun cha'],['ask','Spring rolls (check the dip)','(spring|summer|crab|seafood) rolls?'],['ask','Babi guling','babi guling'],['ask','Soto','soto'],['ask','Mee goreng','mee goreng|mie goreng'],['ask','Sambal','sambal'],
+ ['ask','Cakes and desserts','cakes?|desserts?|kakigori|crumble|brownies?|cookies?|muffins?'],['ask','Acai, smoothies, granola','acai|smoothies?|granola'],['ask','Pancakes and waffles','pancakes?|waffles?'],
+ ['ok','Assam laksa','a?ssam laksa|asam laksa|laksa asam',1],['ok','Pho','pho',1],['ok','Chicken rice','chicken rice',1],['ok','Bun bo Hue','bun bo hue',1],['ok','Com tam','com tam',1],['ok','Wonton noodles','wan ?tan mee|wonton noodles?',1],['ok','Bak kut teh','bak kut teh',1],
+ ['ok','Fried rice','fried rice|garlic rice'],['ok','Tom yum','tom yum'],['ok','Pad see ew, drunken noodles','pad see ew|pad kee mao|drunken noodles?|khua gai'],['ok','Omelette, eggs','omelett?es?|fried eggs?|scrambled eggs?'],['ok','Fried chicken, wings','fried chicken|chicken wings|wings|ayam goreng'],
+ ['ok','Grilled chicken','(grilled|roast|roasted|steamed|bbq) chicken'],['ok','Grilled fish and seafood','(grilled|fried|steamed|bbq) (fish|seafood|salmon|prawns?|squid|sea ?bass)|sea ?bass'],['ok','Lok lak','lok lak'],['ok','Morning glory, greens','morning glory|kai lan|broccoli'],['ok','Sinigang, bulalo, adobo','sinigang|bulalo|adobo|lechon|sisig'],['ok','Fish or crab with pepper','(crab|squid|prawns?) with (green |kampot |black )?pepper'],
+ ['ok','Dumplings','dumplings?|xiao ?long ?(bao|pau)|gyoza'],['ok','Fried noodles','hokkien mee|char kway teow|fried noodles'],['ok','Hot pot','hot ?pot'],['ok','Congee','congee'],['ok','Sushi and rice bowls','sushi|sashimi|chirashi|teriyaki|\\S+ don'],['ok','Ramen, udon','ramen|udon'],
+ ['ok','Pizza','pizzas?|margherita'],['ok','Pasta','pastas?|lasagn[ae]|spaghetti|gnocchi|carbonara|cacio e pepe|ravioli|mac (and|&) cheese'],['ok','Burgers','burgers?'],['ok','Fries, chips','fries|chips'],['ok','Fish and chips','fish (and|&) chips'],['ok','Steak and grills','steaks?|ribs|mixed grill|lamb (chops?|shanks?)|schnitzel'],
+ ['ok','Tacos, burritos, fajitas','tacos?|burritos?|quesadillas?|fajitas?|nachos|enchiladas?'],['ok','Sandwiches','sandwich(es)?|toasties?'],['ok','Toast, scones','toast|scones?'],
+].map(([band,n,re,solo])=>({band,n,solo:!!solo,re:new RegExp('(?<![\\p{L}\\p{N}])('+re+')(?![\\p{L}\\p{N}])','u')}));
+const fold=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/[’`]/g,"'");
+// Longer names are taken out first, so "assam laksa" is not also read as laksa, or "green curry" as another curry.
+function dishesIn(text,assam){
+  let t=fold(text).replace(/coconut shoots?/g,' ').replace(/(similar to|like) (a )?(massaman|green|red|coconut)( curry)?/g,' ');
+  if(assam)t=t.replace(/(assam |asam )?laksa/g,'assam laksa');
+  const out=new Set();
+  for(const band of ['first','no','ask','ok'])for(const d of DISHES)if(band==='first'?d.n==='Assam laksa':d.band===band&&d.n!=='Assam laksa'){
+    const g=new RegExp(d.re.source,'gu');if(g.test(t)){out.add(d);t=t.replace(g,' ')}}
+  return out;
+}
 const NUTS=['peanut','satay','sate ','cashew','almond','walnut','pecan','pistachio','hazelnut','macadamia','pine nut','pesto','praline','nutella','marzipan','massaman','coconut','gado gado','gado-gado','rendang','korma','pad thai','som tam','mole ','baklava','nut sauce','nasi lemak','laksa','ถั่ว','กะทิ','มะพร้าว','đậu phộng','kacang','santan','kelapa','kemiri','kerisik','serunding','serundeng','gajus','badam','mete','hạt điều','lạc','dầu dừa','nước dừa','เม็ดมะม่วงหิมพานต์','น้ำมันมะพร้าว'];
+// Whole words only, so "minute", "meters" and "guacamole" are not read as nuts. Thai has no spaces, so it matches anywhere.
+const NUTRE=NUTS.map(k=>[k.trim(),new RegExp(/[\u0e00-\u0e7f]/.test(k)?k:'(?<![\\p{L}])'+k.trim()+'(s|es)?(?![\\p{L}])','u')]);
+const nutWords=t=>{t=String(t||'').toLowerCase().replace(/\b(no|without|zero|not any) (any )?(pea|coco)?(nuts?|cashews?|almonds?|pesto)\b/g,' ').replace(/\b(pea)?nut[- ]free\b|coconut shoots?|(similar to|like) (a )?(massaman|coconut)( curry)?/g,' ');return NUTRE.filter(k=>k[1].test(t)).map(k=>k[0])};
 const ALG=/allerg|anaphyla|epi ?pen|nut[- ]free|peanut[- ]free/i;
 const GOOD=/(careful|accommodat|knowledgeable|understood|took (it|my allergy) seriously|safe|no (problem|issue|reaction)|reassur|checked with the (chef|kitchen)|allergen (menu|list|chart)|great with|very helpful|made sure)/i;
 const BAD=/(reaction|hospital|ambulance|epi ?pen|ignored|didn'?t understand|did not understand|still (had|contained|came with)|cross[- ]contam|got sick)/i;
+// "No reaction" and "they avoid cross contamination" are praise. Take those phrases out before looking for a problem.
+// Praise words with a "not" in front are a warning, never a good review.
+const POOR=/\b(not|never|isn'?t|aren'?t|wasn'?t|weren'?t|don'?t|didn'?t|doesn'?t|can'?t|cannot|couldn'?t|won'?t|wouldn'?t|unable to|refused to|no)\b[^,;.]{0,24}\b(careful|accommodat\w*|knowledgeable|understand|understood|serious\w*|safe|reassur\w*|helpful|sure|cater)\b|\bunsafe\b|\bunhelpful\b|\bno (idea|clue)\b/i;
+const CALM=/(?<!\b(?:not|never|don'?t|didn'?t|doesn'?t|can'?t|cannot|couldn'?t|won'?t) )\b(no|never had an?|never any|without an?y?|without|zero|did(n'?t| not) have an?y?|have(n'?t| not) had an?y?) (allergic )?(reactions?|issues?)\b|\b(avoid(s|ed|ing)?|prevent(s|ed|ing)?|no|minimi[sz]e[sd]?|careful to avoid) (any |the )?(risk of )?cross[- ]contamination\b/gi;
 const sentences=t=>String(t||'').split(/(?<=[.!?])\s+|\n+/).filter(Boolean);
 const clip=s=>s.length>140?s.slice(0,137)+'…':s;
 // UK chains whose own allergen pages we have read (checked 25 Dec 2026). Each one lists allergens item by item,
@@ -515,53 +553,78 @@ function chainOf(p){
   let host='';try{host=new URL(p.web).hostname}catch{}
   return CHAINS.find(c=>c.re.test(n)||(c.bare&&c.bare.test(n)&&c.site.test(host)))||null;
 }
+// Score out of 100 = what you can eat (40) + how allergies are handled (40) + cross-contact (20).
 function scorePlace(p){
   const chain=chainOf(p),listed=chain&&MENUS[chain.n],menu=listed&&today()<=listed.until?listed:null;p.guide=chain?chain.url:'';
   const finds=[];const srcs=new Set();
   const typeStr=(p.types||[]).join(' ')+' '+(p.primary||'');
-  let base=50,why='we could not tell the cuisine';
-  for(const [re,b,w] of CUISINE)if(re.test(typeStr)){base=b;why=w;break}
+  let tier='some',known=false,why='we could not tell the cuisine';
+  for(const [re,b,w] of CUISINE)if(re.test(typeStr)){tier=b;known=true;why=w;break}
   finds.push(['i','0',(p.primaryLabel||'This place')+': '+why]);
-  let s=base,good=0,hard=false;
-  if(chain){srcs.add('M');s+=15;
+  let hard=false;
+  if(chain){srcs.add('M');
     finds.push(['M','+',`${chain.n} publishes which items contain nuts. Staff can show you the guide`]);
     finds.push(['M','0',`${chain.n} uses shared equipment and can't promise anything is allergen-free. Most kitchens say this, so it doesn't lower the score`]);
     finds.push(['i','-','Coconut is not one of the 14 allergens UK guides must list. Ask about it separately'])}
-  if(p.quick&&!chain){s-=10;finds.push(['i','-','Street and quick food often shares woks, fryers and oil'])}
-  const items=p.reviews||[];const nutHits=new Set();let pos=0,posQ='',negQ='',n=0;
-  for(const r of items){const t=(r.text||'').toLowerCase();if(!t)continue;n++;
+  // Reviews: allergy handling, nut words and dishes.
+  const items=(p.reviews||[]).filter(r=>r.text);const n=items.length;const nutHits=new Set();let pos=0,posQ='',negQ='',poor=0,poorQ='';
+  const all=fold([p.name,p.summary,...items.map(r=>r.text)].join(' . '));
+  const assam=/\b(assam|asam) laksa|laksa asam/.test(all)&&!/(curry|coconut|lemak|nyonya) laksa/.test(all);
+  const seen=new Map(),count=new Map();const add=(d,k)=>{seen.set(d.n,d);if(k)count.set(d.n,(count.get(d.n)||0)+1)};
+  const nameDishes=dishesIn(p.name,assam);nameDishes.forEach(d=>add(d));
+  dishesIn(p.summary,assam).forEach(d=>add(d));
+  let nutty=0,plain=0;
+  for(const r of items){
     const w=r.time&&(Date.now()-r.time)>2*365*864e5?.5:1;
-    for(const k of NUTS)if(t.includes(k))nutHits.add(k.trim());
+    const nw=nutWords(r.text).filter(k=>!(assam&&k==='laksa'));nw.forEach(k=>nutHits.add(k));
+    const ds=dishesIn(r.text,assam);ds.forEach(d=>add(d,1));if(nw.some(k=>k!=='pesto')||[...ds].some(d=>d.band==='no'))nutty++;if([...ds].some(d=>d.band==='ok'))plain++;
     for(const sen of sentences(r.text))if(ALG.test(sen)){
-      if(BAD.test(sen)&&/nut|peanut|cashew|almond|coconut|ถั่ว|kacang/i.test(sen)){hard=true;negQ=negQ||sen}
+      if(BAD.test(sen.replace(CALM,' '))&&/nut|peanut|cashew|almond|coconut|ถั่ว|kacang/i.test(sen)){hard=true;negQ=negQ||sen}
+      else if(/guarantee/i.test(sen)&&!/\bunsafe\b/i.test(sen))continue; // every kitchen says this, so it counts neither way
+      else if(POOR.test(sen)){poor++;poorQ=poorQ||sen}
       else if(GOOD.test(sen)){pos+=w;posQ=posQ||sen}}}
-  if(n){srcs.add('G');
-    if(negQ)finds.push(['G','-','A review reports a nut or coconut problem',clip(negQ)]);
-    if(pos){good+=pos;s+=Math.min(25,pos*12);finds.push(['G','+',(pos>=1.5?Math.round(pos)+' reviews say':'A review says')+' allergies were handled well',clip(posQ)])}
-    if(nutHits.size){s-=Math.min(chain?6:24,nutHits.size*6);finds.push(['G','-','Reviews mention '+[...nutHits].slice(0,4).join(', ')])}
-    if(!pos&&!negQ&&!nutHits.size)finds.push(['G','0',`Read ${n} Google reviews: nothing about nuts or allergies`])}
-  if(p.summary){const t=p.summary.toLowerCase();const h=NUTS.filter(k=>t.includes(k));if(h.length){s-=chain?0:6*h.length;finds.push(['G','-','Google description mentions '+h.join(', ')])}}
-  const note=notes[p.id];
+  nutWords(p.summary).forEach(k=>nutHits.add(k));
+  const by=b=>[...seen.values()].filter(d=>d.band===b),no=by('no'),ask=by('ask'),ok=by('ok');
+  const many=/market|food_court/.test(typeStr)||/\bmarket\b/i.test(p.name||''); // lots of kitchens, so no single signature dish
+  // Built on a nut or coconut dish: it is in the name, in half the reviews, or nut dishes outnumber the plain ones.
+  const sig=many||chain?null:[...nameDishes].find(d=>d.band==='no')||(n>=3&&no.find(d=>count.get(d.n)>=n/2))||(n>=3&&nutty>=n*.6&&Math.max(no.length,nutHits.size)>ok.length&&(no[0]||{n:[...nutHits].slice(0,2).join(' and ')+' dishes'}))||null;
+  // One plain dish is the whole shop, such as pho or chicken rice.
+  const solo=!many&&!no.length&&!nutHits.size&&n>=3&&ok.find(d=>d.solo&&(nameDishes.has(d)||count.get(d.n)>=n/2))||null;
+  if(n)srcs.add('G');
+  if(negQ)finds.push(['G','-','A review reports a nut or coconut problem',clip(negQ)]);
+  if(poor)finds.push(['G','-','A review says allergies were not handled well',clip(poorQ)]);
+  if(pos)finds.push(['G','+',(pos>=1.5?Math.round(pos)+' reviews say':'A review says')+' allergies were handled well',clip(posQ)]);
+  if(sig)finds.push(['G','-',`Known for ${sig.n}, which normally contains nuts or coconut`]);
+  else if(solo)finds.push(['G','+',`Mainly serves ${solo.n}, normally made without nuts or coconut`]);
+  if(nutHits.size)finds.push(['G','-','Reviews mention '+[...nutHits].slice(0,4).join(', ')]);
+  if(n&&!pos&&!poor&&!negQ)finds.push(['G','0',`Read ${n} Google review${n>1?'s':''}: none say how allergies are handled`]);
+  const note=notes[p.id];let mine=0;
   if(note){srcs.add('Y');if(note.v==='bad'){hard=true;finds.push(['Y','-','You had a reaction here on '+note.d])}
-    else if(note.v==='ok'){s+=15;good+=1;finds.push(['Y','+','You ate here with no problems on '+note.d])}
+    else if(note.v==='ok'){mine=1;finds.push(['Y','+','You ate here with no problems on '+note.d])}
     else finds.push(['Y','0','Your note: '+(note.t||'saved')])}
   if(p.gRating)finds.push(['G','0',`${p.gRating} stars from ${(p.gCount||0).toLocaleString()} Google ratings`]);
-  // Nuts on the menu are not a reason to avoid a place. Avoid needs a reported nut problem, a cuisine built on nuts or coconut, or street food.
-  if(base>=42&&!p.quick)s=Math.max(s,50);
-  if(chain)s=Math.max(50,Math.min(74,s));
-  // With a real menu, score what you can eat (up to 40), how allergies are handled (up to 40) and cross-contact (10 of 20: shared equipment, like most kitchens).
-  if(menu){const c=menu.eat.reduce((a,g)=>a+g[1].length,0);s=Math.min(40,c*2)+Math.min(40,25+pos*5)+10}
-  s=Math.max(1,Math.min(97,Math.round(s)));
-  let risk=s>=75?'low':s>=50?'ask':'avoid';
+  const good=poor?0:pos+mine,itemCount=menu?menu.eat.reduce((a,g)=>a+g[1].length,0):0;
+  // An unknown cuisine counts as few nuts only when the reviews name three or more plain dishes and no nut dish.
+  const few=tier==='few'||!known&&ok.length>=3&&!no.length&&!nutHits.size&&!ask.length;
+  const shared=p.quick&&!chain&&!solo&&tier!=='few'||many||tier==='high'&&!solo||no.length>0&&!chain;
+  if(shared)finds.push(['i','-',many?'Many stalls, so each one is different. Ask at each stall':'Shared woks, oil and grills are likely']);
+  const choice=menu?Math.min(40,itemCount*2):chain?20:Math.max(0,Math.min(40,(solo?38:few?32:tier==='high'?20:24)+Math.min(8,2*ok.length)-Math.min(16,4*no.length)-Math.min(4,2*(nutHits.size&&!no.length?1:0))));
+  const care=Math.min(40,(chain?25:20)+(chain?5:10)*good)-(poor?15:0);
+  const cross=chain?10:shared?5:few||solo?15:10;
+  let s=Math.max(1,Math.min(97,Math.round(choice+care+cross))),risk;
+  // Plenty to eat: a checked menu, a one-dish plain shop, a low-nut kitchen whose reviews are mostly plain dishes, or good allergy reports.
+  const plenty=poor?false:menu?s>=70:s>=68&&!no.length&&n>=3&&(!!solo||few&&(ok.length>=3||ok.length>=2&&plain>=3)||good>=2)||!chain&&good>=2&&s>=55;
   if(hard){risk='avoid';s=Math.min(s,10)}
-  else if(!menu&&risk==='low'&&((srcs.size<2&&good<2)||good<1)){risk='ask';s=Math.min(s,74);finds.push(['i','0','Needs 2 good allergy reports, or 2 sources, before we say Lower risk'])}
-  else if(menu)risk=s>=70?'good':'ask';
-  if(!hard&&!note&&!chain&&n<3&&risk!=='avoid')risk='none';
-  const count=menu?menu.eat.reduce((a,g)=>a+g[1].length,0):0;
-  p.menu=hard?null:menu||null;
-  p.tiles=[['Choice',menu?count+' items':'Not checked',menu?'good':'none'],
-    ['Allergy care',hard?'Problem reported':pos>=2?'Good reviews':chain?'Has a guide':pos?'1 good review':'Unknown',hard?'avoid':pos>=2||chain?'good':pos?'ask':'none'],
-    ['Cross-contact',hard||p.quick&&!chain||base===30?'High':'Medium',hard||p.quick&&!chain||base===30?'avoid':'ask']];
+  else if(sig&&good<2){risk='avoid';s=Math.min(s,30)}
+  else if(!chain&&!note&&n<3)risk='none';
+  else if(!chain&&!shared&&few&&!nutHits.size&&good>=2&&s>=75)risk='low';
+  else if(plenty){risk='good';s=Math.max(70,Math.min(chain?90:84,s))}
+  else{risk='ask';s=Math.max(50,Math.min(69,s))}
+  p.menu=hard?null:menu;
+  p.look=menu||hard||!seen.size?null:{ok:ok.map(d=>d.n),ask:ask.map(d=>d.n),no:no.map(d=>d.n)};
+  p.tiles=[['Choice',menu?itemCount+' items':sig?'Little':risk==='none'||chain?'Not checked':solo||plenty?'Plenty':ok.length?'Some':'Unclear',menu?'good':sig?'avoid':risk==='none'||chain?'none':solo||plenty?'good':ok.length?'ask':'none'],
+    ['Allergy care',hard?'Problem reported':poor?'Poor review':pos>=2?'Good reviews':chain?'Has a guide':pos?'1 good review':'Unknown',hard||poor?'avoid':pos>=2||chain?'good':pos?'ask':'none'],
+    ['Cross-contact',hard||shared||sig?'High':'Medium',hard||shared||sig?'avoid':'ask']];
   Object.assign(p,{s,risk,finds,nsrc:srcs.size,q:p.gRating||null,ask:risk==='avoid'?'nothing here. Choose somewhere else.':chain?'the allergen guide, then a freshly cleaned jug, blender and utensils. Wrapped items are better than loose cakes. If staff seem unsure, leave it.':'no nuts, no nut oil, no coconut or coconut milk, and a clean pan.'});
 }
 // a saved note changes a demo place too
@@ -831,8 +894,11 @@ function doneView(){
   h+=`<div class="btns"><button class="ghost" data-mode="browse">See all ${inR.length} on map</button><button class="ghost" id="again">Change vibe</button></div>`;
   return h}
 function eatBlock(p){const m=p.menu;
-  if(!m)return p.demo||p.risk==='avoid'?'':`<span class="lbl">What can I eat here?</span><span class="small">We haven't checked this menu yet. Photograph it and we'll sort the dishes for you.</span><button class="ghost" data-photomenu>Photograph the menu</button>`;
   const li=a=>a.map(esc).join(' · ');
+  if(!m){if(p.demo)return'';const L=p.look,bad=p.risk==='avoid',photo=bad?'':`<button class="ghost" data-photomenu>Photograph the menu</button>`;
+    if(!L)return bad?'':`<span class="lbl">What can I eat here?</span><span class="small">We haven't checked this menu yet. Photograph it and we'll sort the dishes for you.</span>${photo}`;
+    return `<span class="lbl">Dishes people mention</span><span class="small">From reviews, not a checked menu. Sorted by the usual recipe, so always ask.</span>
+${L.ok.length&&!bad?`<div class="eat good"><div><b>Usually no nuts or coconut</b>${li(L.ok)}</div></div>`:''}${L.ask.length&&!bad?`<div class="eat ask"><div><b>Ask first</b>${li(L.ask)}</div></div>`:''}${L.no.length?`<div class="eat avoid"><div><b>Avoid</b>${li(L.no)}</div></div>`:''}${photo}`}
   return `<span class="lbl">What you can go for</span><span class="small">No peanut or tree nut in the ingredients, and no may-contain nut warning. Shared equipment still applies.</span>
 <div class="eat good">${m.eat.map(g=>`<div><b>${esc(g[0])}</b>${li(g[1])}</div>`).join('')}</div>
 <span class="lbl">Your call: may contain nuts</span><div class="eat ask">${li(m.trace)}</div>
