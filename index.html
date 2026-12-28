@@ -455,6 +455,8 @@ const COUNTRIES={
 
 // ================= settings and state =================
 const cfg=Object.assign({gkey:'',limit:25,akey:'',plimit:20,auto:1,dcap:20},ls.get('cfg',{}));
+// Copying a key can bring hidden characters, spaces or quotes with it, and the phone then refuses to send it.
+const cleanKey=s=>String(s||'').replace(/[^\x21-\x7e]|["'`]/g,'');cfg.akey=cleanKey(cfg.akey);
 const usage=ls.get('usage',{day:'',scans:0,month:'',mscans:0});
 let notes=ls.get('notes',{});
 const st={tab:'home',mode:'find',phase:'idle',vibe:'safe',rad:600,fil:'all',sel:null,from:null,top:[],steps:[],me:null,center:null,places:[],lastScan:[],err:'',country:ls.get('country','th'),cardLang:'local',scanned:false,demo:0,page:'setup'};
@@ -909,12 +911,31 @@ async function startScan(center){
 // ================= web check on the top 3 =================
 // After a scan, Claude searches the web for each top place: menu, nuts in dishes, allergy reports and hygiene score.
 // Runs only with a Claude key. Results are kept on this phone for 30 days, and a monthly cap stops it spending more.
+// One place that talks to Claude and says in plain words what went wrong. The key is never put in an error.
+function claudeWhy(status,j){const m=String(j&&j.error&&j.error.message||''),code=String(j&&j.error&&j.error.details&&j.error.details.error_code||'');
+  if(/^CORS requests/i.test(m))return ['web','Your Claude account blocks use from a web page'];
+  if(status===401)return ['key','Claude did not accept your key. Make a new one and paste it in Setup'];
+  if(status===402||/credit balance|billing/i.test(m))return ['credit','Your Claude credit has run out. Add more under Billing in the Claude Console'];
+  if(/spend_limit/.test(code)||/usage limits?|spend(ing)? limit/i.test(m))return ['limit','You have hit your Claude spend limit. Raise it under Limits in the Claude Console'];
+  if(/web.?search/i.test(m)&&/not enabled|disabled/i.test(m))return ['search','Web search is turned off in your Claude account. Turn it on under Capabilities in the Claude Console'];
+  if(status===403||status===404)return ['model','Your key is not allowed to use this Claude model. Make a key in the Default workspace'];
+  if(status===429||status===529)return ['busy','Claude is busy. Try again in a minute'];
+  if(status>=500)return ['down','Claude had a problem. Try again in a minute'];
+  return ['bad','Claude refused the request']}
+async function claudeCall(body,signal){let r;
+  const fail=([code,why],raw)=>Object.assign(new Error(code),{why,raw:String(raw||'').slice(0,200)});
+  try{r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',signal,headers:{'content-type':'application/json','x-api-key':cfg.akey,'anthropic-version':'2026-10-21','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify(body)})}
+  catch(e){throw fail(e.name==='AbortError'?['slow','It took too long. Try again']:['net','Could not reach Claude. Check your signal and keep the app open'],e.message)}
+  const j=await r.json().catch(()=>null);
+  if(!r.ok)throw fail(claudeWhy(r.status,j),r.status+' '+(j&&j.error&&j.error.message||''));
+  if(!j)throw fail(['net','The answer was cut off. Check your signal and keep the app open'],'no body');
+  return j}
 const DEEP={model:'claude-haiku-5-5',days:30,searches:2,fetches:2,most:5,hold:.10};
 // US dollars. Prompts over 100k tokens cost more. The total covers several steps, so we use the dearer rate past 100k: it can only over-count.
 const deepCost=u=>{const inp=(u.input_tokens||0)+(u.cache_creation_input_tokens||0)*1.25+(u.cache_read_input_tokens||0)*.1,big=inp>1e5;
   return (inp*(big?.5:.1)+(u.output_tokens||0)*(big?2.5:.5))/1e6+((u.server_tool_use||{}).web_search_requests||0)*.01};
 const GBP=.8; // dollars to pounds, rounded up
-const deepAll=ls.get('deep',{}),deepSt={};let deepHeld=0,deepRun=0;
+const deepAll=ls.get('deep',{}),deepSt={},deepErr={};let deepHeld=0,deepRun=0;
 const deepSpend=ls.get('dspend',{month:'',gbp:0,n:0});
 const deepNow=()=>{const m=today().slice(0,7);if(deepSpend.month!==m)Object.assign(deepSpend,{month:m,gbp:0,n:0});return deepSpend};
 const deepPay=usd=>{const d=deepNow();d.gbp+=usd*GBP;ls.set('dspend',d)};
@@ -974,29 +995,53 @@ function deepRead(ans,blocks){
   if(ans.group&&ans.group.name)out.group={name:cut(ans.group.name,40),url:real(ans.group.url)};
   return out;
 }
+const deepBody=(messages,extra,noFetch)=>({model:DEEP.model,max_tokens:8000,output_config:{effort:'medium',format:{type:'json_schema',schema:DEEPS}},messages,
+  tools:[{type:'web_search_20260318',name:'web_search',max_uses:DEEP.searches+extra,allowed_callers:['direct']},...(noFetch?[]:[{type:'web_fetch_20260318',name:'web_fetch',max_uses:DEEP.fetches,max_content_tokens:6000,allowed_callers:['direct']}])]});
+const deepLast=(why,raw)=>ls.set('dlast',{t:Date.now(),why,raw:raw||''}); // shown in Setup, so a failure is never silent
+let noFetch=false; // reading whole pages can be turned off in the Claude Console. Search alone still works.
 async function deepCheck(p){
   if(deepGet(p.id))return true;
   if(deepNow().gbp+deepHeld+DEEP.hold>cfg.dcap){deepSt[p.id]='cap';return false}
   deepSt[p.id]='go';deepHeld+=DEEP.hold;
-  const messages=[{role:'user',content:deepPrompt(p)}],blocks=[];let paid=0,sent=false;
+  const messages=[{role:'user',content:deepPrompt(p)}],blocks=[];let sent=false;
   const stop=new AbortController(),timer=setTimeout(()=>stop.abort(),120000);
-  try{let j;
+  try{let j;const extra=/^(GB|SG)$/.test(p.country)?1:0;
     for(let i=0;i<3;i++){
       sent=true;
-      const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',signal:stop.signal,headers:{'content-type':'application/json','x-api-key':cfg.akey,'anthropic-version':'2026-10-21','anthropic-dangerous-direct-browser-access':'true'},
-        body:JSON.stringify({model:DEEP.model,max_tokens:8000,output_config:{effort:'medium',format:{type:'json_schema',schema:DEEPS}},messages,
-          tools:[{type:'web_search_20260318',name:'web_search',max_uses:DEEP.searches+(/^(GB|SG)$/.test(p.country)?1:0),allowed_callers:['direct']},{type:'web_fetch_20260318',name:'web_fetch',max_uses:DEEP.fetches,max_content_tokens:6000,allowed_callers:['direct']}]})});
-      sent=false;j=await r.json().catch(()=>({}));
-      if(!r.ok)throw new Error(r.status===401?'key':r.status===429||r.status===529?'busy':'api');
-      const c=deepCost(j.usage||{});paid+=c;deepPay(c);blocks.push(...(j.content||[]));
+      try{j=await claudeCall(deepBody(messages,extra,noFetch),stop.signal)}
+      catch(e){if(noFetch||!/web.?fetch/i.test(e.raw)||!/not enabled|disabled/i.test(e.raw))throw e;
+        noFetch=true;j=await claudeCall(deepBody(messages,extra,true),stop.signal)}
+      sent=false;deepPay(deepCost(j.usage||{}));blocks.push(...(j.content||[]));
       if(j.stop_reason!=='pause_turn')break;
       messages.push({role:'assistant',content:j.content})}
-    if(j.stop_reason!=='end_turn')throw new Error('stopped');
+    if(j.stop_reason!=='end_turn')throw Object.assign(new Error('stopped'),{why:'Claude stopped before it finished. Try again',raw:'stop '+j.stop_reason});
     const txt=(j.content||[]).filter(b=>b.type==='text').pop();
-    deepSave(p.id,deepRead(JSON.parse(txt.text),blocks));deepNow().n++;ls.set('dspend',deepSpend);deepSt[p.id]='ok';return true}
-  catch(e){if(sent)deepPay(DEEP.hold/GBP); // cut off mid-request: we may still be charged, so count it
-    console.warn('web check',e.message);deepSt[p.id]=e.message==='key'?'key':'fail';return false}
+    let d;try{d=deepRead(JSON.parse(txt.text),blocks)}catch(e){throw Object.assign(new Error('read'),e.message==='search'?{why:'Claude could not search the web just now. Try again',raw:'no search results'}:{why:'Claude\'s answer could not be read. Try again',raw:e.message})}
+    deepSave(p.id,d);deepNow().n++;ls.set('dspend',deepSpend);deepSt[p.id]='ok';deepLast('');return true}
+  catch(e){if(sent&&/^(slow|net)$/.test(e.message))deepPay(DEEP.hold/GBP); // cut off mid-request: we may still be charged, so count it
+    console.warn('web check',e.message);deepErr[p.id]=e.why||'Something went wrong in the app';deepLast(deepErr[p.id],e.raw||e.message);
+    deepSt[p.id]=e.message==='key'?'key':'fail';return false}
   finally{clearTimeout(timer);deepHeld-=DEEP.hold}
+}
+// "Test my key": first a tiny message, then one real web search built exactly like a place check. Costs about 1p to 2p.
+let keyTest=null;
+async function testKey(){
+  const done=(ok,text,raw)=>{keyTest={ok,text,raw:raw||''};if(st.tab==='setup'||st.tab==='more')render()};
+  if(!cfg.akey)return done(false,'No Claude key saved on this phone. Paste it above first');
+  if(!/^sk-ant-(?!admin|oat)/.test(cfg.akey))return done(false,'That does not look like the right key. Make one under API keys in the Claude Console. It should start with sk-ant-');
+  done(null,'Testing. Keep the app open for up to a minute…');
+  const stop=new AbortController(),timer=setTimeout(()=>stop.abort(),90000);
+  try{let j=await claudeCall({model:DEEP.model,max_tokens:1000,messages:[{role:'user',content:'Reply with OK.'}]},stop.signal);deepPay(deepCost(j.usage||{}));
+    done(null,'Key works. Now testing web search…');
+    const messages=[{role:'user',content:'This is a connection test. Do one web search for "Bangkok restaurants". Do not open any page. Then answer with right_place false and every other field empty.'}];
+    try{j=await claudeCall(deepBody(messages,0,noFetch),stop.signal)}
+    catch(e){if(noFetch||!/web.?fetch/i.test(e.raw)||!/not enabled|disabled/i.test(e.raw))throw e;noFetch=true;j=await claudeCall(deepBody(messages,0,true),stop.signal)}
+    deepPay(deepCost(j.usage||{}));
+    if(!(j.content||[]).some(b=>b.type==='web_search_tool_result'&&Array.isArray(b.content)))return done(false,'Your key works, but Claude could not search the web just now. Try again in a minute','stop '+j.stop_reason);
+    for(const k in deepSt)if(deepSt[k]!=='go')delete deepSt[k]; // places that failed can be checked again
+    deepLast('');done(true,'It works. Your key and web search are both fine')}
+  catch(e){done(false,e.why||'Something went wrong in the app',e.raw||e.message)}
+  finally{clearTimeout(timer)}
 }
 const needsDeep=p=>!deepGet(p.id)&&!deepSt[p.id]&&!p.menu&&!p.demo;
 // Never redraw while someone is typing a note.
@@ -1021,7 +1066,7 @@ async function deepMore(id){
   if(!deepOn())return;const list=id?st.places.filter(p=>p.id===id):rankTop().list;
   list.forEach(p=>{if(deepSt[p.id]!=='go')delete deepSt[p.id]});
   await deepRunOn(list.filter(needsDeep));if(!id)saveTop()}
-const deepNote=p=>p.demo||p.menu?'':p.deep?'Web checked':({go:'Checking the web…',cap:'Not web checked: monthly cap reached',key:'Not web checked: check your Claude key',fail:'Web check didn\'t work'})[deepSt[p.id]]||(deepOn()?'Not web checked yet':'');
+const deepNote=p=>p.demo||p.menu?'':p.deep?'Web checked':({go:'Checking the web…',cap:'Not web checked: monthly cap reached',key:'Not web checked: Claude did not accept your key',fail:'Web check didn\'t work: '+(deepErr[p.id]||'try again')})[deepSt[p.id]]||(deepOn()?'Not web checked yet':'');
 // ---- nearest hospital, shown beside the score and never part of it
 async function hospNear(center){
   if(st.hosps&&st.hospsAt&&hav(center,st.hospsAt)<3000)return; // same area, so no need to pay for the search again
@@ -1232,15 +1277,12 @@ async function readPhoto(file){const mode=st.smode==='menu'?'menu':'label';
  if(pu.n>=cfg.plimit){toast(`Daily limit of ${cfg.plimit} photos reached. You can raise it in Setup.`);return}
  st.reading=true;st.live=null;st.scanErr=null;st.scanned=true;render();
  try{const b64=await shrink(file);
-  const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':cfg.akey,'anthropic-version':'2026-10-21','anthropic-dangerous-direct-browser-access':'true'},
-   body:JSON.stringify({model:'claude-opus-5-5',max_tokens:8000,output_config:{effort:'low',format:{type:'json_schema',schema:RS}},
-    messages:[{role:'user',content:[{type:'image',source:{type:'base64',media_type:'image/jpeg',data:b64}},{type:'text',text:readPrompt(mode)}]}]})});
-  const j=await r.json().catch(()=>({}));
-  if(!r.ok)throw new Error(r.status===401?'Claude did not accept your key. Check it in Setup.':r.status===429||r.status===529?'Claude is busy. Try again in a minute.':(j.error?.message||'Could not read the photo.'));
+  const j=await claudeCall({model:'claude-opus-5-5',max_tokens:8000,output_config:{effort:'low',format:{type:'json_schema',schema:RS}},
+    messages:[{role:'user',content:[{type:'image',source:{type:'base64',media_type:'image/jpeg',data:b64}},{type:'text',text:readPrompt(mode)}]}]});
   if(j.stop_reason==='refusal')throw new Error('Could not read this photo. Try another.');
   const txt=(j.content||[]).filter(c=>c.type==='text').map(c=>c.text).join('');
   pu.n++;ls.set('pu',pu);st.live={mode,...JSON.parse(txt)};
- }catch(e){st.scanned=false;const msg=e.message==='img'?'Could not open that photo.':e instanceof SyntaxError?'Could not read the photo. Try again.':e.message||'No signal. Try again.';st.scanErr={mode,msg};toast(msg)}
+ }catch(e){st.scanned=false;const msg=e.message==='img'?'Could not open that photo.':e instanceof SyntaxError?'Could not read the photo. Try again.':(e.why||e.message||'No signal. Try again')+(e.why?'.':'');st.scanErr={mode,msg};toast(msg)}
  st.reading=false;render()}
 const pu=ls.get('pu',{day:'',n:0});
 const LV={contains:[B('avoid'),'Contains nuts or coconut','Do not eat'],may_contain:[B('ask'),'May contain','Ask before eating'],none_found:[B('low'),'No nuts found on label','Nothing found, still check'],unclear:[B('none'),'Could not read it all','Treat it as a no']};
@@ -1353,6 +1395,8 @@ ${g?'<span class="small">Live places are on.</span>':`<details class="how"><summ
 <div class="card"><h2><span class="num ${cfg.akey?'ok':''}">${cfg.akey?'✓':'2'}</span>Claude key, for photos and web checks${cfg.akey?'':' · about 5 min'}</h2>
 ${cfg.akey?`<span class="small">Label and menu photos are read for real. ${pu.day===today()?pu.n:0} of ${cfg.plimit} used today.</span>`:`<details class="how"><summary>Show me how</summary><ol><li>Go to <a class="lnk" href="https://platform.claude.com/" target="_blank" rel="noopener">the Claude Console</a> and sign in. This is separate from your normal Claude account.</li><li>Under Billing, add $10 of credit.</li><li>Under Limits, set a monthly spend limit. This is your real safety stop.</li><li>Under API keys, create a key called NutEase.</li><li>Paste it below and tap Save. Each photo costs about 2p to 5p.</li></ol></details>`}
 <input id="akey" placeholder="Paste Claude key" value="${esc(cfg.akey)}" autocomplete="off" autocapitalize="off" spellcheck="false">
+<button class="ghost" id="testKey" ${keyTest&&keyTest.ok===null?'disabled':''}>Test my key</button><span class="small">Sends one tiny question and one web search. About 1p to 2p.</span>
+${(()=>{const L=ls.get('dlast',null),k=keyTest||(L&&L.why?{ok:false,text:'Last web check failed: '+L.why,raw:L.raw}:null);return k?`<div class="${k.ok===false?'err':'sum'}" role="status"><strong>${k.ok?'✓ ':''}${esc(k.text)}.</strong>${k.raw?`<br><span class="small">Details: ${esc(k.raw)}</span>`:''}</div>`:''})()}
 <span class="small">Photos per day</span><input id="plimit" type="number" min="1" max="200" inputmode="numeric" value="${cfg.plimit}"></div>
 ${cfg.akey?`<details class="card fold"><summary>Let staff type in their language</summary><div class="fb"><ol><li>On your iPhone, open Settings, then <strong>General</strong>, <strong>Keyboard</strong>, <strong>Keyboards</strong>.</li><li>Tap <strong>Add New Keyboard</strong> and pick Thai (and Vietnamese, Indonesian or Malay for later).</li><li>When staff type, hold the <strong>globe key</strong> to switch.</li></ol></div></details>`:''}
 ${cfg.akey?`<div class="card"><h2>Web check</h2><span class="small">Looks up the menu, nuts and allergy reports for a place. Each result is kept for 30 days, so the same place costs nothing extra.</span>
@@ -2066,8 +2110,9 @@ document.addEventListener('click',async e=>{if(e.target.id==='modal'){closeM();r
     case 'saved':st.tab='saved';render();break;
     case 'nextEx':st.demo++;render();break;
     case 'rescan':st.scanned=false;st.live=null;render();break;
-    case 'save':{const had=cfg.gkey;cfg.gkey=$('gkey').value.trim();cfg.akey=$('akey').value.trim();cfg.plimit=Math.max(1,Math.min(200,+$('plimit').value||20));cfg.limit=Math.max(1,Math.min(200,+$('limit').value||25));if($('dcap')){cfg.auto=+$('auto').value;cfg.dcap=Math.max(0,Math.min(500,+$('dcap').value||0))}ls.set('cfg',cfg);
+    case 'save':{const had=cfg.gkey;cfg.gkey=$('gkey').value.trim();cfg.akey=cleanKey($('akey').value);cfg.plimit=Math.max(1,Math.min(200,+$('plimit').value||20));cfg.limit=Math.max(1,Math.min(200,+$('limit').value||25));if($('dcap')){cfg.auto=+$('auto').value;cfg.dcap=Math.max(0,Math.min(500,+$('dcap').value||0))}ls.set('cfg',cfg);
       if(cfg.gkey!==had){toast('Saved. Loading…');setTimeout(()=>location.reload(),600)}else{toast('Saved.');render()}break}
+    case 'testKey':{const k=cleanKey($('akey').value);if(k!==cfg.akey){cfg.akey=k;ls.set('cfg',cfg)}testKey();break}
     case 'copyNotes':{const txt='NutEase trial notes\n'+Object.values(notes).map(n=>`${n.d} | ${n.name} | ${n.v==='ok'?'ate fine':n.v==='bad'?'REACTION':'note'} | ${n.t||''} | ${(+n.lat).toFixed(5)},${(+n.lng).toFixed(5)}`).join('\n');
       try{await navigator.clipboard.writeText(txt);toast('Copied. Paste it into our chat.')}catch{toast('Could not copy on this phone.')}break}
   }
